@@ -1,0 +1,1 @@
+{"version":1,"example":"ch29/29_5_compile","views":{"compile":{"kind":"bar","title":"诗 GPT 解码速度：eager 与 compile","note":"诗 GPT（13M，bf16），提示 16 字、生成 100 字，不含编译时间，本机一次运行","categories":["eager 动态缓存","eager 静态缓存","compile 静态缓存"],"series":[{"name":"解码速度","values":[1702,1660,2150]}],"y":{"label":"解码速度（token/s）","min":0}}}}

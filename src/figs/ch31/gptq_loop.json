@@ -1,0 +1,31 @@
+{
+  "kind": "flow",
+  "title": "GPTQ 逐列量化与逆 Hessian 补偿流程（示意）",
+  "alt": "先用校准激活算逆 Hessian，按列量化后按逆 Hessian 比例把误差分摊更新到剩余未量化列",
+  "grid": [4, 2],
+  "nodes": [
+    {"id": "cal", "label": "校准激活 X", "sub": "128×512 token", "at": [0, 0], "shape": "store"},
+    {"id": "hess", "label": "求逆 Hessian", "sub": "H = XᵀX/N + λI", "at": [1, 0]},
+    {"id": "col", "label": "量化当前列", "sub": "qⱼ = Q(wⱼ)", "at": [2, 0]},
+    {"id": "err", "label": "算补偿向量", "sub": "δⱼ = (wⱼ−qⱼ)/[H⁻¹]ⱼⱼ", "at": [3, 0]},
+    {"id": "upd", "label": "更新剩余列", "sub": "剩余列 −= δⱼ·H⁻¹", "at": [3, 1]},
+    {"id": "blk", "label": "逐块推进", "sub": "每 128 列懒更新", "at": [2, 1]},
+    {"id": "out", "label": "量化权重 Q", "sub": "推入下一层校准", "at": [1, 1], "shape": "store"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "cal", "to": "hess", "label": "前向"},
+    {"id": "e2", "from": "hess", "to": "col", "label": "H⁻¹"},
+    {"id": "e3", "from": "col", "to": "err", "label": "误差"},
+    {"id": "e4", "from": "err", "to": "upd", "label": "分摊"},
+    {"id": "e5", "from": "upd", "to": "blk", "label": "列完"},
+    {"id": "e6", "from": "blk", "to": "col", "label": "下列", "dashed": true},
+    {"id": "e7", "from": "blk", "to": "out", "label": "全完"}
+  ],
+  "static": true,
+  "steps": [
+    {
+      "tone": {"hess": "hot", "upd": "ok", "out": "ok"},
+      "note": "量化完第 j 列立刻按 H⁻¹ 更新未量化列，把单列舍入误差对层输出的影响抵消掉"
+    }
+  ]
+}

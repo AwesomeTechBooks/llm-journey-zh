@@ -1,0 +1,28 @@
+{
+  "kind": "flow",
+  "title": "AWQ 等价通道缩放：放大显著通道再量化（示意）",
+  "alt": "按激活统计找出显著通道，给对应权重列乘 s 放大后再 4 位量化，同时激活除以 s 抵消，降低显著权重相对误差",
+  "grid": [4, 2],
+  "nodes": [
+    {"id": "x", "label": "输入激活 X", "sub": "少数通道幅值大", "at": [0, 0], "shape": "store"},
+    {"id": "xs", "label": "激活除以 s", "sub": "X · s⁻¹（可融合）", "at": [1, 0]},
+    {"id": "w", "label": "原始权重 W", "sub": "显著列怕舍入误差", "at": [0, 1], "shape": "store"},
+    {"id": "ws", "label": "显著列乘 s", "sub": "s = mean|X|^α", "at": [1, 1]},
+    {"id": "wq", "label": "4 位分组量化", "sub": "显著列相对误差小", "at": [2, 1]},
+    {"id": "y", "label": "输出 Y ≈ XWᵀ", "sub": "s 与 s⁻¹ 抵消", "at": [3, 0], "span": [1, 2], "shape": "store"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "x", "to": "xs", "label": "缩回"},
+    {"id": "e2", "from": "xs", "to": "y", "label": "相乘", "fromSide": "right", "toSide": "left"},
+    {"id": "e3", "from": "w", "to": "ws", "label": "放大"},
+    {"id": "e4", "from": "ws", "to": "wq", "label": "量化"},
+    {"id": "e5", "from": "wq", "to": "y", "label": "相乘", "fromSide": "right", "toSide": "left"}
+  ],
+  "static": true,
+  "steps": [
+    {
+      "tone": {"ws": "hot", "wq": "ok", "y": "ok"},
+      "note": "把显著权重列乘 s 放大，在 4 位网格上占更多刻度；推理时激活除以 s 抵消，无需混合精度"
+    }
+  ]
+}

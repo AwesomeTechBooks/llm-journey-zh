@@ -1,0 +1,26 @@
+{
+  "kind": "flow",
+  "title": "SmoothQuant：把激活尖峰迁移给权重（示意）",
+  "alt": "给激活按通道除以 s 削平离群峰，同时给权重乘以 s 抵消缩放，矩阵乘结果 Y 数学上完全不变",
+  "grid": [3, 2],
+  "nodes": [
+    {"id": "x", "label": "原始激活 X", "sub": "少数通道尖峰大", "at": [0, 0], "shape": "store"},
+    {"id": "xs", "label": "平滑激活", "sub": "X · diag(s)⁻¹", "at": [1, 0]},
+    {"id": "w", "label": "原始权重 W", "sub": "分布较平缓", "at": [0, 1], "shape": "store"},
+    {"id": "ws", "label": "缩放权重", "sub": "diag(s) · W", "at": [1, 1]},
+    {"id": "y", "label": "输出 Y = XW", "sub": "缩放抵消，结果不变", "at": [2, 0], "span": [1, 2], "shape": "store"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "x", "to": "xs", "label": "除以 s"},
+    {"id": "e2", "from": "w", "to": "ws", "label": "乘以 s"},
+    {"id": "e3", "from": "xs", "to": "y", "label": "削平"},
+    {"id": "e4", "from": "ws", "to": "y", "label": "承接"}
+  ],
+  "static": true,
+  "steps": [
+    {
+      "tone": {"x": "bad", "xs": "ok", "y": "ok"},
+      "note": "激活按通道除以 s 削平尖峰，权重离线乘以 s 抵消缩放，两者相乘得到的 Y 与原输出完全等价"
+    }
+  ]
+}

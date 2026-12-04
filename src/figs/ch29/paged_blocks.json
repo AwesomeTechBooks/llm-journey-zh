@@ -1,0 +1,31 @@
+{
+  "kind": "flow",
+  "title": "PagedAttention 块表与前缀共享（示意）",
+  "alt": "请求通过块表把逻辑块映射到不连续的物理块，相同前缀直接指向同一个物理块",
+  "static": true,
+  "grid": [3, 3],
+  "nodes": [
+    {"id": "req_a", "label": "请求 A 逻辑块", "sub": "块 0 前缀 / 块 1 续写", "at": [0, 0], "shape": "box"},
+    {"id": "req_b", "label": "请求 B 逻辑块", "sub": "块 0 前缀 / 块 1 续写", "at": [0, 2], "shape": "box"},
+    {"id": "pt_a", "label": "请求 A 块表", "sub": "0→物理3，1→物理1", "at": [1, 0], "shape": "store"},
+    {"id": "pt_b", "label": "请求 B 块表", "sub": "0→物理3，1→物理5", "at": [1, 2], "shape": "store"},
+    {"id": "p1", "label": "物理块 1", "sub": "请求 A 独有 KV", "at": [2, 0], "shape": "box"},
+    {"id": "p3", "label": "物理块 3", "sub": "公共前缀 KV（共享）", "at": [2, 1], "shape": "box"},
+    {"id": "p5", "label": "物理块 5", "sub": "请求 B 独有 KV", "at": [2, 2], "shape": "box"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "req_a", "to": "pt_a", "label": "查表"},
+    {"id": "e2", "from": "req_b", "to": "pt_b", "label": "查表"},
+    {"id": "e3", "from": "pt_a", "to": "p1", "label": "块 1"},
+    {"id": "e4", "from": "pt_a", "to": "p3", "label": "块 0", "fromSide": "bottom", "toSide": "left"},
+    {"id": "e5", "from": "pt_b", "to": "p3", "label": "块 0", "fromSide": "top", "toSide": "left"},
+    {"id": "e6", "from": "pt_b", "to": "p5", "label": "块 1"}
+  ],
+  "steps": [
+    {
+      "hi": ["p3", "e4", "e5"],
+      "tone": {"p3": "ok", "pt_a": "hot", "pt_b": "hot"},
+      "note": "逻辑连续的 KV 散落在物理块 1、3、5；两请求共享物理块 3，免去重复存储与计算"
+    }
+  ]
+}

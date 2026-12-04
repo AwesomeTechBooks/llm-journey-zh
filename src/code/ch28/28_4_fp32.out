@@ -1,0 +1,8 @@
+精度与规模对照（decode 为 batch=1 生成 64 token；prefill 为 batch=4 × 512 token）：
+配置       权重(GB)  KV/tok(KiB)  decode(tok/s)  TPOT(ms)  prefill(tok/s)  峰值显存(GiB)
+0.6B bf16      1.19          112          129.5      7.72           22760           1.16
+0.6B fp32      2.38          224          114.3      8.75            6980           2.28
+1.7B bf16      3.44          112           86.4     11.58            9064           3.25
+
+0.6B fp32 / bf16：权重 2.00 倍，decode 速度 0.88 倍，prefill 速度 0.31 倍
+1.7B / 0.6B（bf16）：权重 2.89 倍，decode 速度 0.67 倍，prefill 速度 0.40 倍

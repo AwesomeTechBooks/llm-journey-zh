@@ -1,0 +1,79 @@
+{
+  "kind": "flow",
+  "title": "prefill 与 decode 的数据流（示意）",
+  "alt": "prefill 并行处理全部提示并写入 KV；decode 每次只算 1 个 token，却要重读全量权重与 KV",
+  "grid": [3, 3],
+  "nodes": [
+    {"id": "w", "label": "模型权重", "sub": "显存中整份存放", "at": [1, 0], "shape": "store"},
+    {"id": "inp", "label": "输入 token", "sub": "等待输入", "at": [0, 1], "shape": "box"},
+    {"id": "gpu", "label": "Transformer", "sub": "计算单元", "at": [1, 1], "shape": "round"},
+    {"id": "out", "label": "输出 token", "sub": "—", "at": [2, 1], "shape": "box"},
+    {"id": "kv", "label": "KV cache", "at": [1, 2], "shape": "queue", "slots": 6}
+  ],
+  "edges": [
+    {"id": "load_w", "from": "w", "to": "gpu", "label": "读权重"},
+    {"id": "in", "from": "inp", "to": "gpu", "label": "输入"},
+    {"id": "out", "from": "gpu", "to": "out", "label": "预测"},
+    {"id": "write_kv", "from": "gpu", "to": "kv", "label": "写 KV"},
+    {"id": "read_kv", "from": "kv", "to": "gpu", "label": "读 KV"}
+  ],
+  "steps": [
+    {
+      "hi": ["inp", "w", "gpu"],
+      "token": [
+        {"edge": "in", "label": "床前明月"},
+        {"edge": "load_w", "label": "全量权重"}
+      ],
+      "set": {"inp": "4 个提示 token", "gpu": "并行矩阵乘", "out": "等待首 token"},
+      "queue": {"kv": []},
+      "note": "prefill：全部提示一次送入，读一遍权重并行算完所有位置"
+    },
+    {
+      "hi": ["gpu", "kv", "out"],
+      "tone": {"out": "ok"},
+      "token": [
+        {"edge": "write_kv", "label": "4 份 KV"},
+        {"edge": "out", "label": "光"}
+      ],
+      "set": {"inp": "4 个提示 token", "gpu": "产出首 token", "out": "光（TTFT）"},
+      "queue": {"kv": ["床", "前", "明", "月"]},
+      "note": "提示各位置的 KV 存入显存，同时吐出第 1 个 token（耗时即 TTFT）"
+    },
+    {
+      "hi": ["inp", "w", "kv", "gpu"],
+      "tone": {"w": "wait", "out": "muted"},
+      "token": [
+        {"edge": "in", "label": "光"},
+        {"edge": "load_w", "label": "全量权重"},
+        {"edge": "read_kv", "label": "4 份 KV"}
+      ],
+      "set": {"inp": "仅 1 个新 token", "gpu": "向量×矩阵", "out": "已输出：光"},
+      "queue": {"kv": ["床", "前", "明", "月"]},
+      "note": "decode 第 1 步：只算 1 个新 token，仍要重读全部权重和已有 KV"
+    },
+    {
+      "hi": ["gpu", "kv", "out"],
+      "tone": {"out": "ok", "w": "muted"},
+      "token": [
+        {"edge": "write_kv", "label": "+1 份 KV"},
+        {"edge": "out", "label": "，"}
+      ],
+      "set": {"inp": "仅 1 个新 token", "gpu": "追加 KV", "out": "光，"},
+      "queue": {"kv": ["床", "前", "明", "月", "光"]},
+      "note": "吐出下一个 token，并把“光”的 KV 追加到缓存末尾（耗时即 TPOT）"
+    },
+    {
+      "hi": ["inp", "w", "kv", "gpu", "out"],
+      "tone": {"w": "bad", "out": "ok"},
+      "token": [
+        {"edge": "in", "label": "，"},
+        {"edge": "load_w", "label": "重读权重"},
+        {"edge": "read_kv", "label": "5 份 KV"},
+        {"edge": "out", "label": "疑"}
+      ],
+      "set": {"inp": "仅 1 个新 token", "gpu": "每步重读权重", "out": "光，疑"},
+      "queue": {"kv": ["床", "前", "明", "月", "光", "，"]},
+      "note": "每生成 1 个 token 都要再把全部权重和越来越长的 KV 从显存搬一遍"
+    }
+  ]
+}

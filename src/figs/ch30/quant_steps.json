@@ -1,0 +1,30 @@
+{
+  "kind": "flow",
+  "title": "均匀量化的四个步骤：选范围、算 scale、舍入、反量化",
+  "alt": "按粒度确定数值范围和缩放因子 scale，舍入存成低位整数；计算时乘回 scale 还原，产生舍入与截断误差",
+  "grid": [4, 2],
+  "nodes": [
+    {"id": "w", "label": "原始张量 w", "sub": "fp16 / bf16", "at": [0, 0], "shape": "store"},
+    {"id": "range", "label": "选范围", "sub": "整张量 / 通道 / 分组", "at": [1, 0]},
+    {"id": "scale", "label": "算 scale", "sub": "s = max|w| / qmax", "at": [2, 0]},
+    {"id": "round", "label": "缩放并舍入", "sub": "q = round(w / s)", "at": [3, 0]},
+    {"id": "store", "label": "存整数 q 和 s", "sub": "int8/int4 + scale", "at": [3, 1], "shape": "store"},
+    {"id": "deq", "label": "反量化 ŵ", "sub": "ŵ = q × s", "at": [1, 1]},
+    {"id": "err", "label": "误差 w − ŵ", "sub": "舍入 + 截断误差", "at": [0, 1], "shape": "store"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "w", "to": "range", "label": "扫描"},
+    {"id": "e2", "from": "range", "to": "scale", "label": "范围"},
+    {"id": "e3", "from": "scale", "to": "round", "label": "s"},
+    {"id": "e4", "from": "round", "to": "store", "label": "截断"},
+    {"id": "e5", "from": "store", "to": "deq", "label": "计算时", "fromSide": "left", "toSide": "right"},
+    {"id": "e6", "from": "deq", "to": "err", "label": "比对", "dashed": true}
+  ],
+  "static": true,
+  "steps": [
+    {
+      "tone": {"store": "ok", "err": "bad"},
+      "note": "先按粒度定范围和 scale，舍入存成低位整数；推理时乘回 scale 还原，差值即量化误差"
+    }
+  ]
+}

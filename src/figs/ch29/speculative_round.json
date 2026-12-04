@@ -1,0 +1,55 @@
+{
+  "kind": "seq",
+  "title": "投机解码的一轮：打草稿、验收与回退（示意）",
+  "alt": "小模型先写 4 个草稿，大模型一次并行验收，接受前 3 个并纠错第 4 个，单轮前进 4 字",
+  "lanes": [
+    {"id": "draft", "label": "草稿模型（小）"},
+    {"id": "target", "label": "目标模型（大）"},
+    {"id": "kv", "label": "已确认序列", "role": "memory"}
+  ],
+  "state": [
+    {"id": "seq", "label": "已确认文本", "value": "床前"},
+    {"id": "status", "label": "本轮进度", "value": "待打草稿"}
+  ],
+  "speed": 1600,
+  "static": true,
+  "roomy": true,
+  "steps": [
+    {
+      "at": "draft",
+      "text": "串行写出 4 个草稿\n明、月、光、照",
+      "set": {"status": "草稿 4 字"},
+      "note": "便宜的草稿模型连续生成 4 个候选 token：明、月、光、照"
+    },
+    {
+      "from": "draft",
+      "to": "target",
+      "text": "一次送审 4 个候选",
+      "set": {"status": "并行验收"},
+      "note": "把上轮末字与 4 个候选拼成 5 个 token，让大模型一次前向并行打分"
+    },
+    {
+      "at": "target",
+      "text": "验收：前 3 位通过\n第 4 位应为「，」",
+      "tone": "ok",
+      "set": {"status": "通过 3 改 1"},
+      "note": "目标模型逐位比对：明、月、光一致，第 4 位给出纠错字「，」"
+    },
+    {
+      "from": "target",
+      "to": "kv",
+      "text": "裁掉「照」，写入明月光，",
+      "tone": "hot",
+      "set": {"seq": "床前明月光，", "status": "回退 1 位"},
+      "note": "丢弃被拒绝的「照」并裁剪双方 KV cache，写入 3 个通过字和 1 个纠错字"
+    },
+    {
+      "from": "kv",
+      "to": "draft",
+      "text": "从「，」开始下一轮",
+      "tone": "hot",
+      "set": {"status": "1 次前向进 4 字"},
+      "note": "目标模型只跑了 1 次前向就推进 4 个字，随后进入下一轮"
+    }
+  ]
+}

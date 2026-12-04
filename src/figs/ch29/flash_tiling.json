@@ -1,0 +1,31 @@
+{
+  "kind": "flow",
+  "title": "FlashAttention 的片上分块结构（示意）",
+  "alt": "Q、K、V 分块读入片上 SRAM，块内算完局部注意力即在线累加，不把 T×T 矩阵写回 HBM",
+  "static": true,
+  "grid": [3, 2],
+  "bands": [
+    {"label": "HBM 显存", "rows": [0, 0]},
+    {"label": "片上 SRAM", "rows": [1, 1]}
+  ],
+  "nodes": [
+    {"id": "qkv", "label": "Q、K、V", "sub": "整张表存在 HBM", "at": [0, 0], "shape": "store"},
+    {"id": "out", "label": "输出 O", "sub": "只写回 O，不存 T×T", "at": [2, 0], "shape": "store"},
+    {"id": "tile", "label": "分块载入", "sub": "取 Q 块与 K、V 块", "at": [0, 1], "shape": "box"},
+    {"id": "sram", "label": "块内注意力", "sub": "点积与在线 softmax", "at": [1, 1], "shape": "round"},
+    {"id": "acc", "label": "局部累加器", "sub": "更新 m、l 与输出块", "at": [2, 1], "shape": "box"}
+  ],
+  "edges": [
+    {"id": "load", "from": "qkv", "to": "tile", "label": "分块读入"},
+    {"id": "dot", "from": "tile", "to": "sram", "label": "块内计算"},
+    {"id": "upd", "from": "sram", "to": "acc", "label": "修正累加"},
+    {"id": "wb", "from": "acc", "to": "out", "label": "写回结果"}
+  ],
+  "steps": [
+    {
+      "hi": ["sram", "acc"],
+      "tone": {"sram": "hot", "out": "ok"},
+      "note": "注意力分数只在片上 SRAM 块内暂存并在线归一化，算完即扔，HBM 只读写 O(T) 的输入与输出"
+    }
+  ]
+}
