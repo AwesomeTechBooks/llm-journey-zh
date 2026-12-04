@@ -1,0 +1,34 @@
+{
+  "kind": "flow",
+  "title": "logit lens：把任意一层的残差流直接接到输出层",
+  "alt": "不经过后续层，直接对第 l 层残差流施加最终归一化、输出投影和 softmax，读出这一层此刻的候选分布",
+  "grid": [4, 2],
+  "bands": [
+    {"label": "正常前向", "rows": [0, 0]},
+    {"label": "logit lens 读出", "rows": [1, 1]}
+  ],
+  "nodes": [
+    {"id": "emb", "label": "词嵌入", "sub": "残差流起点 h₀", "at": [0, 0], "shape": "store"},
+    {"id": "early", "label": "前 l 层", "sub": "得到隐状态 hₗ", "at": [1, 0]},
+    {"id": "rest", "label": "后续各层", "sub": "继续累加更新", "at": [2, 0]},
+    {"id": "final", "label": "正常输出", "sub": "norm → lm_head", "at": [3, 0], "shape": "store"},
+    {"id": "norm", "label": "最终归一化", "sub": "复用最后层参数", "at": [1, 1]},
+    {"id": "head", "label": "输出投影", "sub": "复用 lm_head", "at": [2, 1]},
+    {"id": "dist", "label": "第 l 层分布", "sub": "softmax 读候选", "at": [3, 1], "shape": "store"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "emb", "to": "early"},
+    {"id": "e2", "from": "early", "to": "rest"},
+    {"id": "e3", "from": "rest", "to": "final"},
+    {"id": "tap", "from": "early", "to": "norm", "label": "旁路", "dashed": true},
+    {"id": "e4", "from": "norm", "to": "head"},
+    {"id": "e5", "from": "head", "to": "dist"}
+  ],
+  "steps": [
+    {
+      "tone": {"early": "hot", "norm": "ok", "head": "ok", "dist": "ok"},
+      "note": "从第 l 层残差流分出旁路，复用最终归一化与输出层，直接读出该层对下一个 token 的猜测"
+    }
+  ],
+  "static": true
+}

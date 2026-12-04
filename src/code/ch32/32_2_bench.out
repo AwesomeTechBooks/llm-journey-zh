@@ -1,0 +1,17 @@
+评测题量：GAOKAO 四科分层抽样 120 题（生物/历史/政治各 32，语文 24），GSM8K 40 题
+
+评测项        模型与协议                准确率  无效格式  选A占比  均输出tok
+GAOKAO 原序   Qwen3-0.6B-Base (0-shot)   58.3%      0.0%    20.8%       23.8
+GAOKAO 原序   Qwen3-0.6B-Base (5-shot)   57.5%      0.0%    19.2%       24.0
+GAOKAO 打乱   Qwen3-0.6B-Base (5-shot)   55.0%      0.0%    23.3%       24.0
+GAOKAO 全挪A  Qwen3-0.6B-Base (5-shot)   50.8%      0.0%    50.8%       24.0
+GAOKAO 原序   Qwen3-0.6B (0-shot)        29.2%      0.0%    40.8%        7.8
+GAOKAO 原序   Qwen3-0.6B (5-shot)        28.3%      0.0%    15.8%        2.4
+GAOKAO 打乱   Qwen3-0.6B (0-shot)        33.3%      0.0%    52.5%        6.9
+GAOKAO 全挪A  Qwen3-0.6B (0-shot)        55.8%      0.0%    55.8%        7.6
+GAOKAO 原序   Qwen3-0.6B NF4 (0-shot)    22.5%      0.0%     2.5%       10.9
+GSM8K 数学    Qwen3-0.6B-Base (4-shot)   47.5%      0.0%        —      116.1
+GSM8K 数学    Qwen3-0.6B (0-shot)        40.0%      0.0%        —      182.4
+GSM8K 数学    Qwen3-0.6B NF4 (0-shot)    37.5%      0.0%        —      182.4
+
+本机一次运行合计耗时：134.4 秒

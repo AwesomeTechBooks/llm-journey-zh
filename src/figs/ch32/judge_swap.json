@@ -1,0 +1,125 @@
+{
+  "kind": "flow",
+  "title": "LLM 评委的换位去偏流程",
+  "alt": "把两个回答按 AB 和 BA 各评一次，两次都判同一方且不是平局才记胜负，其余记 0.5 分",
+  "grid": [
+    4,
+    2
+  ],
+  "nodes": [
+    {
+      "id": "ab",
+      "label": "正序 (A, B)",
+      "sub": "系统 1 在前",
+      "at": [
+        0,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "ba",
+      "label": "反序 (B, A)",
+      "sub": "系统 2 在前",
+      "at": [
+        0,
+        1
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "j1",
+      "label": "评委首判",
+      "sub": "输出 A/B/平局",
+      "at": [
+        1,
+        0
+      ],
+      "shape": "round"
+    },
+    {
+      "id": "j2",
+      "label": "评委复判",
+      "sub": "换位再评一次",
+      "at": [
+        1,
+        1
+      ],
+      "shape": "round"
+    },
+    {
+      "id": "cmp",
+      "label": "核对一致",
+      "sub": "两次判 A/B 同方？",
+      "at": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "win",
+      "label": "记为胜负",
+      "sub": "两次判同一方（非平局）",
+      "at": [
+        3,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "tie",
+      "label": "判为平局",
+      "sub": "平局/冲突/无效（0.5）",
+      "at": [
+        3,
+        1
+      ],
+      "shape": "store"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "ab",
+      "to": "j1"
+    },
+    {
+      "id": "e2",
+      "from": "ba",
+      "to": "j2"
+    },
+    {
+      "id": "e3",
+      "from": "j1",
+      "to": "cmp"
+    },
+    {
+      "id": "e4",
+      "from": "j2",
+      "to": "cmp"
+    },
+    {
+      "id": "e5",
+      "from": "cmp",
+      "to": "win",
+      "label": "一致判 A/B"
+    },
+    {
+      "id": "e6",
+      "from": "cmp",
+      "to": "tie",
+      "label": "其余"
+    }
+  ],
+  "steps": [
+    {
+      "tone": {
+        "cmp": "hot",
+        "win": "ok",
+        "tie": "wait"
+      },
+      "note": "交换 A/B 顺序各评一次：一致判 A/B 才记胜负；平局、冲突、无效都记 0.5 分"
+    }
+  ],
+  "static": true
+}

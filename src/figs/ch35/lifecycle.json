@@ -1,0 +1,126 @@
+{
+  "kind": "flow",
+  "title": "一个大模型的一生：从语料到部署",
+  "alt": "语料经预训练、中期训练、SFT、RL 和量化上线；诗 GPT 的 13M 线没有中期训练检查点",
+  "grid": [
+    4,
+    2
+  ],
+  "nodes": [
+    {
+      "id": "data",
+      "label": "数据",
+      "sub": "全唐诗\n306 万字",
+      "at": [
+        0,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "pre",
+      "label": "预训练",
+      "sub": "猜下一个字",
+      "at": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "mid",
+      "label": "中期训练",
+      "sub": "大模型才有\n本书无检查点",
+      "at": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "sft",
+      "label": "SFT",
+      "sub": "按题目写诗",
+      "at": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "rl",
+      "label": "RL",
+      "sub": "DPO / GRPO",
+      "at": [
+        3,
+        0
+      ]
+    },
+    {
+      "id": "quant",
+      "label": "量化",
+      "sub": "int8 权重",
+      "at": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "deploy",
+      "label": "部署",
+      "sub": "逐字生成",
+      "at": [
+        3,
+        1
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "data",
+      "to": "pre",
+      "label": "语料"
+    },
+    {
+      "id": "e2",
+      "from": "pre",
+      "to": "sft",
+      "label": "13M 直接",
+      "route": "straight"
+    },
+    {
+      "id": "e3",
+      "from": "sft",
+      "to": "rl",
+      "route": "straight"
+    },
+    {
+      "id": "e4",
+      "from": "rl",
+      "to": "quant",
+      "route": "hv"
+    },
+    {
+      "id": "e5",
+      "from": "quant",
+      "to": "deploy",
+      "route": "straight"
+    },
+    {
+      "id": "e6",
+      "from": "pre",
+      "to": "mid",
+      "dashed": true
+    },
+    {
+      "id": "e7",
+      "from": "mid",
+      "to": "sft",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "note": "实线是诗 GPT 的路；虚线是常见大模型的中期训练；DPO 和 GRPO 都从 SFT 分头出发"
+    }
+  ],
+  "static": true
+}

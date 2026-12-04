@@ -1,0 +1,106 @@
+{
+  "kind": "flow",
+  "title": "参数按部件分组：每一项对应一个可数的公式",
+  "alt": "一个模型的参数分成嵌入、注意力、前馈、归一化和输出层五组，每组都能从 config 的字段算出来",
+  "grid": [
+    2,
+    5
+  ],
+  "nodes": [
+    {
+      "id": "m",
+      "label": "一个模型",
+      "sub": "按参数名分组",
+      "at": [
+        0,
+        2
+      ],
+      "shape": "round"
+    },
+    {
+      "id": "emb",
+      "label": "嵌入",
+      "sub": "V·d，共享一份",
+      "at": [
+        1,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "attn",
+      "label": "注意力",
+      "sub": "每层 Q/K/V/O\n或 MLA/线性",
+      "at": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "ff",
+      "label": "前馈",
+      "sub": "每层 3·d·h\nMoE ×专家数",
+      "at": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "norm",
+      "label": "归一化",
+      "sub": "每层 2·d",
+      "at": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "head",
+      "label": "输出层",
+      "sub": "V·d，不共享时",
+      "at": [
+        1,
+        4
+      ],
+      "shape": "store"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "m",
+      "to": "emb",
+      "route": "hv"
+    },
+    {
+      "id": "e2",
+      "from": "m",
+      "to": "attn",
+      "route": "hv"
+    },
+    {
+      "id": "e3",
+      "from": "m",
+      "to": "ff",
+      "route": "hv"
+    },
+    {
+      "id": "e4",
+      "from": "m",
+      "to": "norm",
+      "route": "hv"
+    },
+    {
+      "id": "e5",
+      "from": "m",
+      "to": "head",
+      "route": "hv"
+    }
+  ],
+  "steps": [
+    {
+      "note": "同一套公式套 14 个 config；专家多时前馈一项最大，词表大时嵌入一项变大"
+    }
+  ],
+  "static": true
+}

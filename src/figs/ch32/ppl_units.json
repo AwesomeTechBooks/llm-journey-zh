@@ -1,0 +1,141 @@
+{
+  "kind": "flow",
+  "title": "同一份总 NLL，换算三种困惑度",
+  "alt": "总负对数似然分别除以 token 数、字符数、字节数再取指数，按字符和字节归一化后才能跨分词器比较",
+  "grid": [
+    4,
+    3
+  ],
+  "nodes": [
+    {
+      "id": "text",
+      "label": "同一批文本",
+      "sub": "C 字符、B 字节",
+      "at": [
+        0,
+        1
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "nll",
+      "label": "总 NLL",
+      "sub": "逐 token 累加",
+      "at": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "dtok",
+      "label": "除以 token 数 N",
+      "sub": "随分词器变化",
+      "at": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "dchar",
+      "label": "除以字符数 C",
+      "sub": "跨模型可比",
+      "at": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "dbyte",
+      "label": "除以字节数 B",
+      "sub": "跨语种可比",
+      "at": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "ptok",
+      "label": "每 token PPL",
+      "sub": "exp(NLL/N)",
+      "at": [
+        3,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "pchar",
+      "label": "每字符 PPL",
+      "sub": "exp(NLL/C)",
+      "at": [
+        3,
+        1
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "pbyte",
+      "label": "每字节 PPL",
+      "sub": "exp(NLL/B)",
+      "at": [
+        3,
+        2
+      ],
+      "shape": "store"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "from": "text",
+      "to": "nll"
+    },
+    {
+      "id": "e1",
+      "from": "nll",
+      "to": "dtok"
+    },
+    {
+      "id": "e2",
+      "from": "nll",
+      "to": "dchar"
+    },
+    {
+      "id": "e3",
+      "from": "nll",
+      "to": "dbyte"
+    },
+    {
+      "id": "e4",
+      "from": "dtok",
+      "to": "ptok",
+      "label": "exp"
+    },
+    {
+      "id": "e5",
+      "from": "dchar",
+      "to": "pchar",
+      "label": "exp"
+    },
+    {
+      "id": "e6",
+      "from": "dbyte",
+      "to": "pbyte",
+      "label": "exp"
+    }
+  ],
+  "steps": [
+    {
+      "tone": {
+        "dtok": "bad",
+        "ptok": "bad",
+        "dchar": "ok",
+        "pchar": "ok",
+        "dbyte": "ok",
+        "pbyte": "ok"
+      },
+      "note": "分子都是总 NLL；只有把分母换成与分词无关的字符数或字节数，困惑度才可跨模型比较"
+    }
+  ],
+  "static": true
+}

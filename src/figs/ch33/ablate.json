@@ -1,0 +1,28 @@
+{
+  "kind": "flow",
+  "title": "注意力头置零（ablation）：在输出投影前切断单个头",
+  "alt": "在输出投影前把目标头的切片赋零，其余头保持不变，通过损失增量检验该头的因果作用",
+  "grid": [4, 2],
+  "nodes": [
+    {"id": "tgt", "label": "目标头输出", "sub": "第 h 头的切片", "at": [0, 0], "shape": "store"},
+    {"id": "zero", "label": "置零钩子", "sub": "该切片全赋 0", "at": [1, 0]},
+    {"id": "oproj", "label": "输出投影 Wₒ", "sub": "拼接各头再映射", "at": [2, 0]},
+    {"id": "res", "label": "残差流", "sub": "继续送往后续层", "at": [3, 0], "shape": "store"},
+    {"id": "other", "label": "其余各头", "sub": "计算保持不变", "at": [2, 1], "shape": "store"},
+    {"id": "delta", "label": "损失增量 ΔL", "sub": "对比三组任务", "at": [3, 1], "shape": "store"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "tgt", "to": "zero"},
+    {"id": "e2", "from": "zero", "to": "oproj", "label": "归零"},
+    {"id": "e3", "from": "other", "to": "oproj", "label": "保留"},
+    {"id": "e4", "from": "oproj", "to": "res", "label": "加回"},
+    {"id": "e5", "from": "res", "to": "delta", "label": "评测", "dashed": true}
+  ],
+  "steps": [
+    {
+      "tone": {"zero": "bad", "other": "ok", "delta": "hot"},
+      "note": "仅在 Wₒ 之前把指定头的维度清零，不改权重、不碰其余头，再量不同任务的损失变化"
+    }
+  ],
+  "static": true
+}

@@ -1,0 +1,146 @@
+{
+  "kind": "seq",
+  "title": "结构变化的九个节点：哪些想法活了下来",
+  "alt": "注意力、MoE 和 GQA 一路留下来；正弦位置编码、LayerNorm 和纯稠密前馈被换掉",
+  "lanes": [
+    {
+      "id": "idea",
+      "label": "结构 / 模型"
+    },
+    {
+      "id": "legacy",
+      "label": "留下的想法"
+    }
+  ],
+  "static": true,
+  "roomy": true,
+  "steps": [
+    {
+      "label": "2014",
+      "ops": [
+        {
+          "at": "idea",
+          "text": "注意力"
+        },
+        {
+          "at": "legacy",
+          "text": "softmax 注意力仍在用"
+        }
+      ],
+      "note": "Bahdanau 把对齐做成 softmax 权重；今天 seq2seq 里仍能看到"
+    },
+    {
+      "label": "2017",
+      "ops": [
+        {
+          "at": "idea",
+          "text": "Transformer"
+        },
+        {
+          "at": "legacy",
+          "text": "自注意力成为主干"
+        }
+      ],
+      "note": "去掉循环，所有位置同时算；缩放点积和多头是这一年的"
+    },
+    {
+      "label": "2018",
+      "ops": [
+        {
+          "at": "idea",
+          "text": "BERT / GPT"
+        },
+        {
+          "at": "legacy",
+          "text": "预训练 + 微调"
+        }
+      ],
+      "note": "一个双向做填空，一个单向做续写；两套预训练目标都活了下来"
+    },
+    {
+      "label": "2020",
+      "ops": [
+        {
+          "at": "idea",
+          "text": "GPT-3"
+        },
+        {
+          "at": "legacy",
+          "text": "缩放定律"
+        }
+      ],
+      "note": "175B 参数；损失随参数、数据、算力按幂律下降"
+    },
+    {
+      "label": "2022",
+      "ops": [
+        {
+          "at": "idea",
+          "text": "Chinchilla"
+        },
+        {
+          "at": "legacy",
+          "text": "数据要配够"
+        }
+      ],
+      "note": "同样算力下，约 20 token/参数比一味加大模型更划算"
+    },
+    {
+      "label": "2023",
+      "ops": [
+        {
+          "at": "idea",
+          "text": "Llama 2 / Mixtral"
+        },
+        {
+          "at": "legacy",
+          "text": "GQA 与 MoE"
+        }
+      ],
+      "note": "GQA 省 KV cache；Mixtral 2023.12 开源（2024.1 论文）"
+    },
+    {
+      "label": "2024",
+      "ops": [
+        {
+          "at": "idea",
+          "text": "DeepSeek-V3"
+        },
+        {
+          "at": "legacy",
+          "text": "MLA + 细粒度 MoE"
+        }
+      ],
+      "note": "671B 总参数、37B 激活；MLA 把 KV 压成潜向量，无辅助损失均衡"
+    },
+    {
+      "label": "2025",
+      "ops": [
+        {
+          "at": "idea",
+          "text": "Qwen3 / gpt-oss"
+        },
+        {
+          "at": "legacy",
+          "text": "MoE 普及 + MXFP4"
+        }
+      ],
+      "note": "Qwen3 有 6 个稠密模型和 2 个 MoE；gpt-oss 用 MXFP4 存专家"
+    },
+    {
+      "label": "2026",
+      "ops": [
+        {
+          "at": "idea",
+          "text": "Qwen3.5"
+        },
+        {
+          "at": "legacy",
+          "text": "线性 / 全注意力混合"
+        }
+      ],
+      "note": "每 4 层 3 层线性注意力 + 1 层全注意力；固定状态和全注意力混编"
+    }
+  ],
+  "static": true
+}

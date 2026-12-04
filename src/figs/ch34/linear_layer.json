@@ -1,0 +1,30 @@
+{
+  "kind": "flow",
+  "title": "线性注意力层的单步循环数据流",
+  "alt": "每个时间步把输入映射为 Q、K、V，经核映射 φ 后累加到固定状态 Sₜ 和分母 zₜ，再用 φ(qₜ) 读出并归一化",
+  "grid": [4, 3],
+  "nodes": [
+    {"id": "x", "label": "输入 xₜ", "sub": "当前步向量", "at": [0, 1], "shape": "store"},
+    {"id": "q", "label": "查询 φ(qₜ)", "sub": "elu + 1", "at": [1, 0]},
+    {"id": "k", "label": "键 φ(kₜ)", "sub": "elu + 1", "at": [1, 1]},
+    {"id": "v", "label": "值 vₜ", "sub": "线性投影", "at": [1, 2]},
+    {"id": "state", "label": "固定状态 Sₜ, zₜ", "sub": "S+=φ(kₜ)vₜᵀ, z+=φ(kₜ)", "at": [2, 1], "shape": "store"},
+    {"id": "out", "label": "输出 yₜ", "sub": "φ(qₜ)ᵀSₜ / (φ(qₜ)ᵀzₜ)", "at": [3, 0], "shape": "store"}
+  ],
+  "edges": [
+    {"id": "xq", "from": "x", "to": "q", "route": "hv"},
+    {"id": "xk", "from": "x", "to": "k", "route": "straight"},
+    {"id": "xv", "from": "x", "to": "v", "route": "hv"},
+    {"id": "ks", "from": "k", "to": "state", "label": "外积", "route": "straight"},
+    {"id": "vs", "from": "v", "to": "state", "route": "hv"},
+    {"id": "qo", "from": "q", "to": "out", "label": "查询", "route": "straight"},
+    {"id": "so", "from": "state", "to": "out", "label": "读出", "route": "hv"}
+  ],
+  "steps": [
+    {
+      "tone": {"state": "hot", "out": "ok"},
+      "note": "键和值累加进固定大小的 Sₜ 与 zₜ，查询 φ(qₜ) 从中读出并除以分母"
+    }
+  ],
+  "static": true
+}

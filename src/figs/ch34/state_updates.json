@@ -1,0 +1,30 @@
+{
+  "kind": "flow",
+  "title": "三种固定状态更新机制对比",
+  "alt": "三者状态大小都固定，差别在写入：线性注意力只累加，Mamba 按输入留忘，Gated DeltaNet 擦除加定向改写",
+  "grid": [3, 3],
+  "nodes": [
+    {"id": "prev", "label": "旧状态", "sub": "固定大小\nSₜ₋₁ / hₜ₋₁", "at": [0, 0], "span": [1, 3], "shape": "store"},
+    {"id": "lin", "label": "线性注意力", "sub": "S + φ(k)vᵀ", "at": [1, 0]},
+    {"id": "mam", "label": "Mamba", "sub": "输入控 Δ, B, C", "at": [1, 1]},
+    {"id": "gdn", "label": "Gated DeltaNet", "sub": "α 擦除 + β 纠错", "at": [1, 2]},
+    {"id": "lin_o", "label": "无选择累加", "sub": "只加不删易满", "at": [2, 0], "shape": "store"},
+    {"id": "mam_o", "label": "选择性留忘", "sub": "大 Δ 写、小 Δ 跳", "at": [2, 1], "shape": "store"},
+    {"id": "gdn_o", "label": "擦除 + 定向改", "sub": "先清旧值再覆盖", "at": [2, 2], "shape": "store"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "prev", "to": "lin"},
+    {"id": "e2", "from": "prev", "to": "mam"},
+    {"id": "e3", "from": "prev", "to": "gdn"},
+    {"id": "e4", "from": "lin", "to": "lin_o"},
+    {"id": "e5", "from": "mam", "to": "mam_o"},
+    {"id": "e6", "from": "gdn", "to": "gdn_o"}
+  ],
+  "steps": [
+    {
+      "tone": {"lin_o": "bad", "mam_o": "hot", "gdn_o": "ok"},
+      "note": "同为固定状态，更新规则决定了能不能腾出空间、定向改写旧键值"
+    }
+  ],
+  "static": true
+}

@@ -1,0 +1,132 @@
+{
+  "kind": "flow",
+  "title": "从成对胜负到带误差棒的排名",
+  "alt": "跨系统胜负拟合 BT 分数，bootstrap 估 95% 区间；区间重叠时不硬排名",
+  "grid": [
+    4,
+    2
+  ],
+  "nodes": [
+    {
+      "id": "pairs",
+      "label": "跨系统胜负表",
+      "sub": "按 prompt 分组",
+      "at": [
+        0,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "bt",
+      "label": "BT 模型拟合",
+      "sub": "求各系统对数分",
+      "at": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "boot",
+      "label": "Bootstrap",
+      "sub": "按 prompt 重采样千次",
+      "at": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "score",
+      "label": "分数与 Elo",
+      "sub": "点估计排名",
+      "at": [
+        2,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "ci",
+      "label": "95% 区间",
+      "sub": "估计抽样波动",
+      "at": [
+        2,
+        1
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "sep",
+      "label": "区间分离",
+      "sub": "可区分先后",
+      "at": [
+        3,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "ov",
+      "label": "区间重叠",
+      "sub": "不能硬排高低",
+      "at": [
+        3,
+        1
+      ],
+      "shape": "store"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "pairs",
+      "to": "bt"
+    },
+    {
+      "id": "e2",
+      "from": "pairs",
+      "to": "boot"
+    },
+    {
+      "id": "e3",
+      "from": "bt",
+      "to": "score"
+    },
+    {
+      "id": "e4",
+      "from": "boot",
+      "to": "ci"
+    },
+    {
+      "id": "e5",
+      "from": "score",
+      "to": "sep"
+    },
+    {
+      "id": "e6",
+      "from": "ci",
+      "to": "sep"
+    },
+    {
+      "id": "e7",
+      "from": "ci",
+      "to": "ov"
+    },
+    {
+      "id": "e8",
+      "from": "score",
+      "to": "ov"
+    }
+  ],
+  "steps": [
+    {
+      "tone": {
+        "boot": "hot",
+        "sep": "ok",
+        "ov": "wait"
+      },
+      "note": "点估计给出名次，按 prompt 的 bootstrap 给出 95% 区间；区间重叠时差距不可分辨"
+    }
+  ],
+  "static": true
+}

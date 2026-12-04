@@ -1,0 +1,114 @@
+{
+  "kind": "flow",
+  "title": "基准测试的流水线：分数依赖整条链路",
+  "alt": "一道题要经过模板、模型生成、答案抽取才变成对错；改动选项顺序或模板都会改变最终分数",
+  "grid": [
+    4,
+    2
+  ],
+  "nodes": [
+    {
+      "id": "item",
+      "label": "评测题",
+      "sub": "题干与选项",
+      "at": [
+        0,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "tmpl",
+      "label": "模板与示例",
+      "sub": "对话格式/少样本",
+      "at": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "model",
+      "label": "模型生成",
+      "sub": "贪心或打分",
+      "at": [
+        2,
+        0
+      ],
+      "shape": "round"
+    },
+    {
+      "id": "parse",
+      "label": "答案抽取",
+      "sub": "正则取字母/数字",
+      "at": [
+        3,
+        0
+      ]
+    },
+    {
+      "id": "proto",
+      "label": "协议改动",
+      "sub": "换顺序/提示词/抽取规则",
+      "at": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "score",
+      "label": "对错与无效率",
+      "sub": "汇总准确率",
+      "at": [
+        3,
+        1
+      ],
+      "shape": "store"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "item",
+      "to": "tmpl"
+    },
+    {
+      "id": "e2",
+      "from": "tmpl",
+      "to": "model"
+    },
+    {
+      "id": "e3",
+      "from": "model",
+      "to": "parse"
+    },
+    {
+      "id": "e4",
+      "from": "parse",
+      "to": "score"
+    },
+    {
+      "id": "e5",
+      "from": "proto",
+      "to": "tmpl",
+      "label": "改输入",
+      "dashed": true
+    },
+    {
+      "id": "e6",
+      "from": "proto",
+      "to": "parse",
+      "label": "改判定",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "tone": {
+        "proto": "bad",
+        "score": "hot"
+      },
+      "note": "基准分数是模型与评测协议的联合结果，任一环节改动都会影响准确率与无效格式率"
+    }
+  ],
+  "static": true
+}

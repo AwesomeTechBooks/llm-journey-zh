@@ -1,0 +1,28 @@
+{
+  "kind": "flow",
+  "title": "数据污染：语料重叠、分数虚高与检测局限",
+  "alt": "预训练语料与评测集重叠会让分数虚高，可用重叠、loss 差和续写检测，但分布重叠仍会造成误判",
+  "grid": [4, 2],
+  "nodes": [
+    {"id": "corpus", "label": "预训练语料", "sub": "网页/百科/古诗", "at": [0, 0], "shape": "store"},
+    {"id": "eval", "label": "公开评测集", "sub": "基准题或名诗", "at": [0, 1], "shape": "store"},
+    {"id": "overlap", "label": "语料重叠", "sub": "原文或改写混入", "at": [1, 0]},
+    {"id": "bias", "label": "分数虚高", "sub": "靠记忆而非泛化", "at": [2, 0], "shape": "store"},
+    {"id": "sig", "label": "检测信号", "sub": "n-gram/loss/续写", "at": [2, 1]},
+    {"id": "limit", "label": "仍有误判", "sub": "单样本分布重叠", "at": [3, 1], "shape": "store"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "corpus", "to": "overlap"},
+    {"id": "e2", "from": "eval", "to": "overlap"},
+    {"id": "e3", "from": "overlap", "to": "bias"},
+    {"id": "e4", "from": "overlap", "to": "sig", "dashed": true},
+    {"id": "e5", "from": "sig", "to": "limit"}
+  ],
+  "steps": [
+    {
+      "tone": {"overlap": "bad", "bias": "bad", "sig": "hot", "limit": "wait"},
+      "note": "语料重叠推高分数；检测需要控制体裁与长度，且单首低 loss 不足以断定污染"
+    }
+  ],
+  "static": true
+}

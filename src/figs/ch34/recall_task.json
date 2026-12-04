@@ -1,0 +1,34 @@
+{
+  "kind": "flow",
+  "title": "变长精确复制任务：全表索引 vs 固定状态摘要",
+  "alt": "给定 L 个随机字和分隔符后要求原样复制，全注意力保留全部位置可按位回查，线性注意力必须从固定状态 S 里逐字解码",
+  "grid": [4, 2],
+  "bands": [
+    {"label": "全注意力", "rows": [0, 0]},
+    {"label": "线性注意力", "rows": [1, 1]}
+  ],
+  "nodes": [
+    {"id": "inp", "label": "输入序列", "sub": "L 随机字 + 分隔符", "at": [0, 0], "span": [1, 2], "shape": "store"},
+    {"id": "kv", "label": "保留全表 KV", "sub": "L 个位置独立", "at": [1, 0], "shape": "store"},
+    {"id": "full", "label": "按位回查", "sub": "跨距 L+1 直取", "at": [2, 0]},
+    {"id": "ok", "label": "精确复制", "sub": "长短都稳", "at": [3, 0], "shape": "store"},
+    {"id": "st", "label": "压缩成 S", "sub": "L 项累加进矩阵", "at": [1, 1], "shape": "store"},
+    {"id": "lin", "label": "从摘要读出", "sub": "项多互相干扰", "at": [2, 1]},
+    {"id": "err", "label": "容量饱和", "sub": "L 越大错越多", "at": [3, 1], "shape": "store"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "inp", "to": "kv"},
+    {"id": "e2", "from": "kv", "to": "full"},
+    {"id": "e3", "from": "full", "to": "ok"},
+    {"id": "e4", "from": "inp", "to": "st"},
+    {"id": "e5", "from": "st", "to": "lin"},
+    {"id": "e6", "from": "lin", "to": "err"}
+  ],
+  "steps": [
+    {
+      "tone": {"kv": "ok", "ok": "ok", "st": "wait", "err": "bad"},
+      "note": "全注意力把 L 个位置分开存；线性注意力把它们叠加进固定矩阵，L 越大越容易混叠"
+    }
+  ],
+  "static": true
+}

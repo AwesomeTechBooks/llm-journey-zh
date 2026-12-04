@@ -1,0 +1,32 @@
+{
+  "kind": "flow",
+  "title": "线性探针：在冻结隐状态上训练单层分类器",
+  "alt": "冻结模型只做前向提取各层隐状态，只训练单层线性分类器预测平仄或位置，并与仅字嵌入基线对照",
+  "grid": [4, 2],
+  "bands": [
+    {"label": "冻结模型", "rows": [0, 0]},
+    {"label": "线性探针", "rows": [1, 1]}
+  ],
+  "nodes": [
+    {"id": "in", "label": "输入诗句", "sub": "按诗切分训练/测试", "at": [0, 0], "shape": "store"},
+    {"id": "gpt", "label": "诗 GPT", "sub": "参数冻结", "at": [1, 0]},
+    {"id": "hid", "label": "各层隐状态", "sub": "h₀ … h₆", "at": [2, 0], "shape": "store"},
+    {"id": "base", "label": "字嵌入基线", "sub": "不经注意力", "at": [1, 1], "shape": "store"},
+    {"id": "lin", "label": "线性分类器", "sub": "W hₗ + b", "at": [2, 1]},
+    {"id": "lbl", "label": "预测标签", "sub": "平仄／句中位置", "at": [3, 1], "shape": "store"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "in", "to": "gpt"},
+    {"id": "e2", "from": "gpt", "to": "hid"},
+    {"id": "e3", "from": "hid", "to": "lin", "label": "提取"},
+    {"id": "e4", "from": "base", "to": "lin", "label": "对照", "dashed": true},
+    {"id": "e5", "from": "lin", "to": "lbl"}
+  ],
+  "steps": [
+    {
+      "tone": {"gpt": "muted", "lin": "hot", "lbl": "ok"},
+      "note": "只更新单层线性分类器，把各层隐状态的成绩和「仅字嵌入」对照，分辨哪些信息来自字表、哪些来自上下文"
+    }
+  ],
+  "static": true
+}
