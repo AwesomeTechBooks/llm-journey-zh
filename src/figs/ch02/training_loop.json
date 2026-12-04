@@ -1,0 +1,24 @@
+{
+  "kind": "flow",
+  "title": "训练循环：前向、损失、反向、更新",
+  "alt": "一批数据先前向得到 5,984 个分数，算交叉熵，反传得到梯度，优化器更新参数，再换下一批",
+  "grid": [2, 2],
+  "nodes": [
+    {"id": "fwd", "label": "前向", "sub": "8 字 → 5,984 分数", "at": [0, 0]},
+    {"id": "loss", "label": "损失", "sub": "交叉熵", "at": [1, 0]},
+    {"id": "back", "label": "反向", "sub": "autograd 梯度", "at": [1, 1]},
+    {"id": "step", "label": "更新", "sub": "AdamW 一步", "at": [0, 1]}
+  ],
+  "edges": [
+    {"id": "e1", "from": "fwd", "to": "loss"},
+    {"id": "e2", "from": "loss", "to": "back"},
+    {"id": "e3", "from": "back", "to": "step"},
+    {"id": "e4", "from": "step", "to": "fwd", "dashed": true}
+  ],
+  "steps": [
+    {"hi": ["fwd"], "note": "8 个字查嵌入、拼起来、过隐层，得到 5,984 个分数"},
+    {"hi": ["loss"], "note": "和正确答案比，算交叉熵：−log p(正确字)"},
+    {"hi": ["back"], "note": "autograd 从损失往回走，算出每个参数的梯度"},
+    {"hi": ["step"], "note": "AdamW 按梯度走一步；换下一批，回到前向"}
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "kind": "seq",
+  "title": "沿时间反传：前向逐字，反向逐字（示意）",
+  "alt": "损失在每一步都有；梯度从 h₃ 乘着 Jacobian 一路回到 h₁",
+  "lanes": [
+    {
+      "id": "fwd",
+      "label": "前向"
+    },
+    {
+      "id": "loss",
+      "label": "损失"
+    },
+    {
+      "id": "back",
+      "label": "反向"
+    }
+  ],
+  "static": true,
+  "roomy": true,
+  "steps": [
+    {
+      "at": "fwd",
+      "text": "读 x₁，算 h₁",
+      "note": "前向第 1 步：h₁ = tanh(Wₓ x₁ + Wₕ h₀ + b)"
+    },
+    {
+      "at": "fwd",
+      "text": "读 x₂，算 h₂",
+      "note": "前向第 2 步；h₂ 里带着 h₁"
+    },
+    {
+      "at": "fwd",
+      "text": "读 x₃，算 h₃",
+      "note": "前向第 3 步；h₃ 里带着前两步"
+    },
+    {
+      "at": "loss",
+      "text": "L₁ + L₂ + L₃",
+      "note": "每一步都给出一个损失，加起来（或平均）"
+    },
+    {
+      "from": "loss",
+      "to": "back",
+      "text": "∂L/∂h₃",
+      "note": "反向从最后一步开始"
+    },
+    {
+      "at": "back",
+      "text": "× ∂h₃/∂h₂",
+      "note": "梯度乘一个 Jacobian，回到 h₂"
+    },
+    {
+      "at": "back",
+      "text": "× ∂h₂/∂h₁",
+      "note": "再乘一个回到 h₁；链越长，乘积越难控制"
+    }
+  ],
+  "static": true
+}

@@ -1,0 +1,137 @@
+{
+  "kind": "flow",
+  "title": "GRU 的两个门：更新门和重置门",
+  "alt": "旧状态先经重置门算候选；候选乘 1−z，旧状态乘 z，两路相加得到新状态",
+  "grid": [
+    4,
+    3
+  ],
+  "nodes": [
+    {
+      "id": "hprev",
+      "label": "h(t−1)",
+      "sub": "旧状态",
+      "at": [
+        0,
+        1
+      ],
+      "shape": "round"
+    },
+    {
+      "id": "r",
+      "label": "重置门 r",
+      "sub": "由 x,h 算",
+      "at": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "n",
+      "label": "候选 n",
+      "sub": "含 r⊙旧 h",
+      "at": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "z",
+      "label": "更新门 z",
+      "sub": "z 与 1−z",
+      "at": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "mul_z",
+      "label": "×",
+      "sub": "z·旧 h",
+      "at": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "mul_1z",
+      "label": "×",
+      "sub": "(1−z)·n",
+      "at": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": "h",
+      "label": "h(t)",
+      "sub": "两路相加",
+      "at": [
+        3,
+        1
+      ],
+      "shape": "round"
+    }
+  ],
+  "edges": [
+    {
+      "id": "old_n",
+      "from": "hprev",
+      "to": "n",
+      "label": "×r"
+    },
+    {
+      "id": "r_n",
+      "from": "r",
+      "to": "n",
+      "label": "重置"
+    },
+    {
+      "id": "old_z",
+      "from": "hprev",
+      "to": "mul_z",
+      "label": "旧 h"
+    },
+    {
+      "id": "z_z",
+      "from": "z",
+      "to": "mul_z",
+      "label": "z"
+    },
+    {
+      "id": "mz_h",
+      "from": "mul_z",
+      "to": "h"
+    },
+    {
+      "id": "n_1z",
+      "from": "n",
+      "to": "mul_1z",
+      "label": "n"
+    },
+    {
+      "id": "z_1z",
+      "from": "z",
+      "to": "mul_1z",
+      "label": "1−z"
+    },
+    {
+      "id": "m1_h",
+      "from": "mul_1z",
+      "to": "h"
+    }
+  ],
+  "steps": [
+    {
+      "hi": [
+        "r",
+        "n",
+        "z",
+        "mul_z",
+        "mul_1z"
+      ],
+      "note": "门由 x、h 算，入线省略；旧 h 先经重置门算候选，候选乘 1−z，旧 h 乘 z，两路相加"
+    }
+  ],
+  "static": true
+}

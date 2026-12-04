@@ -1,0 +1,27 @@
+{
+  "kind": "flow",
+  "title": "one-hot 和嵌入：同一个查表，两种形状",
+  "alt": "one-hot 乘矩阵和直接查表得到同一个 64 维向量；嵌入表只有 5,984×64 个参数",
+  "grid": [4, 2],
+  "nodes": [
+    {"id": "char", "label": "字“月”", "at": [0, 0], "shape": "round"},
+    {"id": "onehot", "label": "one-hot", "sub": "5,984 维，1 个 1", "at": [1, 0], "shape": "store"},
+    {"id": "mat", "label": "乘矩阵", "sub": "5,984 × 64", "at": [2, 0]},
+    {"id": "v1", "label": "64 维向量", "at": [3, 0], "shape": "store"},
+    {"id": "table", "label": "嵌入表", "sub": "5,984 行 × 64", "at": [1, 1], "shape": "store"},
+    {"id": "row", "label": "取一行", "at": [2, 1]},
+    {"id": "v2", "label": "同一个向量", "at": [3, 1], "shape": "store"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "char", "to": "onehot"},
+    {"id": "e2", "from": "char", "to": "table"},
+    {"id": "e3", "from": "onehot", "to": "mat"},
+    {"id": "e4", "from": "mat", "to": "v1"},
+    {"id": "e5", "from": "table", "to": "row"},
+    {"id": "e6", "from": "row", "to": "v2"}
+  ],
+  "steps": [
+    {"note": "两条路得到同一行；参数是 5,984×64，不是 5,984²"}
+  ],
+  "static": true
+}

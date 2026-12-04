@@ -1,0 +1,112 @@
+{
+  "kind": "flow",
+  "title": "整句概率是每一步条件概率相乘",
+  "alt": "从 P(床) 一路乘到 P(光|床前明月)，条件越来越长",
+  "static": true,
+  "grid": [
+    3,
+    2
+  ],
+  "nodes": [
+    {
+      "id": "w1",
+      "label": "P(床)",
+      "sub": "第 1 个字",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "w2",
+      "label": "P(前|床)",
+      "sub": "第 2 个字",
+      "at": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "w3",
+      "label": "P(明|床前)",
+      "sub": "第 3 个字",
+      "at": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "w4",
+      "label": "P(月|床前明)",
+      "sub": "第 4 个字",
+      "at": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "w5",
+      "label": "P(光|床前明月)",
+      "sub": "第 5 个字",
+      "at": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "out",
+      "label": "整句概率\n五个数相乘",
+      "at": [
+        0,
+        1
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "w1",
+      "to": "w2",
+      "label": "×",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "e2",
+      "from": "w2",
+      "to": "w3",
+      "label": "×",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "e3",
+      "from": "w3",
+      "to": "w4",
+      "label": "×",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "e4",
+      "from": "w4",
+      "to": "w5",
+      "label": "×",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "e5",
+      "from": "w5",
+      "to": "out",
+      "label": "=",
+      "fromSide": "left",
+      "toSide": "right"
+    }
+  ],
+  "steps": [
+    {
+      "note": "每一步的条件是它前面所有的字，整句概率就是这五个数相乘"
+    }
+  ]
+}

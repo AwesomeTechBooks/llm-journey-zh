@@ -1,0 +1,125 @@
+{
+  "kind": "flow",
+  "title": "LSTM 的一个细胞：三个门和一条加法通道",
+  "alt": "旧细胞状态先乘遗忘门，再和输入门写进来的候选相加，最后乘输出门得到隐状态",
+  "grid": [
+    4,
+    3
+  ],
+  "nodes": [
+    {
+      "id": "f",
+      "label": "遗忘门 f",
+      "sub": "由 x,h 算",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "i",
+      "label": "输入门 i",
+      "sub": "含候选 g",
+      "at": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "o",
+      "label": "输出门 o",
+      "sub": "由 x,h 算",
+      "at": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "cprev",
+      "label": "c(t−1)",
+      "sub": "旧记忆",
+      "at": [
+        0,
+        1
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "mul",
+      "label": "×",
+      "sub": "f·旧 c",
+      "at": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "c",
+      "label": "c(t)",
+      "sub": "加法",
+      "at": [
+        2,
+        1
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "h",
+      "label": "h(t)",
+      "sub": "o·tanh(c)",
+      "at": [
+        3,
+        1
+      ],
+      "shape": "round"
+    }
+  ],
+  "edges": [
+    {
+      "id": "f_mul",
+      "from": "f",
+      "to": "mul",
+      "label": "f"
+    },
+    {
+      "id": "old_mul",
+      "from": "cprev",
+      "to": "mul",
+      "label": "旧 c"
+    },
+    {
+      "id": "mul_c",
+      "from": "mul",
+      "to": "c"
+    },
+    {
+      "id": "i_c",
+      "from": "i",
+      "to": "c",
+      "label": "i⊙g"
+    },
+    {
+      "id": "c_h",
+      "from": "c",
+      "to": "h",
+      "label": "tanh"
+    },
+    {
+      "id": "o_h",
+      "from": "o",
+      "to": "h",
+      "label": "×o"
+    }
+  ],
+  "steps": [
+    {
+      "hi": [
+        "mul",
+        "c",
+        "h"
+      ],
+      "note": "门由 x、h 算，入线省略；旧 c 先乘 f，再加 i⊙g，最后乘 o 得 h"
+    }
+  ],
+  "static": true
+}

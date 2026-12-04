@@ -1,0 +1,82 @@
+{
+  "kind": "flow",
+  "title": "延迟回忆：开头一个字，隔 L−1 个字再问",
+  "alt": "序列是目标字 + L−1 个诗句里的字 + <eos>；模型在 <eos> 位置输出开头那个字",
+  "grid": [
+    4,
+    2
+  ],
+  "nodes": [
+    {
+      "id": "target",
+      "label": "目标字",
+      "sub": "第 1 个",
+      "at": [
+        0,
+        0
+      ],
+      "shape": "round"
+    },
+    {
+      "id": "content",
+      "label": "诗句里的字",
+      "sub": "L−1 个",
+      "at": [
+        1,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "eos",
+      "label": "<eos>",
+      "sub": "查询标记",
+      "at": [
+        2,
+        0
+      ],
+      "shape": "round"
+    },
+    {
+      "id": "out",
+      "label": "输出目标字",
+      "sub": "在 <eos> 位置",
+      "at": [
+        3,
+        0
+      ],
+      "shape": "store"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "target",
+      "to": "content",
+      "label": "后面跟"
+    },
+    {
+      "id": "e2",
+      "from": "content",
+      "to": "eos",
+      "label": "接"
+    },
+    {
+      "id": "e3",
+      "from": "eos",
+      "to": "out",
+      "label": "问"
+    }
+  ],
+  "steps": [
+    {
+      "hi": [
+        "target",
+        "eos",
+        "out"
+      ],
+      "note": "序列 = 目标字 + L−1 个字 + <eos>；只在 <eos> 位置输出目标字"
+    }
+  ],
+  "static": true
+}
