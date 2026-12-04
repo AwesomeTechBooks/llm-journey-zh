@@ -1,0 +1,35 @@
+{
+  "kind": "flow",
+  "title": "原版 Transformer 的编码器-解码器结构",
+  "alt": "编码器用双向自注意力读完上句并交出全部位置的表示，解码器每层先做因果自注意力，再用交叉注意力向编码输出取 K 和 V",
+  "static": true,
+  "grid": [4, 2],
+  "bands": [
+    {"label": "编码器（4 层）", "rows": [0, 0]},
+    {"label": "解码器（4 层）", "rows": [1, 1]}
+  ],
+  "nodes": [
+    {"id": "src", "label": "上句 + 位置", "sub": "嵌入 + 正弦编码", "at": [0, 0], "shape": "store"},
+    {"id": "enc", "label": "双向自注意力 + 前馈", "sub": "看全部上句", "at": [1, 0]},
+    {"id": "mem", "label": "编码输出", "sub": "[B, S, d]", "at": [2, 0], "shape": "store"},
+    {"id": "tgt", "label": "已写下句 + 位置", "sub": "<bos> 开头", "at": [0, 1], "shape": "store"},
+    {"id": "dsa", "label": "因果自注意力", "sub": "只看左侧", "at": [1, 1]},
+    {"id": "cross", "label": "交叉注意力", "sub": "每层都有", "at": [2, 1]},
+    {"id": "out", "label": "前馈 + 输出层", "sub": "预测下一字", "at": [3, 1]}
+  ],
+  "edges": [
+    {"id": "e1", "from": "src", "to": "enc"},
+    {"id": "e2", "from": "enc", "to": "mem"},
+    {"id": "e3", "from": "mem", "to": "cross", "label": "K、V"},
+    {"id": "e4", "from": "tgt", "to": "dsa"},
+    {"id": "e5", "from": "dsa", "to": "cross", "label": "Q"},
+    {"id": "e6", "from": "cross", "to": "out"}
+  ],
+  "steps": [
+    {
+      "hi": ["cross", "e3"],
+      "tone": {"cross": "hot", "mem": "ok"},
+      "note": "编码器保留上句各位置向量；解码器每层先因果自注意力，再用交叉注意力查编码输出"
+    }
+  ]
+}

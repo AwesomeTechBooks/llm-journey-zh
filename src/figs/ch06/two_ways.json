@@ -1,0 +1,103 @@
+{
+  "kind": "flow",
+  "title": "只交一个向量，还是每一步回头看",
+  "alt": "没有注意力时解码器只能依赖编码器最后交出的一个向量；有了注意力，解码器每写一个字都回到编码器的每个字的向量里取需要的部分",
+  "grid": [
+    4,
+    2
+  ],
+  "nodes": [
+    {
+      "id": "enc",
+      "label": "编码器",
+      "sub": "逐字读上句",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "vec",
+      "label": "一个向量",
+      "sub": "读完后的状态",
+      "at": [
+        1,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "dec",
+      "label": "解码器",
+      "sub": "逐字写下句",
+      "at": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "out",
+      "label": "下句",
+      "at": [
+        3,
+        0
+      ],
+      "shape": "store",
+      "sub": "逐字写出"
+    },
+    {
+      "id": "states",
+      "label": "每个字的向量",
+      "sub": "h₁ … hₛ",
+      "at": [
+        0,
+        1
+      ],
+      "shape": "store"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "enc",
+      "to": "vec"
+    },
+    {
+      "id": "e2",
+      "from": "vec",
+      "to": "dec"
+    },
+    {
+      "id": "e3",
+      "from": "dec",
+      "to": "out"
+    },
+    {
+      "id": "keep",
+      "from": "enc",
+      "to": "states"
+    },
+    {
+      "id": "look",
+      "from": "dec",
+      "to": "states",
+      "label": "回头看",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "show": [
+        "states",
+        "keep",
+        "look"
+      ],
+      "tone": {
+        "vec": "bad",
+        "states": "ok"
+      },
+      "note": "上：只交一个向量，每一步都用它；下：留下每个字的向量，每一步按需回头取"
+    }
+  ],
+  "static": true
+}

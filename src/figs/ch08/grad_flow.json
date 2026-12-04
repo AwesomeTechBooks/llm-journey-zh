@@ -1,0 +1,22 @@
+{
+  "kind": "flow",
+  "title": "梯度回传的两条路径（示意）",
+  "alt": "残差给梯度一条不经过子层的直通路；经过子层的路要乘雅可比，两条路相加",
+  "grid": [3, 3],
+  "nodes": [
+    {"id": "loss", "label": "损失", "at": [0, 1], "shape": "store"},
+    {"id": "sub", "label": "子层", "sub": "乘雅可比", "at": [1, 0]},
+    {"id": "skip", "label": "残差", "sub": "恒等直通", "at": [1, 2]},
+    {"id": "prev", "label": "前面的层", "at": [2, 1]}
+  ],
+  "edges": [
+    {"id": "to_sub", "from": "loss", "to": "sub", "label": "穿过子层"},
+    {"id": "sub_prev", "from": "sub", "to": "prev"},
+    {"id": "to_skip", "from": "loss", "to": "skip", "label": "直通"},
+    {"id": "skip_prev", "from": "skip", "to": "prev"}
+  ],
+  "steps": [
+    {"note": "有残差时多一条不经过子层的微分通路；两条路的梯度相加，大小由各层雅可比决定", "tone": {"skip": "ok", "sub": "hot"}}
+  ],
+  "static": true
+}

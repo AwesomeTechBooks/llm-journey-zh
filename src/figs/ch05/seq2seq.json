@@ -1,0 +1,25 @@
+{
+  "kind": "flow",
+  "title": "编码器读一句，解码器写另一句（示意）",
+  "alt": "编码器把上句读成一个固定向量，解码器从这个向量和 <bos> 开始逐字写下句",
+  "grid": [4, 2],
+  "static": true,
+  "nodes": [
+    {"id": "src", "label": "上句", "sub": "白日依山尽", "at": [0, 1], "shape": "store"},
+    {"id": "enc", "label": "编码器", "sub": "双向 GRU", "at": [0, 0]},
+    {"id": "vec", "label": "一个向量", "sub": "最后的状态", "at": [1, 0], "shape": "store"},
+    {"id": "dec", "label": "解码器", "sub": "GRU 逐字写", "at": [2, 0]},
+    {"id": "out", "label": "下句", "sub": "黄河入海流", "at": [3, 0], "shape": "store"},
+    {"id": "bos", "label": "起点", "sub": "<bos>", "at": [2, 1], "shape": "store"}
+  ],
+  "edges": [
+    {"id": "read", "from": "src", "to": "enc"},
+    {"id": "sum", "from": "enc", "to": "vec"},
+    {"id": "give", "from": "vec", "to": "dec"},
+    {"id": "write", "from": "dec", "to": "out"},
+    {"id": "start", "from": "bos", "to": "dec"}
+  ],
+  "steps": [
+    {"note": "编码器读完上句，把最后状态交给解码器；解码器从 <bos> 起逐字写"}
+  ]
+}

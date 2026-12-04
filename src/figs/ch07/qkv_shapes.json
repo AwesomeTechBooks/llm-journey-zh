@@ -1,0 +1,27 @@
+{
+  "kind": "flow",
+  "title": "自注意力：一句话内部的 Q、K、V",
+  "alt": "同一句话的每个位置都投影出 Q、K、V，两两打分后按权重加权求和，整句一次算完",
+  "grid": [3, 3],
+  "nodes": [
+    {"id": "x", "label": "输入 x", "sub": "每个字一个向量 [B,T,d]", "at": [0, 1], "shape": "store"},
+    {"id": "q", "label": "Q = xWq", "sub": "[B,H,T,hd]", "at": [1, 0]},
+    {"id": "k", "label": "K = xWk", "sub": "[B,H,T,hd]", "at": [1, 1]},
+    {"id": "v", "label": "V = xWv", "sub": "[B,H,T,hd]", "at": [1, 2]},
+    {"id": "s", "label": "QKᵀ/√hd", "sub": "分数 [B,H,T,T]", "at": [2, 0]},
+    {"id": "o", "label": "softmax 后乘 V", "sub": "输出 [B,T,d]", "at": [2, 2]}
+  ],
+  "edges": [
+    {"id": "xq", "from": "x", "to": "q"},
+    {"id": "xk", "from": "x", "to": "k"},
+    {"id": "xv", "from": "x", "to": "v"},
+    {"id": "qs", "from": "q", "to": "s"},
+    {"id": "ks", "from": "k", "to": "s"},
+    {"id": "so", "from": "s", "to": "o"},
+    {"id": "vo", "from": "v", "to": "o"}
+  ],
+  "steps": [
+    {"note": "x 分别投影出 Q、K、V；QKᵀ 得到 T×T 的分数，softmax 后按行加权 V"}
+  ],
+  "static": true
+}

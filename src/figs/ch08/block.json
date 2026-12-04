@@ -1,0 +1,144 @@
+{
+  "kind": "flow",
+  "title": "一个 Pre-LN 的 Transformer 块",
+  "alt": "残差流贯穿全块，注意力和前馈各走一条归一化支路，输出加回主干，形状不变",
+  "grid": [
+    3,
+    5
+  ],
+  "nodes": [
+    {
+      "id": "x",
+      "label": "x",
+      "sub": "[B,T,d]",
+      "at": [
+        0,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "n1",
+      "label": "Norm",
+      "at": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "attn",
+      "label": "自注意力",
+      "sub": "看前缀",
+      "at": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "add1",
+      "label": "＋",
+      "sub": "相加",
+      "at": [
+        0,
+        1
+      ],
+      "shape": "round"
+    },
+    {
+      "id": "n2",
+      "label": "Norm",
+      "at": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "mlp",
+      "label": "前馈",
+      "sub": "隐层 4d",
+      "at": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "add2",
+      "label": "＋",
+      "sub": "相加",
+      "at": [
+        0,
+        3
+      ],
+      "shape": "round"
+    },
+    {
+      "id": "out",
+      "label": "x′",
+      "sub": "[B,T,d]",
+      "at": [
+        0,
+        4
+      ],
+      "shape": "store"
+    }
+  ],
+  "edges": [
+    {
+      "id": "x_n1",
+      "from": "x",
+      "to": "n1"
+    },
+    {
+      "id": "n1_attn",
+      "from": "n1",
+      "to": "attn"
+    },
+    {
+      "id": "attn_add",
+      "from": "attn",
+      "to": "add1"
+    },
+    {
+      "id": "skip1",
+      "from": "x",
+      "to": "add1",
+      "label": "残差"
+    },
+    {
+      "id": "add_n2",
+      "from": "add1",
+      "to": "n2"
+    },
+    {
+      "id": "n2_mlp",
+      "from": "n2",
+      "to": "mlp"
+    },
+    {
+      "id": "mlp_add",
+      "from": "mlp",
+      "to": "add2"
+    },
+    {
+      "id": "skip2",
+      "from": "add1",
+      "to": "add2",
+      "label": "残差"
+    },
+    {
+      "id": "add_out",
+      "from": "add2",
+      "to": "out"
+    }
+  ],
+  "steps": [
+    {
+      "note": "两条支路各套一个 Norm，算完加回主干；块的输入和输出形状相同",
+      "tone": {
+        "attn": "hot",
+        "mlp": "hot"
+      }
+    }
+  ],
+  "static": true
+}
