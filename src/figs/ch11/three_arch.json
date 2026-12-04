@@ -1,0 +1,37 @@
+{
+  "kind": "flow",
+  "title": "三种 Transformer 结构的注意力与用途对照",
+  "alt": "仅编码器双向可见适合填空理解，仅解码器因果掩码适合逐字续写，编码器-解码器用交叉注意力连接源句和目标句",
+  "grid": [3, 3],
+  "bands": [
+    {"label": "仅编码器", "rows": [0, 0]},
+    {"label": "仅解码器", "rows": [1, 1]},
+    {"label": "编-解码器", "rows": [2, 2]}
+  ],
+  "nodes": [
+    {"id": "e_in", "label": "含空序列", "sub": "疑是地 [MASK] 霜", "at": [0, 0], "shape": "store"},
+    {"id": "e_m", "label": "双向自注意力", "sub": "BERT · 全可见", "at": [1, 0]},
+    {"id": "e_out", "label": "填空 / 分类", "sub": "输出整句表示", "at": [2, 0], "shape": "store"},
+
+    {"id": "d_in", "label": "前文序列", "sub": "床前明月", "at": [0, 1], "shape": "store"},
+    {"id": "d_m", "label": "因果自注意力", "sub": "GPT · 只看左边", "at": [1, 1]},
+    {"id": "d_out", "label": "逐字续写", "sub": "预测下一个字", "at": [2, 1], "shape": "store"},
+
+    {"id": "ed_e", "label": "双向编码器", "sub": "读源句 · 全可见", "at": [0, 2]},
+    {"id": "ed_d", "label": "因果解码器", "sub": "写目标 · T5 / 原版", "at": [1, 2], "span": [2, 1]}
+  ],
+  "edges": [
+    {"id": "e1", "from": "e_in", "to": "e_m", "label": "全双向"},
+    {"id": "e2", "from": "e_m", "to": "e_out", "label": "预测空"},
+    {"id": "d1", "from": "d_in", "to": "d_m", "label": "下三角"},
+    {"id": "d2", "from": "d_m", "to": "d_out", "label": "向右猜"},
+    {"id": "ed1", "from": "ed_e", "to": "ed_d", "label": "交叉注意力", "dashed": true}
+  ],
+  "steps": [
+    {
+      "tone": {"e_m": "hot", "d_m": "ok", "ed_e": "hot", "ed_d": "ok"},
+      "note": "三种结构共享同一套注意力积木，差别在掩码方向与是否有交叉注意力"
+    }
+  ],
+  "static": true
+}

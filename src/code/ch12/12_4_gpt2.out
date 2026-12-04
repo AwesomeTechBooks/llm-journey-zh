@@ -1,0 +1,13 @@
+gpt2：124M 参数，词表 50257
+
+英文提示：The old library was quiet in the morning, and
+续写（贪心，60 个 token）：
+ the old man was sitting on the sofa, looking
+  at the clock.  "I'm going to go to bed," he
+  said.  "I'm going to go to bed," I said.
+  "I'm going to go to bed," he said.  "I
+
+中文提示「床前明月」是 12 个字节，切成 8 个 token：
+  ‹e5 ba› ‹8a› ‹e5 89› ‹8d› ‹e6 98› ‹8e› ‹e6 9c› ‹88›
+续写 12 个 token：'島花 双子の看'
+UTF-8 字节：b'\xe5\xb3\xb6\xe8\x8a\xb1 \xe5\x8f\x8c\xe5\xad\x90\xe3\x81\xae\xe7\x9c\x8b'

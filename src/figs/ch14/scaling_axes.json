@@ -1,0 +1,28 @@
+{
+  "kind": "flow",
+  "title": "三个刻度与等算力（isoFLOP）取舍",
+  "alt": "算力 C≈6ND 由参数 N 和数据 D 决定；固定 C 时调配 N 与 D 即 isoFLOP 取舍",
+  "grid": [3, 3],
+  "nodes": [
+    {"id": "n", "label": "参数量 N", "sub": "决定模型容量", "at": [0, 0], "shape": "store"},
+    {"id": "d", "label": "数据量 D", "sub": "训练 token 数", "at": [0, 2], "shape": "store"},
+    {"id": "c", "label": "算力预算 C", "sub": "C ≈ 6ND", "at": [1, 1], "shape": "round"},
+    {"id": "big_n", "label": "大模型、少数据", "sub": "N 大 D 小，易过拟合", "at": [2, 0]},
+    {"id": "opt", "label": "等算力最优点", "sub": "N 与 D 匹配，损失最低", "at": [2, 1]},
+    {"id": "big_d", "label": "小模型、多数据", "sub": "N 小 D 大，容量受限", "at": [2, 2]}
+  ],
+  "edges": [
+    {"id": "e_nc", "from": "n", "to": "c", "label": "输入 N", "fromSide": "right", "toSide": "left", "route": "hv"},
+    {"id": "e_dc", "from": "d", "to": "c", "label": "输入 D", "fromSide": "right", "toSide": "left", "route": "hv"},
+    {"id": "e_bn", "from": "c", "to": "big_n", "label": "偏 N", "fromSide": "right", "toSide": "left", "route": "hv"},
+    {"id": "e_opt", "from": "c", "to": "opt", "label": "均衡", "fromSide": "right", "toSide": "left", "route": "straight"},
+    {"id": "e_bd", "from": "c", "to": "big_d", "label": "偏 D", "fromSide": "right", "toSide": "left", "route": "hv"}
+  ],
+  "steps": [
+    {
+      "tone": {"c": "hot", "opt": "ok", "big_n": "wait", "big_d": "wait"},
+      "note": "固定算力 C≈6ND 时，沿着 isoFLOP 线调整 N 和 D 的比例，中间存在损失最低的配比"
+    }
+  ],
+  "static": true
+}

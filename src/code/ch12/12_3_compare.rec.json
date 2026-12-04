@@ -1,0 +1,1 @@
+{"version":1,"example":"ch12/12_3_compare","views":{"table":{"kind":"table","title":"RNN、LSTM 和诗 GPT 在同一份验证集上","note":"RNN/LSTM 的数字来自第 3、4 章录下的小结；验证窗口和 GPT 相同；损失单位 nat/字；训练步数不同，秒数只作参考","columns":["模型","参数","验证损失","训练秒数"],"rows":[["RNN","2.4M","4.843","42"],["LSTM","2.4M","4.894","39"],["GPT","13.0M","4.311","128"]],"align":["l","r","r","r"]}}}
