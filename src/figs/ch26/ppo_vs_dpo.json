@@ -1,0 +1,33 @@
+{
+  "kind": "flow",
+  "title": "两条路：先训奖励模型再 RL，还是直接对偏好对分类",
+  "alt": "PPO 先用偏好对训练奖励模型、再用 RL 更新策略；DPO 跳过奖励模型，用带参考模型的分类损失直接更新策略",
+  "grid": [4, 2],
+  "bands": [
+    {"label": "PPO：先学奖励", "rows": [0, 0]},
+    {"label": "DPO：直接分类", "rows": [1, 1]}
+  ],
+  "nodes": [
+    {"id": "pref1", "label": "偏好对", "sub": "chosen / rejected", "at": [0, 0], "shape": "store"},
+    {"id": "rm", "label": "奖励模型", "sub": "输出一个标量", "at": [1, 0]},
+    {"id": "ppo", "label": "PPO 更新", "sub": "actor + critic + π_ref", "at": [2, 0]},
+    {"id": "pi1", "label": "策略 πθ", "sub": "更新后", "at": [3, 0], "shape": "round"},
+    {"id": "pref2", "label": "偏好对", "sub": "同一批数据", "at": [0, 1], "shape": "store"},
+    {"id": "dpo", "label": "DPO 损失", "sub": "πθ 对 π_ref", "at": [1, 1]},
+    {"id": "pi2", "label": "策略 πθ", "sub": "直接更新", "at": [2, 1], "shape": "round"}
+  ],
+  "edges": [
+    {"id": "a1", "from": "pref1", "to": "rm"},
+    {"id": "a2", "from": "rm", "to": "ppo", "label": "打分"},
+    {"id": "a3", "from": "ppo", "to": "pi1", "label": "RL"},
+    {"id": "b1", "from": "pref2", "to": "dpo"},
+    {"id": "b2", "from": "dpo", "to": "pi2", "label": "梯度"}
+  ],
+  "steps": [
+    {"tone": {"rm": "hot", "ppo": "hot"},
+     "note": "PPO 这一行要奖励模型、价值网络和在线采样，训练和调参都更重"},
+    {"tone": {"dpo": "ok"},
+     "note": "DPO 只多一份冻结的参考模型，损失直接比较两条回答的隐式奖励"}
+  ],
+  "static": true
+}

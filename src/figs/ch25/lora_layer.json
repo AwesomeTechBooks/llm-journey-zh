@@ -1,0 +1,121 @@
+{
+  "kind": "flow",
+  "title": "LoRA 线性层：冻结底座 W，只训低秩旁路 BA",
+  "alt": "输入同时经过冻结的底座矩阵 W 和可训练的低秩旁路 A、B，两路输出相加，第 0 步因 B=0 旁路贡献为零",
+  "grid": [
+    4,
+    2
+  ],
+  "bands": [
+    {
+      "label": "冻结底座",
+      "rows": [
+        0,
+        0
+      ]
+    },
+    {
+      "label": "可训旁路",
+      "rows": [
+        1,
+        1
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "x",
+      "label": "输入 x",
+      "sub": "[B, T, d]",
+      "at": [
+        0,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "w",
+      "label": "底座权重 W",
+      "sub": "k×d，冻结",
+      "at": [
+        1,
+        0
+      ],
+      "span": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "add",
+      "label": "相加输出",
+      "sub": "Wx + (α/r)BAx",
+      "at": [
+        3,
+        0
+      ],
+      "shape": "round"
+    },
+    {
+      "id": "a",
+      "label": "降维 A",
+      "sub": "r×d，随机初值",
+      "at": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "b",
+      "label": "升维 B",
+      "sub": "k×r，零初值",
+      "at": [
+        2,
+        1
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "xw",
+      "from": "x",
+      "to": "w"
+    },
+    {
+      "id": "wadd",
+      "from": "w",
+      "to": "add"
+    },
+    {
+      "id": "xa",
+      "from": "x",
+      "to": "a",
+      "route": "vh"
+    },
+    {
+      "id": "ab",
+      "from": "a",
+      "to": "b",
+      "label": "r 维"
+    },
+    {
+      "id": "badd",
+      "from": "b",
+      "to": "add",
+      "label": "×α/r",
+      "route": "vh"
+    }
+  ],
+  "steps": [
+    {
+      "tone": {
+        "w": "muted",
+        "a": "hot",
+        "b": "hot",
+        "add": "ok"
+      },
+      "note": "W 冻结不存梯度与优化器状态；旁路先降到 r 维再升回 k 维，训练完可合并进 W"
+    }
+  ],
+  "static": true
+}

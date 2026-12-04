@@ -1,0 +1,22 @@
+{
+  "kind": "flow",
+  "title": "从题目到偏好对：采样、规则打分、取最高最低",
+  "alt": "每个题目先由 SFT 模型采四首，用同一套格律规则打分，取最高分与最低分组成一对 chosen/rejected",
+  "grid": [4, 1],
+  "nodes": [
+    {"id": "title", "label": "题目", "sub": "1000 + 200 个", "at": [0, 0], "shape": "store"},
+    {"id": "sample", "label": "SFT 采 4 首", "sub": "温度 0.9", "at": [1, 0]},
+    {"id": "score", "label": "规则打分", "sub": "格式·平仄·不重复", "at": [2, 0]},
+    {"id": "pair", "label": "偏好对", "sub": "最高分 / 最低分", "at": [3, 0], "shape": "store"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "title", "to": "sample"},
+    {"id": "e2", "from": "sample", "to": "score"},
+    {"id": "e3", "from": "score", "to": "pair", "label": "取两端"}
+  ],
+  "steps": [
+    {"tone": {"score": "hot", "pair": "ok"},
+     "note": "真实诗也按同一套规则打分，只用来对照分数分布，不参与构造偏好对"}
+  ],
+  "static": true
+}

@@ -1,0 +1,123 @@
+{
+  "kind": "flow",
+  "title": "从预训练到对话模型的三段结构",
+  "alt": "底座模型经海量文本预训练只会续写，再经 SFT 学会按角色回答，最后经偏好或强化学习区分好坏",
+  "grid": [
+    3,
+    2
+  ],
+  "bands": [
+    {
+      "label": "数据来源",
+      "rows": [
+        0,
+        0
+      ]
+    },
+    {
+      "label": "模型演进",
+      "rows": [
+        1,
+        1
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "d_pre",
+      "label": "海量无标注文本",
+      "sub": "网页、书、全唐诗",
+      "at": [
+        0,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "d_sft",
+      "label": "指令示范数据",
+      "sub": "问题 → 示范回答",
+      "at": [
+        1,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "d_pref",
+      "label": "偏好对或规则奖励",
+      "sub": "好回答 vs 差回答",
+      "at": [
+        2,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "m_pre",
+      "label": "底座模型（Base）",
+      "sub": "预训练 · 猜下一字",
+      "at": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "m_sft",
+      "label": "SFT 模型",
+      "sub": "监督微调 · 按角色答",
+      "at": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "m_rl",
+      "label": "对齐模型",
+      "sub": "DPO / RLVR（26、27 章）",
+      "at": [
+        2,
+        1
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_pre",
+      "from": "d_pre",
+      "to": "m_pre"
+    },
+    {
+      "id": "e_sft",
+      "from": "d_sft",
+      "to": "m_sft"
+    },
+    {
+      "id": "e_pref",
+      "from": "d_pref",
+      "to": "m_rl"
+    },
+    {
+      "id": "to_sft",
+      "from": "m_pre",
+      "to": "m_sft",
+      "label": "SFT"
+    },
+    {
+      "id": "to_rl",
+      "from": "m_sft",
+      "to": "m_rl",
+      "label": "对齐"
+    }
+  ],
+  "steps": [
+    {
+      "tone": {
+        "d_sft": "hot",
+        "m_sft": "hot"
+      },
+      "note": "三段共用同一套模型结构：预训练学语言，SFT（本章）改交互格式，偏好与强化学习再挑好坏"
+    }
+  ],
+  "static": true
+}

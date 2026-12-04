@@ -1,0 +1,20 @@
+Base eos_token:     <|endoftext|> (id=151643)
+Instruct eos_token: <|im_end|> (id=151645)
+
+模板                总 token  特殊 token  控制 token  出现的控制 token
+Base 裸文本               10           0           0  （无）
+Instruct（思考）          23           5           5  <|im_start|> <|im_end|> <|im_start|> <|im_end|> <|im_start|>
+Instruct（非思考）        27           5           7  <|im_start|> <|im_end|> <|im_start|> <|im_end|> <|im_start|> <think> </think>
+
+关键控制 token 的编号：
+token              id  在 all_special_ids 中
+<|im_start|>   151644  是
+<|im_end|>     151645  是
+<|endoftext|>  151643  是
+<think>        151667  否（added）
+</think>       151668  否（added）
+
+三种渲染后的原文（⏎ 表示换行）：
+[Base 裸文本] 你是一个简洁的中文助手。⏎什么是注意力？⏎
+[Instruct（思考）] <|im_start|>system⏎你是一个简洁的中文助手。<|im_end|>⏎<|im_start|>user⏎什么是注意力？<|im_end|>⏎<|im_start|>assistant⏎
+[Instruct（非思考）] <|im_start|>system⏎你是一个简洁的中文助手。<|im_end|>⏎<|im_start|>user⏎什么是注意力？<|im_end|>⏎<|im_start|>assistant⏎<think>⏎⏎</think>⏎⏎

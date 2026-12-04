@@ -1,0 +1,97 @@
+{
+  "kind": "grid",
+  "title": "训练显存的组成：全量微调、LoRA 与 QLoRA 示意",
+  "alt": "LoRA 省掉了底座的梯度与优化器状态，但底座权重和前向激活还在；QLoRA 再把底座权重压缩到 4 位",
+  "rows": [
+    {
+      "label": "全量微调"
+    },
+    {
+      "label": "bf16 LoRA"
+    },
+    {
+      "label": "QLoRA NF4"
+    }
+  ],
+  "cols": 20,
+  "legend": [
+    {
+      "key": "base",
+      "label": "底座权重"
+    },
+    {
+      "key": "grad",
+      "label": "底座梯度"
+    },
+    {
+      "key": "opt",
+      "label": "底座优化器"
+    },
+    {
+      "key": "lora",
+      "label": "LoRA 状态"
+    },
+    {
+      "key": "act",
+      "label": "激活与缓冲"
+    }
+  ],
+  "steps": [
+    {
+      "paint": [
+        {
+          "r": 0,
+          "c": "0-2",
+          "key": "base"
+        },
+        {
+          "r": 0,
+          "c": "3-5",
+          "key": "grad"
+        },
+        {
+          "r": 0,
+          "c": "6-12",
+          "key": "opt"
+        },
+        {
+          "r": 0,
+          "c": "13-19",
+          "key": "act"
+        },
+        {
+          "r": 1,
+          "c": "0-1",
+          "key": "base"
+        },
+        {
+          "r": 1,
+          "c": 2,
+          "key": "lora"
+        },
+        {
+          "r": 1,
+          "c": "3-9",
+          "key": "act"
+        },
+        {
+          "r": 2,
+          "c": 0,
+          "key": "base"
+        },
+        {
+          "r": 2,
+          "c": 1,
+          "key": "lora"
+        },
+        {
+          "r": 2,
+          "c": "2-8",
+          "key": "act"
+        }
+      ],
+      "note": "全量按 16 B/参数；一格约 0.67 GB，LoRA 省梯度与优化器"
+    }
+  ],
+  "static": true
+}

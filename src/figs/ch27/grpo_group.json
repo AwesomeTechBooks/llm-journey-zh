@@ -1,0 +1,103 @@
+{
+  "kind": "flow",
+  "title": "GRPO 的组内基线（示意）",
+  "alt": "一道题采 G 条，奖励减去组内均值、除以标准差得到优势，代替 PPO 的 critic",
+  "grid": [
+    4,
+    2
+  ],
+  "static": true,
+  "nodes": [
+    {
+      "id": "q",
+      "label": "一道题",
+      "at": [
+        0,
+        0
+      ],
+      "shape": "box"
+    },
+    {
+      "id": "s",
+      "label": "G 条样本",
+      "sub": "奖励 r1 … rG",
+      "at": [
+        1,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "m",
+      "label": "组内均值",
+      "sub": "基线",
+      "at": [
+        2,
+        0
+      ],
+      "shape": "round"
+    },
+    {
+      "id": "d",
+      "label": "组内标准差",
+      "sub": "归一化",
+      "at": [
+        2,
+        1
+      ],
+      "shape": "round"
+    },
+    {
+      "id": "a",
+      "label": "优势",
+      "sub": "(r-μ)/σ",
+      "at": [
+        3,
+        0
+      ],
+      "shape": "box"
+    }
+  ],
+  "edges": [
+    {
+      "id": "qs",
+      "from": "q",
+      "to": "s",
+      "label": "采样"
+    },
+    {
+      "id": "sm",
+      "from": "s",
+      "to": "m",
+      "label": "r_i，求均值"
+    },
+    {
+      "id": "sd",
+      "from": "s",
+      "to": "d",
+      "label": "求标准差"
+    },
+    {
+      "id": "ma",
+      "from": "m",
+      "to": "a",
+      "label": "减均值"
+    },
+    {
+      "id": "da",
+      "from": "d",
+      "to": "a",
+      "label": "除以 σ"
+    }
+  ],
+  "steps": [
+    {
+      "hi": [
+        "m",
+        "d",
+        "a"
+      ],
+      "note": "同一道题的 G 条样本互相比较：减均值、除标准差，得到每条样本的优势"
+    }
+  ]
+}

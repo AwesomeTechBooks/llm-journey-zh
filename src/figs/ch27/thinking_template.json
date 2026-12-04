@@ -1,0 +1,101 @@
+{
+  "kind": "flow",
+  "title": "思考开/关的输入模板（示意）",
+  "alt": "两种模式共用同一个模板；思考关时模板先填好一个空的 think 块，思考开时由模型自己写",
+  "grid": [
+    4,
+    3
+  ],
+  "static": true,
+  "nodes": [
+    {
+      "id": "q",
+      "label": "用户问题",
+      "at": [
+        0,
+        1
+      ],
+      "shape": "box"
+    },
+    {
+      "id": "tpl",
+      "label": "对话模板",
+      "sub": "assistant 开头",
+      "at": [
+        1,
+        1
+      ],
+      "shape": "box"
+    },
+    {
+      "id": "on",
+      "label": "思考开",
+      "sub": "模型写 think",
+      "at": [
+        2,
+        0
+      ],
+      "shape": "round"
+    },
+    {
+      "id": "off",
+      "label": "思考关",
+      "sub": "模板预填空块",
+      "at": [
+        2,
+        2
+      ],
+      "shape": "round"
+    },
+    {
+      "id": "ans",
+      "label": "答案",
+      "at": [
+        3,
+        1
+      ],
+      "shape": "box"
+    }
+  ],
+  "edges": [
+    {
+      "id": "q_tpl",
+      "from": "q",
+      "to": "tpl"
+    },
+    {
+      "id": "tpl_on",
+      "from": "tpl",
+      "to": "on",
+      "label": "只给开头"
+    },
+    {
+      "id": "tpl_off",
+      "from": "tpl",
+      "to": "off",
+      "label": "预填空块"
+    },
+    {
+      "id": "on_ans",
+      "from": "on",
+      "to": "ans",
+      "label": "先思考"
+    },
+    {
+      "id": "off_ans",
+      "from": "off",
+      "to": "ans",
+      "label": "直接答"
+    }
+  ],
+  "steps": [
+    {
+      "hi": [
+        "tpl",
+        "on",
+        "off"
+      ],
+      "note": "同一段模板；思考开让它自己写 think 段，思考关把空的 think 段先填好"
+    }
+  ]
+}

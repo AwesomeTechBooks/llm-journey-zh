@@ -1,0 +1,24 @@
+{
+  "kind": "flow",
+  "title": "只查两项时奖励的缺口（示意）",
+  "alt": "奖励只数格式和平仄，重复句不被扣分；缺口在那里，模型这次没有掉进去",
+  "grid": [4, 2],
+  "static": true,
+  "nodes": [
+    {"id": "m", "label": "模型", "at": [0, 0], "shape": "round"},
+    {"id": "f", "label": "格式检查", "sub": "四句五言", "at": [1, 0], "shape": "box"},
+    {"id": "t", "label": "平仄检查", "sub": "两联第 2、4 字", "at": [2, 0], "shape": "box"},
+    {"id": "gap", "label": "没查：重复", "at": [2, 1], "shape": "box"},
+    {"id": "r", "label": "奖励", "sub": "0.5 + 0.5", "at": [3, 0], "shape": "store"}
+  ],
+  "edges": [
+    {"id": "mf", "from": "m", "to": "f"},
+    {"id": "ft", "from": "f", "to": "t", "label": "通过"},
+    {"id": "tr", "from": "t", "to": "r", "label": "加分"},
+    {"id": "mg", "from": "m", "to": "gap", "label": "重复句", "dashed": true},
+    {"id": "gr", "from": "gap", "to": "r", "label": "不扣分", "dashed": true}
+  ],
+  "steps": [
+    {"hi": ["gap"], "tone": {"gap": "bad"}, "note": "同一联重复多遍：格式仍是四句五言，平仄仍对位，奖励照拿"}
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "kind": "flow",
+  "title": "温度软目标蒸馏（示意）",
+  "alt": "教师和学生各做一次温度 softmax；学生同时对齐教师的软分布和真实标签的交叉熵",
+  "grid": [
+    4,
+    3
+  ],
+  "static": true,
+  "nodes": [
+    {
+      "id": "x",
+      "label": "文本",
+      "at": [
+        0,
+        1
+      ],
+      "shape": "box"
+    },
+    {
+      "id": "tea",
+      "label": "教师 13M",
+      "at": [
+        1,
+        0
+      ],
+      "shape": "round"
+    },
+    {
+      "id": "stu",
+      "label": "学生 3.4M",
+      "at": [
+        1,
+        2
+      ],
+      "shape": "round"
+    },
+    {
+      "id": "soft",
+      "label": "教师 softmax",
+      "sub": "T = 2",
+      "at": [
+        2,
+        0
+      ],
+      "shape": "box"
+    },
+    {
+      "id": "hard",
+      "label": "真实标签",
+      "at": [
+        2,
+        1
+      ],
+      "shape": "note"
+    },
+    {
+      "id": "ssoft",
+      "label": "学生 softmax",
+      "sub": "T = 2",
+      "at": [
+        2,
+        2
+      ],
+      "shape": "box"
+    },
+    {
+      "id": "loss",
+      "label": "损失",
+      "sub": "CE + KL",
+      "at": [
+        3,
+        1
+      ],
+      "shape": "store"
+    }
+  ],
+  "edges": [
+    {
+      "id": "xt",
+      "from": "x",
+      "to": "tea",
+      "label": "同一批"
+    },
+    {
+      "id": "xs",
+      "from": "x",
+      "to": "stu",
+      "label": "同一批"
+    },
+    {
+      "id": "ts",
+      "from": "tea",
+      "to": "soft",
+      "label": "logits"
+    },
+    {
+      "id": "sl",
+      "from": "soft",
+      "to": "loss",
+      "label": "软目标"
+    },
+    {
+      "id": "us",
+      "from": "stu",
+      "to": "ssoft",
+      "label": "logits"
+    },
+    {
+      "id": "ul",
+      "from": "ssoft",
+      "to": "loss",
+      "label": "软预测"
+    },
+    {
+      "id": "hl",
+      "from": "hard",
+      "to": "loss",
+      "label": "硬目标"
+    }
+  ],
+  "steps": [
+    {
+      "hi": [
+        "soft",
+        "loss"
+      ],
+      "note": "教师 logits 除以 T 后 softmax，学生的软预测去对齐它；硬标签的交叉熵照算"
+    }
+  ]
+}
