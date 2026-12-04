@@ -1,0 +1,60 @@
+{
+  "kind": "flow",
+  "title": "从原始语料到预训练集的数据管线",
+  "alt": "原始语料依次经过基础清洗、精确与 MinHash 去重、启发式规则过滤和领域配比，才送入语言模型训练",
+  "static": true,
+  "grid": [3, 2],
+  "nodes": [
+    {
+      "id": "raw",
+      "label": "原始语料",
+      "sub": "网页快照 / 原始全唐诗",
+      "at": [0, 0],
+      "shape": "store"
+    },
+    {
+      "id": "clean",
+      "label": "提取与清洗",
+      "sub": "去残缺、乱码与非正文",
+      "at": [1, 0]
+    },
+    {
+      "id": "dedup",
+      "label": "精确与近似去重",
+      "sub": "精确哈希与 MinHash",
+      "at": [2, 0]
+    },
+    {
+      "id": "filter",
+      "label": "规则与质量过滤",
+      "sub": "短诗/句长/叠句/生僻字",
+      "at": [2, 1]
+    },
+    {
+      "id": "mix",
+      "label": "配比与打散",
+      "sub": "调整体裁或领域占比",
+      "at": [1, 1]
+    },
+    {
+      "id": "train",
+      "label": "预训练语料",
+      "sub": "送入模型训练",
+      "at": [0, 1],
+      "shape": "store"
+    }
+  ],
+  "edges": [
+    {"id": "e1", "from": "raw", "to": "clean", "fromSide": "right", "toSide": "left"},
+    {"id": "e2", "from": "clean", "to": "dedup", "fromSide": "right", "toSide": "left"},
+    {"id": "e3", "from": "dedup", "to": "filter", "fromSide": "bottom", "toSide": "top"},
+    {"id": "e4", "from": "filter", "to": "mix", "fromSide": "left", "toSide": "right"},
+    {"id": "e5", "from": "mix", "to": "train", "fromSide": "left", "toSide": "right"}
+  ],
+  "steps": [
+    {
+      "tone": {"raw": "muted", "train": "ok"},
+      "note": "大规模预训练常按此顺序串行处理；本章后四节在清洗后的全唐诗上分别独立对照"
+    }
+  ]
+}

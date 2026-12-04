@@ -1,0 +1,7 @@
+Qwen3-0.6B 总参数：596,049,920（596.0M），词表大小：151,936
+参数构成：嵌入 155.6M，注意力 176.2M，归一化 66K，前馈 264.2M
+方案                                       参数     梯度   优化器  静态合计   批 1×256 结果  实测峰值
+autocast（fp32 权重 + fp32 Adam，16B）  2.22 GB  2.22 GB  4.44 GB   8.88 GB   OOM@step1_opt   7.23 GB
+bf16 权重 + fp32 Adam（无主副本，12B）  1.11 GB  1.11 GB  4.44 GB   6.66 GB  未单测（估算）         —
+纯 bf16（bf16 权重 + bf16 Adam，8B）    1.11 GB  1.11 GB  2.22 GB   4.44 GB       完成(2步)   5.37 GB
+autocast 报错：CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 7.62 GiB of which 17.12 MiB is free.

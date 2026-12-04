@@ -1,0 +1,72 @@
+{
+  "kind": "flow",
+  "title": "数据并行一步：切批、各算梯度、All-Reduce、同步更新",
+  "alt": "4 个进程各自算 1/4 批的梯度，经 All-Reduce 求平均后再同步更新参数",
+  "grid": [3, 4],
+  "nodes": [
+    {"id": "batch", "label": "整批数据", "sub": "按样本拆 4 份", "at": [0, 1], "span": [1, 2], "shape": "store"},
+    {"id": "r0", "label": "Rank 0", "sub": "参数副本 W", "at": [1, 0], "shape": "round"},
+    {"id": "r1", "label": "Rank 1", "sub": "参数副本 W", "at": [1, 1], "shape": "round"},
+    {"id": "r2", "label": "Rank 2", "sub": "参数副本 W", "at": [1, 2], "shape": "round"},
+    {"id": "r3", "label": "Rank 3", "sub": "参数副本 W", "at": [1, 3], "shape": "round"},
+    {"id": "ar", "label": "All-Reduce", "sub": "求和再除以 4", "at": [2, 1], "span": [1, 2], "shape": "box"}
+  ],
+  "edges": [
+    {"id": "d0", "from": "batch", "to": "r0", "fromSide": "right", "toSide": "left"},
+    {"id": "d1", "from": "batch", "to": "r1", "fromSide": "right", "toSide": "left"},
+    {"id": "d2", "from": "batch", "to": "r2", "fromSide": "right", "toSide": "left"},
+    {"id": "d3", "from": "batch", "to": "r3", "fromSide": "right", "toSide": "left"},
+    {"id": "a0", "from": "r0", "to": "ar", "arrow": "both", "fromSide": "right", "toSide": "left"},
+    {"id": "a1", "from": "r1", "to": "ar", "arrow": "both", "fromSide": "right", "toSide": "left"},
+    {"id": "a2", "from": "r2", "to": "ar", "arrow": "both", "fromSide": "right", "toSide": "left"},
+    {"id": "a3", "from": "r3", "to": "ar", "arrow": "both", "fromSide": "right", "toSide": "left"}
+  ],
+  "steps": [
+    {
+      "hi": ["r0", "r1", "r2", "r3"],
+      "note": "开跑前 4 个进程持有完全相同的模型参数 W"
+    },
+    {
+      "token": [
+        {"edge": "d0", "label": "批 0"},
+        {"edge": "d1", "label": "批 1"},
+        {"edge": "d2", "label": "批 2"},
+        {"edge": "d3", "label": "批 3"}
+      ],
+      "hi": ["batch"],
+      "note": "整批样本均分成 4 份，各自送进一个进程"
+    },
+    {
+      "hi": ["r0", "r1", "r2", "r3"],
+      "set": {"r0": "前向反向得 g₀", "r1": "前向反向得 g₁", "r2": "前向反向得 g₂", "r3": "前向反向得 g₃"},
+      "note": "4 个进程互不通信，独立算出各自 1/4 批的局部梯度"
+    },
+    {
+      "token": [
+        {"edge": "a0", "label": "g₀"},
+        {"edge": "a1", "label": "g₁"},
+        {"edge": "a2", "label": "g₂"},
+        {"edge": "a3", "label": "g₃"}
+      ],
+      "hi": ["ar"],
+      "note": "反向结束后，4 份局部梯度送入 All-Reduce 汇总"
+    },
+    {
+      "hi": ["ar"],
+      "tone": {"ar": "hot"},
+      "set": {"ar": "ḡ = (g₀+g₁+g₂+g₃)/4"},
+      "note": "汇总求和并除以 4 得到平均梯度 ḡ；忘了除 4 会把步长放大 4 倍"
+    },
+    {
+      "hi": ["a0", "a1", "a2", "a3", "r0", "r1", "r2", "r3"],
+      "tone": {"ar": "ok"},
+      "set": {"r0": "收到平均梯度 ḡ", "r1": "收到平均梯度 ḡ", "r2": "收到平均梯度 ḡ", "r3": "收到平均梯度 ḡ"},
+      "note": "All-Reduce 把同一份平均梯度 ḡ 发回给所有进程"
+    },
+    {
+      "tone": {"r0": "ok", "r1": "ok", "r2": "ok", "r3": "ok", "ar": "ok"},
+      "set": {"r0": "更新 W'", "r1": "更新 W'", "r2": "更新 W'", "r3": "更新 W'"},
+      "note": "各进程用相同的 W 和 ḡ 走一步优化器，更新后参数依然一致"
+    }
+  ]
+}

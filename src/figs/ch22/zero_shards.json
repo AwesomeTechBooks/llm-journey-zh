@@ -1,0 +1,43 @@
+{
+  "kind": "grid",
+  "title": "4 卡 ZeRO-1 状态分布与 ZeRO-2/3 切分",
+  "alt": "ZeRO-1 中每卡仍存完整参数和梯度，但 Adam 的一阶矩 m 和二阶矩 v 只存 1/4 分片",
+  "rows": [
+    {"label": "Rank 0"},
+    {"label": "Rank 1"},
+    {"label": "Rank 2"},
+    {"label": "Rank 3"}
+  ],
+  "cols": 16,
+  "colLabels": ["0", "1", "2", "3", "0", "1", "2", "3", "0", "1", "2", "3", "0", "1", "2", "3"],
+  "legend": [
+    {"key": "rep", "label": "每卡完整复制"},
+    {"key": "shard", "label": "本卡持有 1/4 分片"}
+  ],
+  "brackets": [
+    {"c": "0-3", "label": "参数 W"},
+    {"c": "4-7", "label": "梯度 G"},
+    {"c": "8-11", "label": "一阶矩 m"},
+    {"c": "12-15", "label": "二阶矩 v"},
+    {"c": "0-3", "label": "ZeRO-3 才切", "below": true},
+    {"c": "4-7", "label": "ZeRO-2 再切", "below": true},
+    {"c": "8-15", "label": "ZeRO-1 先切（本节实测）", "below": true}
+  ],
+  "static": true,
+  "steps": [
+    {
+      "paint": [
+        {"r": "*", "c": "0-7", "key": "rep"},
+        {"r": 0, "c": 8, "key": "shard"},
+        {"r": 0, "c": 12, "key": "shard"},
+        {"r": 1, "c": 9, "key": "shard"},
+        {"r": 1, "c": 13, "key": "shard"},
+        {"r": 2, "c": 10, "key": "shard"},
+        {"r": 2, "c": 14, "key": "shard"},
+        {"r": 3, "c": 11, "key": "shard"},
+        {"r": 3, "c": 15, "key": "shard"}
+      ],
+      "note": "ZeRO-1 保留完整参数和梯度，只把 m 和 v 沿 4 张卡切开；空出的格子就是省下的内存"
+    }
+  ]
+}

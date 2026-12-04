@@ -1,0 +1,54 @@
+{
+  "kind": "flow",
+  "title": "Newton-Schulz 五轮迭代把奇异值拉向 1（示意）",
+  "alt": "动量矩阵归一后经五轮多项式迭代，三个奇异值从 3.80、1.00、0.16 压到 0.74、0.70、0.92",
+  "grid": [4, 2],
+  "nodes": [
+    {"id": "m", "label": "动量矩阵 M", "sub": "σ: 3.80, 1.00, 0.16", "at": [0, 0], "shape": "store"},
+    {"id": "norm", "label": "按范数归一", "sub": "X₀ = M / ‖M‖", "at": [1, 0], "shape": "box"},
+    {"id": "poly", "label": "多项式更新", "sub": "aX + (bA + cA²)X", "at": [2, 0], "shape": "round"},
+    {"id": "gram", "label": "算 A = XXᵀ", "sub": "纯矩阵乘法", "at": [2, 1], "shape": "box"},
+    {"id": "out", "label": "近似正交 O", "sub": "σ₅: 0.74, 0.70, 0.92", "at": [3, 0], "shape": "store"}
+  ],
+  "edges": [
+    {"id": "e_in", "from": "m", "to": "norm", "label": "输入", "fromSide": "right", "toSide": "left"},
+    {"id": "e_x0", "from": "norm", "to": "poly", "label": "X₀", "fromSide": "right", "toSide": "left"},
+    {"id": "e_to_a", "from": "poly", "to": "gram", "fromSide": "bottom", "toSide": "top"},
+    {"id": "e_back", "from": "gram", "to": "poly", "label": "回代", "fromSide": "top", "toSide": "bottom"},
+    {"id": "e_out", "from": "poly", "to": "out", "label": "5 轮后", "fromSide": "right", "toSide": "left"}
+  ],
+  "speed": 1600,
+  "steps": [
+    {
+      "hi": ["m", "norm"],
+      "set": {"norm": "σ₀: 0.97, 0.25, 0.04"},
+      "note": "先把动量矩阵除以 Frobenius 范数（3.93），奇异值缩到 1 以内（最大最小差 24 倍）"
+    },
+    {
+      "token": [{"edge": "e_to_a", "label": "第 1 轮"}, {"edge": "e_back", "label": "A"}],
+      "hi": ["gram", "poly"],
+      "set": {"poly": "第 1 轮\n0.73, 0.80, 0.14"},
+      "note": "第 1 轮迭代：算 A=XXᵀ 再套五次多项式，中间奇异值跃到 0.80，最小项涨逾三倍"
+    },
+    {
+      "token": [{"edge": "e_to_a", "label": "第 2 轮"}, {"edge": "e_back", "label": "A"}],
+      "hi": ["gram", "poly"],
+      "set": {"poly": "第 2 轮\n1.08, 0.98, 0.47"},
+      "note": "第 2 轮迭代：前两个奇异值已贴近 1，最小奇异值从 0.14 继续被拉到 0.47"
+    },
+    {
+      "token": [{"edge": "e_to_a", "label": "第 3–5 轮"}, {"edge": "e_back", "label": "A"}],
+      "hi": ["gram", "poly"],
+      "tone": {"poly": "ok"},
+      "set": {"poly": "第 5 轮\n0.74, 0.70, 0.92"},
+      "note": "第 3 到 5 轮：三个奇异值全部落进 0.70–0.92 窄带，全程不用做精确 SVD"
+    },
+    {
+      "token": [{"edge": "e_out", "label": "O"}],
+      "hi": ["out"],
+      "tone": {"out": "ok"},
+      "set": {"out": "σ₅: 0.74, 0.70, 0.92"},
+      "note": "输出近似正交矩阵 O：奇异值比从 24 倍压到 1.3 倍，再乘尺度和学习率更新权重"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+模型：300M 诗 GPT（309.0M 参数，24 层，d=1024），批 64×512
+显存预算：总计 7.62 GB，当前可用 7.50 GB
+静态账（16 B/参数）：参数 1.15 GB + 梯度 1.15 GB + 优化器 2.30 GB = 4.60 GB
+开始搬上 GPU 并跑一步训练……
+[退出] torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 256.00 MiB. GPU 0 has a total capacity of 7.62 GiB of which 63.12 MiB is free. Including non-PyTorch memory, this process has 7.54 GiB memory in use. Of the allocated memory 7.37 GiB is allocated by PyTorch, and 13.68 MiB is reserved by P
