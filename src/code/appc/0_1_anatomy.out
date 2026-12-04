@@ -1,0 +1,8 @@
+文件：ch06/6_2_recite_attention.rec.json（version=1，example=ch06/6_2_recite_attention）
+总大小：18713 字节（18.27 KB），占 Rec 上限 300000 字节的 6.2%
+
+视图        kind   规模                  字节数   占比  专有字段
+acc_by_len  curve  2 线×8 点                383   2.0%  x, y, series
+val_loss    curve  2 线×13 点               519   2.8%  x, y, series
+align       heat   3 样本，最大 32×32     17715  94.7%  rowLabel, colLabel, range, samples
+外层包装    -      version/example/键名      96   0.5%  version, example, views

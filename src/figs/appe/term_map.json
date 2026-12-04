@@ -1,0 +1,90 @@
+{
+  "kind": "flow",
+  "title": "一条术语怎么进 E.1，怎么进 E.3",
+  "alt": "前四列排成术语表，第五列的易混项单独连成 E.3 的易混组",
+  "grid": [
+    5,
+    3
+  ],
+  "nodes": [
+    {
+      "id": "zh",
+      "label": "中文名",
+      "sub": "注意力",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "en",
+      "label": "English",
+      "sub": "attention",
+      "at": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "ch",
+      "label": "章节",
+      "sub": "第 6 章",
+      "at": [
+        4,
+        0
+      ]
+    },
+    {
+      "id": "conf",
+      "label": "易混项",
+      "sub": "自注意力",
+      "at": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "e3",
+      "label": "E.3",
+      "sub": "易混组",
+      "at": [
+        4,
+        2
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "pair",
+      "from": "zh",
+      "to": "en",
+      "label": "同一条术语",
+      "arrow": "both"
+    },
+    {
+      "id": "first",
+      "from": "en",
+      "to": "ch",
+      "label": "第一次讲"
+    },
+    {
+      "id": "link",
+      "from": "zh",
+      "to": "conf",
+      "label": "同名/同组",
+      "dashed": true
+    },
+    {
+      "id": "group",
+      "from": "conf",
+      "to": "e3",
+      "label": "连成组"
+    }
+  ],
+  "steps": [
+    {
+      "note": "前四列画成 E.1 的表（解释放最后一列）；第五列连到 E.3。"
+    }
+  ],
+  "static": true
+}

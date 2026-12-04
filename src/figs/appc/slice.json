@@ -1,0 +1,24 @@
+{
+  "kind": "flow",
+  "title": "把大张量压进 300 KB 的三步",
+  "alt": "全量隐状态先切出少量样本和位置，再保留 4 位有效数字，最后写成无空格紧凑 JSON",
+  "grid": [4, 1],
+  "nodes": [
+    {"id": "full", "label": "全量张量", "sub": "[64, 128, 384] 6 MB", "at": [0, 0], "shape": "store"},
+    {"id": "cut", "label": "切片抽样", "sub": "单样本 / 少数层头", "at": [1, 0], "shape": "box"},
+    {"id": "rnd", "label": "4 位取整", "sub": "4 位有效数字", "at": [2, 0], "shape": "box"},
+    {"id": "out", "label": "紧凑 JSON", "sub": "无空格，≤ 300 KB", "at": [3, 0], "shape": "store"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "full", "to": "cut", "label": "切片"},
+    {"id": "e2", "from": "cut", "to": "rnd", "label": "取整"},
+    {"id": "e3", "from": "rnd", "to": "out", "label": "序列化"}
+  ],
+  "steps": [
+    {
+      "tone": {"full": "bad", "out": "ok"},
+      "note": "全量张量远超 300 KB；先切片降元素数，再取 4 位有效数字并去空格，才能稳稳过关"
+    }
+  ],
+  "static": true
+}

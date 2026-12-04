@@ -1,0 +1,23 @@
+{
+  "kind": "flow",
+  "title": "训练显存分成四块（autocast）",
+  "alt": "参数、梯度各 4 字节，Adam 两个状态 8 字节，激活另算；合计 16 字节/参数",
+  "grid": [4, 2],
+  "nodes": [
+    {"id": "p", "label": "参数\n4 B/参数", "at": [0, 0], "shape": "store"},
+    {"id": "g", "label": "梯度\n4 B/参数", "at": [1, 0], "shape": "store"},
+    {"id": "o", "label": "Adam m/v\n8 B/参数", "at": [2, 0], "shape": "store"},
+    {"id": "act", "label": "激活\n42B·T·L·d+4BTV", "at": [3, 1], "shape": "store"},
+    {"id": "peak", "label": "峰值显存\n四块相加", "at": [1, 1], "span": [2, 1]}
+  ],
+  "edges": [
+    {"id": "ep", "from": "p", "to": "peak"},
+    {"id": "eg", "from": "g", "to": "peak"},
+    {"id": "eo", "from": "o", "to": "peak"},
+    {"id": "ea", "from": "act", "to": "peak", "label": "加上"}
+  ],
+  "steps": [
+    {"note": "前三块按 16 字节/参数；激活随批次、长度和层数涨，另加 logits"}
+  ],
+  "static": true
+}

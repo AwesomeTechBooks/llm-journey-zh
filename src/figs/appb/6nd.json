@@ -1,0 +1,109 @@
+{
+  "kind": "flow",
+  "title": "6ND 是怎么来的",
+  "alt": "前向 2N 加反向 4N 得 6N；再乘 token 数 D 得训练算力",
+  "grid": [
+    4,
+    2
+  ],
+  "nodes": [
+    {
+      "id": "n",
+      "label": "N 个参数\n（参与矩阵乘）",
+      "at": [
+        0,
+        0
+      ],
+      "span": [
+        1,
+        2
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "fwd",
+      "label": "前向\n2N / token",
+      "at": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "bwd",
+      "label": "反向\n4N / token",
+      "at": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "six",
+      "label": "合计\n6N / token",
+      "at": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "d",
+      "label": "D 个 token",
+      "at": [
+        3,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "c",
+      "label": "训练算力\nC = 6ND",
+      "at": [
+        3,
+        1
+      ],
+      "shape": "store"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "n",
+      "to": "fwd",
+      "label": "×2"
+    },
+    {
+      "id": "e2",
+      "from": "n",
+      "to": "bwd",
+      "label": "×4"
+    },
+    {
+      "id": "e3",
+      "from": "fwd",
+      "to": "six",
+      "label": "加"
+    },
+    {
+      "id": "e4",
+      "from": "bwd",
+      "to": "six",
+      "label": "加"
+    },
+    {
+      "id": "e5",
+      "from": "six",
+      "to": "c",
+      "label": "×D"
+    },
+    {
+      "id": "e6",
+      "from": "d",
+      "to": "c"
+    }
+  ],
+  "steps": [
+    {
+      "note": "前向 2N、反向 4N 汇成 6N，再乘 token 数 D；反向 4N 是输入和参数两路梯度"
+    }
+  ],
+  "static": true
+}

@@ -1,0 +1,31 @@
+{
+  "kind": "flow",
+  "title": "2 层玩具模型与 hook 挂载点",
+  "alt": "诗句经嵌入与两层 GRU 得到预测，前向 hook 旁路取出隐状态，与损失一起交给 Rec 录制",
+  "grid": [4, 2],
+  "nodes": [
+    {"id": "inp", "label": "输入 + 嵌入", "sub": "[B, T, 32]", "at": [0, 0], "shape": "store"},
+    {"id": "l1", "label": "第 1 层 GRU", "sub": "[B, T, 32]", "at": [1, 0], "shape": "box"},
+    {"id": "l2", "label": "第 2 层 GRU", "sub": "[B, T, 32]", "at": [2, 0], "shape": "box"},
+    {"id": "out", "label": "输出 + 损失", "sub": "logits [B, T, V]", "at": [3, 0], "shape": "box"},
+    {"id": "acts", "label": "hook 缓存", "sub": "detach 到 CPU", "at": [0, 1], "span": [3, 1], "shape": "store"},
+    {"id": "rec", "label": "`Rec` 录制", "sub": "heat / strip / curve", "at": [3, 1], "shape": "round"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "inp", "to": "l1"},
+    {"id": "e2", "from": "l1", "to": "l2"},
+    {"id": "e3", "from": "l2", "to": "out"},
+    {"id": "h0", "from": "inp", "to": "acts", "fromSide": "bottom", "toSide": "top", "dashed": true, "label": "hook"},
+    {"id": "h1", "from": "l1", "to": "acts", "fromSide": "bottom", "toSide": "top", "dashed": true, "label": "hook"},
+    {"id": "h2", "from": "l2", "to": "acts", "fromSide": "bottom", "toSide": "top", "dashed": true, "label": "hook"},
+    {"id": "e4", "from": "acts", "to": "rec", "label": "切片"},
+    {"id": "e5", "from": "out", "to": "rec", "fromSide": "bottom", "toSide": "top", "dashed": true, "label": "loss"}
+  ],
+  "steps": [
+    {
+      "tone": {"acts": "hot", "rec": "ok"},
+      "note": "前向主链不变；hook 旁路抓出各层隐状态，训练循环记录损失，一起交给 Rec"
+    }
+  ],
+  "static": true
+}

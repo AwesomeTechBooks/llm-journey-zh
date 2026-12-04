@@ -1,0 +1,26 @@
+{
+  "kind": "flow",
+  "title": "从 logits 到交叉熵和困惑度",
+  "alt": "logits 经 softmax 变成概率分布，只取正确类那一项算 -log p，批量平均后取指数就是困惑度",
+  "grid": [4, 2],
+  "nodes": [
+    {"id": "z", "label": "logits z", "sub": "词表 V 个分数", "at": [0, 0], "shape": "store"},
+    {"id": "sm", "label": "softmax", "sub": "归一化成概率 p", "at": [1, 0], "shape": "box"},
+    {"id": "ce", "label": "取 -log p(y)", "sub": "只罚正确类概率低", "at": [2, 0], "shape": "box"},
+    {"id": "ppl", "label": "平均与困惑度", "sub": "PPL = exp(平均 L)", "at": [3, 0], "shape": "store"},
+    {"id": "y", "label": "正确标签 y", "sub": "真实类别索引", "at": [2, 1], "shape": "store"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "z", "to": "sm", "label": "分数"},
+    {"id": "e2", "from": "sm", "to": "ce", "label": "概率 p"},
+    {"id": "e3", "from": "y", "to": "ce", "fromSide": "top", "toSide": "bottom", "label": "索引 y"},
+    {"id": "e4", "from": "ce", "to": "ppl", "label": "批量平均"}
+  ],
+  "steps": [
+    {
+      "tone": {"ce": "hot", "ppl": "ok"},
+      "note": "logits 经 softmax 得概率，按 y 取 -log p(y)，平均后取 exp 得困惑度"
+    }
+  ],
+  "static": true
+}

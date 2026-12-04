@@ -1,0 +1,92 @@
+{
+  "kind": "flow",
+  "title": "从术语到章节，再到部分和表",
+  "alt": "每条术语按首次出现归并到章，数出条数，再按部分相加或逐章列出",
+  "grid": [
+    5,
+    3
+  ],
+  "nodes": [
+    {
+      "id": "terms",
+      "label": "术语",
+      "sub": "一条一条",
+      "at": [
+        0,
+        1
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "chapters",
+      "label": "章节",
+      "sub": "首次出现",
+      "at": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "counts",
+      "label": "条数",
+      "sub": "每章几条",
+      "at": [
+        4,
+        1
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "parts",
+      "label": "部分",
+      "sub": "柱状图",
+      "at": [
+        4,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "table",
+      "label": "章表",
+      "sub": "逐章列出",
+      "at": [
+        4,
+        2
+      ],
+      "shape": "store"
+    }
+  ],
+  "edges": [
+    {
+      "id": "by_ch",
+      "from": "terms",
+      "to": "chapters",
+      "label": "按章归并"
+    },
+    {
+      "id": "count",
+      "from": "chapters",
+      "to": "counts",
+      "label": "计数"
+    },
+    {
+      "id": "sum",
+      "from": "counts",
+      "to": "parts",
+      "label": "按部分相加"
+    },
+    {
+      "id": "list",
+      "from": "counts",
+      "to": "table",
+      "label": "逐章列出"
+    }
+  ],
+  "steps": [
+    {
+      "note": "每条术语只归入首次出现的那一章；条数一路进部分柱，一路进逐章表。"
+    }
+  ],
+  "static": true
+}

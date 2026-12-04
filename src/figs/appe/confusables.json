@@ -1,0 +1,19 @@
+{
+  "kind": "flow",
+  "title": "一对术语怎么摆在一起看",
+  "alt": "两个术语并排，各自标出第一次讲它的章节，中间写它们的差别",
+  "grid": [5, 3],
+  "nodes": [
+    {"id": "a", "label": "术语 A", "sub": "困惑度 · 第 1 章", "at": [0, 0]},
+    {"id": "b", "label": "术语 B", "sub": "交叉熵 · 第 2 章", "at": [0, 2]},
+    {"id": "diff", "label": "差别", "sub": "PPL = exp(CE)", "at": [3, 1]}
+  ],
+  "edges": [
+    {"id": "ea", "from": "a", "to": "diff", "label": "对比"},
+    {"id": "eb", "from": "b", "to": "diff", "label": "对比"}
+  ],
+  "steps": [
+    {"note": "两个术语并排，各自标出第一次讲它的章节，中间写差别。"}
+  ],
+  "static": true
+}

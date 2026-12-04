@@ -1,0 +1,24 @@
+{
+  "kind": "flow",
+  "title": "从模型前向到页面实测图",
+  "alt": "模型运行中用 Rec 录下切片并取整为 JSON，构建时经预处理器校验并嵌入页面渲染",
+  "grid": [4, 1],
+  "nodes": [
+    {"id": "model", "label": "模型前向", "sub": "取出中间张量", "at": [0, 0], "shape": "round"},
+    {"id": "rec", "label": "`Rec` 录制器", "sub": "形状校验与取整", "at": [1, 0], "shape": "box"},
+    {"id": "json", "label": "`.rec.json`", "sub": "紧凑 JSON ≤ 300 KB", "at": [2, 0], "shape": "store"},
+    {"id": "page", "label": "页面实测图", "sub": "预处理器校验 + 渲染", "at": [3, 0], "shape": "box"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "model", "to": "rec", "label": "切片"},
+    {"id": "e2", "from": "rec", "to": "json", "label": "save"},
+    {"id": "e3", "from": "json", "to": "page", "label": "构建"}
+  ],
+  "steps": [
+    {
+      "tone": {"json": "hot", "page": "ok"},
+      "note": "录制器写出紧凑 JSON；构建时预处理器再校一遍，浏览器按 kind 画出实测图"
+    }
+  ],
+  "static": true
+}

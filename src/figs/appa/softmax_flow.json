@@ -1,0 +1,32 @@
+{
+  "kind": "flow",
+  "title": "softmax 的数值稳定写法与朴素溢出",
+  "alt": "先减去最大值让最大指数落在 exp(0)=1，再归一化得到概率；直接对大 logits 取 exp 会上溢成 nan",
+  "grid": [4, 2],
+  "bands": [
+    {"label": "数值稳定", "rows": [0, 0]},
+    {"label": "朴素做法", "rows": [1, 1]}
+  ],
+  "nodes": [
+    {"id": "z", "label": "logits z", "sub": "[1000, 1001, 1002]", "at": [0, 0], "shape": "store"},
+    {"id": "sub", "label": "减去最大值", "sub": "[-2, -1, 0]", "at": [1, 0], "shape": "box"},
+    {"id": "exp", "label": "取指数 exp", "sub": "[0.135, 0.368, 1]", "at": [2, 0], "shape": "box"},
+    {"id": "norm", "label": "除以配分函数", "sub": "[0.090, 0.245, 0.665]", "at": [3, 0], "shape": "store"},
+    {"id": "exp_bad", "label": "直接 exp(z)", "sub": "[inf, inf, inf]", "at": [2, 1], "shape": "box"},
+    {"id": "nan_bad", "label": "归一化失败", "sub": "inf / inf → nan", "at": [3, 1], "shape": "store"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "z", "to": "sub", "label": "- max"},
+    {"id": "e2", "from": "sub", "to": "exp", "label": "≤ 0"},
+    {"id": "e3", "from": "exp", "to": "norm", "label": "÷ ∑e"},
+    {"id": "e4", "from": "z", "to": "exp_bad", "fromSide": "bottom", "toSide": "top", "route": "vh", "dashed": true, "label": "不减 max"},
+    {"id": "e5", "from": "exp_bad", "to": "nan_bad", "label": "÷ ∑e"}
+  ],
+  "steps": [
+    {
+      "tone": {"sub": "hot", "norm": "ok", "exp_bad": "bad", "nan_bad": "bad"},
+      "note": "上：先减最大值，所有指数不超过 1，概率正常；下：直接 exp 上溢成 inf，相除得 nan"
+    }
+  ],
+  "static": true
+}

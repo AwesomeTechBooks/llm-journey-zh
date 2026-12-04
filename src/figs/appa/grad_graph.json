@@ -1,0 +1,36 @@
+{
+  "kind": "flow",
+  "title": "前向算输出、反向按链式法则传梯度",
+  "alt": "前向把 x=1.5 经基本运算算出 y=6.375，反向从 1 出发沿计算图乘局部导数得到梯度 8.75",
+  "grid": [4, 2],
+  "bands": [
+    {"label": "前向计算", "rows": [0, 0]},
+    {"label": "反向传播", "rows": [1, 1]}
+  ],
+  "nodes": [
+    {"id": "x", "label": "输入 x", "sub": "x = 1.5", "at": [0, 0], "shape": "store"},
+    {"id": "ops", "label": "基本运算", "sub": "x³ 与 2x", "at": [1, 0], "shape": "box"},
+    {"id": "add", "label": "相加", "sub": "y = x³ + 2x", "at": [2, 0], "shape": "box"},
+    {"id": "y", "label": "标量输出", "sub": "y = 6.375", "at": [3, 0], "shape": "store"},
+    {"id": "gx", "label": "梯度 x.grad", "sub": "3x² + 2 = 8.75", "at": [0, 1], "shape": "store"},
+    {"id": "gops", "label": "乘局部导数", "sub": "3x² 与 2", "at": [1, 1], "shape": "box"},
+    {"id": "gadd", "label": "加法分流", "sub": "两路各传 1", "at": [2, 1], "shape": "box"},
+    {"id": "seed", "label": "反向起点", "sub": "dy/dy = 1", "at": [3, 1], "shape": "store"}
+  ],
+  "edges": [
+    {"id": "f1", "from": "x", "to": "ops", "label": "x"},
+    {"id": "f2", "from": "ops", "to": "add", "label": "两项"},
+    {"id": "f3", "from": "add", "to": "y", "label": "结果"},
+    {"id": "turn", "from": "y", "to": "seed", "fromSide": "bottom", "toSide": "top", "label": "反向"},
+    {"id": "b1", "from": "seed", "to": "gadd", "label": "1"},
+    {"id": "b2", "from": "gadd", "to": "gops", "label": "各 1"},
+    {"id": "b3", "from": "gops", "to": "gx", "label": "相加"}
+  ],
+  "steps": [
+    {
+      "tone": {"y": "hot", "gx": "ok"},
+      "note": "前向算出 y=6.375 并存中间值；反向从 1 倒推，按链式法则精确算出 x.grad=8.75"
+    }
+  ],
+  "static": true
+}

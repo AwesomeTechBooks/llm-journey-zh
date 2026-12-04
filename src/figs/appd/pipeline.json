@@ -1,0 +1,89 @@
+{
+  "kind": "flow",
+  "title": "从论文目录到年表的构建与校验流程",
+  "alt": "从子目录抽取年份、arXiv 编号与首页标题，去重并校验后按提交年月排成 108 篇年表，坏数据报错拦截",
+  "static": true,
+  "grid": [4, 2],
+  "nodes": [
+    {
+      "id": "raw",
+      "label": "论文目录",
+      "sub": "10 个主题子目录\nPDF 与 .txt",
+      "at": [0, 0],
+      "shape": "store"
+    },
+    {
+      "id": "extract",
+      "label": "抽取快照",
+      "sub": "年份、arXiv 号\n主题与首页标题",
+      "at": [1, 0]
+    },
+    {
+      "id": "check",
+      "label": "清洗校验",
+      "sub": "核年份与编号唯一\n非 arXiv 留空",
+      "at": [2, 0]
+    },
+    {
+      "id": "table",
+      "label": "论文年表",
+      "sub": "按提交年月排序\n共 108 篇",
+      "at": [3, 0],
+      "shape": "store"
+    },
+    {
+      "id": "dedup",
+      "label": "同篇去重",
+      "sub": "会议与 arXiv 版\n只留首次提交",
+      "at": [1, 1]
+    },
+    {
+      "id": "reject",
+      "label": "报错拦截",
+      "sub": "年份越界或重号\n拒绝静默错行",
+      "at": [2, 1]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "raw",
+      "to": "extract"
+    },
+    {
+      "id": "e2",
+      "from": "extract",
+      "to": "check",
+      "label": "TSV"
+    },
+    {
+      "id": "e3",
+      "from": "check",
+      "to": "table",
+      "label": "通过"
+    },
+    {
+      "id": "e4",
+      "from": "dedup",
+      "to": "extract",
+      "label": "规则",
+      "dashed": true
+    },
+    {
+      "id": "e5",
+      "from": "check",
+      "to": "reject",
+      "label": "失败",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "tone": {
+        "table": "ok",
+        "reject": "bad"
+      },
+      "note": "抽字段、同篇去重、核对年份与编号后排序出表；年份越界或编号重复直接报错拦截"
+    }
+  ]
+}

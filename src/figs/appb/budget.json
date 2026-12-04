@@ -1,0 +1,85 @@
+{
+  "kind": "flow",
+  "title": "8 GB 预算怎么分",
+  "alt": "先扣掉参数、梯度和 Adam 状态，剩下的才给激活；激活超了就 OOM",
+  "grid": [
+    3,
+    2
+  ],
+  "nodes": [
+    {
+      "id": "budget",
+      "label": "8 GB 卡\n可用 7.50 GB",
+      "at": [
+        0,
+        0
+      ],
+      "span": [
+        1,
+        2
+      ],
+      "shape": "round"
+    },
+    {
+      "id": "static",
+      "label": "静态三块\n16 B/参数",
+      "at": [
+        1,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "act",
+      "label": "激活\n剩余预算",
+      "at": [
+        1,
+        1
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "peak",
+      "label": "峰值\n必须 ≤ 7.50 GB",
+      "at": [
+        2,
+        0
+      ],
+      "span": [
+        1,
+        2
+      ],
+      "shape": "store"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "budget",
+      "to": "static",
+      "label": "先扣"
+    },
+    {
+      "id": "e2",
+      "from": "budget",
+      "to": "act",
+      "label": "剩下"
+    },
+    {
+      "id": "e3",
+      "from": "static",
+      "to": "peak"
+    },
+    {
+      "id": "e4",
+      "from": "act",
+      "to": "peak"
+    }
+  ],
+  "steps": [
+    {
+      "note": "预算先扣 16 字节/参数的静态三块，剩下的给激活；超了就是 OOM"
+    }
+  ],
+  "static": true
+}

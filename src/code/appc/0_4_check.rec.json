@@ -1,0 +1,1 @@
+{"version":1,"example":"appc/0_4_check","views":{"check":{"kind":"table","title":"附录 C 录制文件校验结果","note":"扫描 src/code/appc 下的其余录制文件，逐项校验版本、结构、数值与大小","columns":["文件","版本","视图数","大小","结果"],"rows":[["0_1_anatomy.rec.json",1,1,"622 B","通过"],["0_2_toy_rec.rec.json",1,3,"3.76 KB","通过"],["0_3_budget.rec.json",1,2,"1.85 KB","通过"]],"align":["l","r","r","r","l"]}}}

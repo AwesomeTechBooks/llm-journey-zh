@@ -1,0 +1,24 @@
+快照共 108 篇（arXiv 105 篇，非 arXiv 3 篇），年份 2003–2025，主题 10 个
+
+目录                      主题                  篇数  arXiv  非 arXiv     起止年
+01-rnn                    RNN 与词向量             8      7         1  2003–2015
+02-attention-transformer  注意力与 Transformer    16     16         0  2014–2023
+03-bert-gpt               BERT、GPT 与大模型      18     16         2  2018–2025
+04-moe                    MoE 混合专家             8      8         0  2017–2024
+05-pretrain               预训练与并行             8      8         0  2017–2025
+06-posttrain              后训练与推理模型        17     17         0  2015–2025
+07-inference              推理系统与加速           9      9         0  2022–2024
+08-quant                  量化与低精度            12     12         0  2020–2024
+09-eval                   评测与基准               5      5         0  2020–2024
+10-beyond                 线性注意力与新结构       7      7         0  2020–2025
+合计                      全部主题               108    105         3  2003–2025
+
+非 arXiv 论文：
+  2003-02  [01-rnn]  A Neural Probabilistic Language Model（JMLR）
+  2018-06  [03-bert-gpt]  Improving Language Understanding by Generative Pre-Training（GPT-1，OpenAI 网站）
+  2019-02  [03-bert-gpt]  Language Models are Unsupervised Multitask Learners（GPT-2，OpenAI 网站）
+
+坏数据校验测试：
+  [已拦截] 年份少一位（202） -> 第 1 行年份不在 2000–2026：'202'
+  [已拦截] arXiv 编号重复 -> 第 3 行编号重复：1211.5063
+  [已拦截] 文件名与编号不符 -> 第 2 行文件名与 arXiv 编号不一致：2012-rnn-wrong.pdf

@@ -1,0 +1,28 @@
+{
+  "kind": "flow",
+  "title": "录制文件的校验流程",
+  "alt": "先查文件存在与 300 KB 上限，再检版本与各视图形状和有限值，通过则渲染，否则按行号报错",
+  "grid": [4, 2],
+  "nodes": [
+    {"id": "read", "label": "读 `.rec.json`", "sub": "存在性与 ≤ 300 KB", "at": [0, 0], "shape": "store"},
+    {"id": "meta", "label": "校验顶层", "sub": "version=1 与 views", "at": [1, 0], "shape": "box"},
+    {"id": "view", "label": "校验视图", "sub": "kind、形状与有限值", "at": [2, 0], "shape": "box"},
+    {"id": "ok", "label": "通过", "sub": "嵌入页面渲染", "at": [3, 0], "shape": "round"},
+    {"id": "fail", "label": "构建失败", "sub": "报章节:行号与原因", "at": [0, 1], "span": [3, 1], "shape": "round"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "read", "to": "meta", "label": "解析"},
+    {"id": "e2", "from": "meta", "to": "view", "label": "逐项"},
+    {"id": "e3", "from": "view", "to": "ok", "label": "合法"},
+    {"id": "f1", "from": "read", "to": "fail", "fromSide": "bottom", "toSide": "top", "dashed": true, "label": "超限"},
+    {"id": "f2", "from": "meta", "to": "fail", "fromSide": "bottom", "toSide": "top", "dashed": true, "label": "缺字段"},
+    {"id": "f3", "from": "view", "to": "fail", "fromSide": "bottom", "toSide": "top", "dashed": true, "label": "错位"}
+  ],
+  "steps": [
+    {
+      "tone": {"ok": "ok", "fail": "bad"},
+      "note": "任一步不通过都直接中止构建，并标出章节和行号，防止坏数据悄悄混进页面"
+    }
+  ],
+  "static": true
+}
