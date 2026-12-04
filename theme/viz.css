@@ -1,0 +1,1184 @@
+/* 实测图（viz）的样式。
+ *
+ * 颜色全部引用 theme/fig.css 的 --ccfig-* 变量，所以 light / rust / coal /
+ * navy / ayu 五种 mdBook 主题自动跟随。图的外壳、播放控件、提示框的语气
+ * 和示意图保持一致，但样式独立写在这里。
+ */
+
+.viz {
+    margin: 1.2em 0 1.4em;
+    max-width: 100%;
+}
+
+.viz:focus {
+    outline: none;
+}
+
+.viz:focus-visible,
+.viz-stage:focus-visible {
+    outline: 2px solid var(--ccfig-c1);
+    outline-offset: 2px;
+}
+
+.viz-stage {
+    position: relative;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 0 4px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.viz-svg {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    overflow: visible;
+    font-family: inherit;
+    touch-action: manipulation;
+}
+
+/* 热力图有固定的格子尺寸，宽的时候在 .viz-stage 里横向滚动。 */
+.viz-svg-fixed {
+    width: auto;
+    max-width: none;
+    margin: 0 auto;
+}
+
+/* SVG 默认文字颜色；具体的类在下面覆盖。 */
+:where(.viz-stage) text {
+    fill: var(--ccfig-text);
+    font-family: inherit;
+}
+
+.viz-label {
+    fill: var(--ccfig-text);
+}
+
+.viz-axis,
+.viz-axis-tick {
+    fill: none;
+    stroke: var(--ccfig-muted);
+    stroke-width: 1.1;
+    pointer-events: none;
+}
+
+.viz-grid-line {
+    fill: none;
+    stroke: var(--ccfig-grid);
+    stroke-width: 0.8;
+    pointer-events: none;
+}
+
+.viz-axis-title {
+    fill: var(--ccfig-muted);
+    pointer-events: none;
+}
+
+.viz-tick,
+.viz-cat-label {
+    fill: var(--ccfig-weak);
+    pointer-events: none;
+}
+
+.viz-value-label {
+    fill: var(--ccfig-muted);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+}
+
+.viz-row-label,
+.viz-col-label {
+    fill: var(--ccfig-muted);
+}
+
+.viz-col-label {
+    pointer-events: none;
+}
+
+.viz-row-label.viz-hl,
+.viz-col-label.viz-hl,
+.viz-label.viz-hl {
+    fill: var(--ccfig-text);
+    font-weight: 700;
+}
+
+.viz-plot-bg {
+    fill: var(--ccfig-bg);
+    stroke: var(--ccfig-grid);
+    stroke-width: 0.8;
+    pointer-events: none;
+}
+
+.viz-mark-line {
+    fill: none;
+    stroke: var(--ccfig-c2);
+    stroke-width: 1;
+    stroke-dasharray: 5 4;
+    pointer-events: none;
+}
+
+.viz-ref-line {
+    fill: none;
+    stroke: var(--ccfig-muted);
+    stroke-width: 1;
+    stroke-dasharray: 3 4;
+    opacity: 0.75;
+    pointer-events: none;
+}
+
+.viz-mark-label {
+    fill: var(--ccfig-c2);
+    pointer-events: none;
+}
+
+.viz-guide {
+    stroke: var(--ccfig-text);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.viz-hit {
+    fill: transparent;
+    cursor: crosshair;
+}
+
+.viz-line {
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    pointer-events: none;
+}
+
+.viz-line-dash {
+    stroke-dasharray: 6 4;
+    stroke-linecap: butt;
+}
+
+.viz-legend-line {
+    display: inline-block;
+    width: 22px;
+    height: 10px;
+    flex: 0 0 auto;
+    overflow: visible;
+}
+
+.viz-legend-line .viz-line {
+    stroke-width: 2;
+}
+
+.viz-legend-line .viz-line-dash {
+    stroke-dasharray: 4.5 3;
+    stroke-linecap: butt;
+}
+
+.viz-tooltip-line-swatch {
+    display: inline-block;
+    width: 16px;
+    height: 8px;
+    margin-right: 4px;
+    vertical-align: middle;
+    overflow: visible;
+}
+
+.viz-tooltip-line-swatch .viz-line {
+    stroke-width: 1.8;
+}
+
+.viz-tooltip-line-swatch .viz-line-dash {
+    stroke-dasharray: 3.5 2.5;
+    stroke-linecap: butt;
+}
+
+.viz-end-label {
+    font-weight: 600;
+    pointer-events: none;
+}
+
+.viz-hist-path {
+    fill-opacity: 0.18;
+    stroke-width: 1.6;
+    stroke-opacity: 0.9;
+    pointer-events: none;
+}
+
+.viz-bin-hit {
+    cursor: crosshair;
+}
+
+/* ------------------------------------------------------------------ */
+/* scatter                                                             */
+/* ------------------------------------------------------------------ */
+
+.viz-point {
+    fill: var(--viz-c, var(--ccfig-c1));
+    fill-opacity: 0.82;
+    stroke: var(--ccfig-bg);
+    stroke-width: 0.6;
+    pointer-events: none;
+}
+
+.viz-point-hit {
+    fill: transparent;
+    pointer-events: all;
+    cursor: pointer;
+}
+
+.viz-point-label {
+    fill: var(--viz-c, var(--ccfig-c1));
+    font-weight: 600;
+    pointer-events: none;
+    paint-order: stroke fill;
+    stroke: var(--ccfig-bg);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+}
+
+.viz-point-leader {
+    fill: none;
+    stroke: var(--viz-c, var(--ccfig-muted));
+    stroke-width: 1;
+    stroke-opacity: 0.72;
+    pointer-events: none;
+}
+
+.viz-scatter.viz-has-focus .viz-point {
+    opacity: 0.16;
+}
+
+.viz-scatter.viz-has-focus .viz-point.viz-on {
+    opacity: 1;
+}
+
+.viz-scatter.viz-has-focus .viz-point-label {
+    opacity: 0.18;
+}
+
+.viz-scatter.viz-has-focus .viz-point-label.viz-on {
+    opacity: 1;
+}
+
+.viz-scatter.viz-has-focus .viz-point-leader {
+    opacity: 0.14;
+}
+
+.viz-scatter.viz-has-focus .viz-point-leader.viz-on {
+    opacity: 0.9;
+}
+
+.viz-cell {
+    cursor: pointer;
+    shape-rendering: crispEdges;
+}
+
+.viz-cell:hover,
+.viz-cell.viz-hl {
+    stroke: var(--ccfig-text);
+    stroke-width: 1.4;
+}
+
+.viz-cell.viz-masked {
+    stroke: var(--ccfig-grid);
+    stroke-width: 0.6;
+}
+
+.viz-row-label.viz-pending {
+    fill: var(--ccfig-weak);
+    font-weight: 400;
+}
+
+.viz-cell.viz-pending,
+.viz-cell.viz-pending:hover {
+    fill: none;
+    stroke: var(--ccfig-grid);
+    stroke-width: 0.8;
+    cursor: default;
+}
+
+.viz-heat-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: max-content;
+    max-width: 100%;
+    margin: 0 auto;            /* 热力图和颜色条作为一组居中 */
+}
+
+.viz-heat-main {
+    flex: 0 0 auto;
+}
+
+.viz-heat-narrow {
+    flex-direction: column;
+    align-items: stretch;
+    width: auto;
+}
+
+.viz-heat-narrow .viz-heat-main {
+    align-self: flex-start;
+    margin: 0 auto;
+}
+
+.viz-heat-narrow .viz-colorbar-h {
+    margin: 4px auto 0;
+}
+
+.viz-colorbar {
+    display: flex;
+    gap: 5px;
+    color: var(--ccfig-weak);
+    font-size: 9.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.viz-colorbar-v {
+    flex-direction: row;
+    align-items: stretch;
+    padding-top: 2px;
+}
+
+.viz-colorbar-h {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 4px;
+}
+
+.viz-colorbar-bar {
+    border: 1px solid var(--ccfig-grid);
+    border-radius: 2px;
+}
+
+.viz-colorbar-v .viz-colorbar-bar {
+    width: 12px;
+}
+
+.viz-colorbar-labels {
+    display: flex;
+}
+
+.viz-colorbar-v .viz-colorbar-labels {
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.viz-colorbar-h .viz-colorbar-labels {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.viz-colorbar-label {
+    line-height: 1;
+    white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* 调色板                                                              */
+/* ------------------------------------------------------------------ */
+
+.viz-c1 { --viz-c: var(--ccfig-c1); }
+.viz-c2 { --viz-c: var(--ccfig-c2); }
+.viz-c3 { --viz-c: var(--ccfig-c3); }
+.viz-c4 { --viz-c: var(--ccfig-c4); }
+.viz-c5 { --viz-c: var(--ccfig-c5); }
+.viz-c6 { --viz-c: var(--ccfig-c6); }
+.viz-c7 { --viz-c: var(--ccfig-c7); }
+.viz-c8 { --viz-c: var(--ccfig-c8); }
+
+.viz-swatch.viz-c1,
+.viz-tooltip-swatch.viz-c1 { background: var(--ccfig-c1); }
+.viz-swatch.viz-c2,
+.viz-tooltip-swatch.viz-c2 { background: var(--ccfig-c2); }
+.viz-swatch.viz-c3,
+.viz-tooltip-swatch.viz-c3 { background: var(--ccfig-c3); }
+.viz-swatch.viz-c4,
+.viz-tooltip-swatch.viz-c4 { background: var(--ccfig-c4); }
+.viz-swatch.viz-c5,
+.viz-tooltip-swatch.viz-c5 { background: var(--ccfig-c5); }
+.viz-swatch.viz-c6,
+.viz-tooltip-swatch.viz-c6 { background: var(--ccfig-c6); }
+.viz-swatch.viz-c7,
+.viz-tooltip-swatch.viz-c7 { background: var(--ccfig-c7); }
+.viz-swatch.viz-c8,
+.viz-tooltip-swatch.viz-c8 { background: var(--ccfig-c8); }
+
+.viz-line.viz-c1 { stroke: var(--ccfig-c1); }
+.viz-line.viz-c2 { stroke: var(--ccfig-c2); }
+.viz-line.viz-c3 { stroke: var(--ccfig-c3); }
+.viz-line.viz-c4 { stroke: var(--ccfig-c4); }
+.viz-line.viz-c5 { stroke: var(--ccfig-c5); }
+.viz-line.viz-c6 { stroke: var(--ccfig-c6); }
+.viz-line.viz-c7 { stroke: var(--ccfig-c7); }
+.viz-line.viz-c8 { stroke: var(--ccfig-c8); }
+
+.viz-end-label.viz-c1 { fill: var(--ccfig-c1); }
+.viz-end-label.viz-c2 { fill: var(--ccfig-c2); }
+.viz-end-label.viz-c3 { fill: var(--ccfig-c3); }
+.viz-end-label.viz-c4 { fill: var(--ccfig-c4); }
+.viz-end-label.viz-c5 { fill: var(--ccfig-c5); }
+.viz-end-label.viz-c6 { fill: var(--ccfig-c6); }
+.viz-end-label.viz-c7 { fill: var(--ccfig-c7); }
+.viz-end-label.viz-c8 { fill: var(--ccfig-c8); }
+
+/* ------------------------------------------------------------------ */
+/* 图题、小字、文字版                                                   */
+/* ------------------------------------------------------------------ */
+
+.viz figcaption {
+    margin-top: 6px;
+    text-align: center;
+    color: var(--ccfig-muted);
+    font-size: 0.9em;
+    line-height: 1.45;
+}
+
+.viz-num {
+    color: var(--ccfig-text);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.viz-note {
+    display: block;
+    margin-top: 2px;
+    color: var(--ccfig-weak);
+    font-size: 0.88em;
+}
+
+.viz-text {
+    margin-top: 6px;
+    overflow-x: auto;
+    overflow-wrap: anywhere;
+    color: var(--ccfig-muted);
+    font-size: 0.88em;
+    line-height: 1.5;
+}
+
+.viz-text > summary {
+    cursor: pointer;
+    color: var(--ccfig-weak);
+}
+
+.viz-text table {
+    margin: 4px 0 0;
+    border-collapse: collapse;
+    font-size: 0.95em;
+}
+
+.viz-text th,
+.viz-text td {
+    border: 1px solid var(--ccfig-grid);
+    padding: 2px 8px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.viz-text th:first-child,
+.viz-text td:first-child,
+.viz-text .viz-align-l {
+    text-align: left;
+}
+
+.viz-text .viz-align-c {
+    text-align: center;
+}
+
+.viz-text ol {
+    margin: 4px 0 0 1.4em;
+    padding: 0;
+}
+
+/* table 视图（预处理器直接生成）；覆盖 theme/custom.css 的 .content table { display: block }，
+ * 让数据表水平居中，超宽时由外层 .viz-stage 负责横向滚动。 */
+.content .viz-stage > .viz-table,
+.viz-stage > .viz-table {
+    display: table;
+    width: auto;
+    max-width: 100%;
+    margin: 6px auto;
+    border-collapse: collapse;
+    font-size: 0.94em;
+    overflow-x: visible;
+}
+
+.viz-table th,
+.viz-table td {
+    border: 1px solid var(--ccfig-grid);
+    padding: 4px 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.viz-table th {
+    background: var(--ccfig-box);
+    color: var(--ccfig-text);
+    font-weight: 600;
+}
+
+.viz-table tbody tr:nth-child(even) td {
+    background: var(--ccfig-row);
+}
+
+.viz-table .viz-align-r {
+    text-align: right;
+}
+
+.viz-table td.viz-align-r,
+.viz-table td.viz-num-cell,
+.viz-text td.viz-align-r,
+.viz-text td.viz-num-cell {
+    white-space: nowrap;
+}
+
+.viz-table .viz-align-l {
+    text-align: left;
+}
+
+.viz-table .viz-align-c {
+    text-align: center;
+}
+
+/* ------------------------------------------------------------------ */
+/* 控件、图例、按钮                                                     */
+/* ------------------------------------------------------------------ */
+
+.viz-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    margin: 6px 0 2px;
+    color: var(--ccfig-muted);
+    font-size: 0.85em;
+}
+
+.viz-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--ccfig-grid);
+    border-radius: 4px;
+    background: var(--ccfig-box);
+    color: var(--ccfig-text);
+    cursor: pointer;
+}
+
+.viz-btn:hover {
+    background: var(--ccfig-row);
+}
+
+.viz-btn:focus-visible {
+    outline: 2px solid var(--ccfig-c1);
+    outline-offset: 1px;
+}
+
+.viz-btn svg {
+    width: 17px;
+    height: 17px;
+    fill: currentColor;
+}
+
+.viz-counter {
+    min-width: 4.2em;
+    margin-left: 4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.viz-step-range {
+    width: min(180px, 38vw);
+    margin-left: 4px;
+    accent-color: var(--ccfig-c1);
+}
+
+.viz-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 10px;
+    max-width: 100%;
+    margin: 0 0 4px;
+    color: var(--ccfig-muted);
+    font-size: 0.85em;
+}
+
+.viz-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    max-width: 100%;
+}
+
+.viz-row-label-text {
+    color: var(--ccfig-weak);
+    font-size: 0.86em;
+    white-space: nowrap;
+}
+
+.viz-slices {
+    gap: 0;
+}
+
+.viz-slices .viz-chip {
+    border-radius: 0;
+    background: var(--ccfig-bg);
+}
+
+.viz-slices .viz-chip:first-of-type {
+    border-radius: 3px 0 0 3px;
+}
+
+.viz-slices .viz-chip:last-of-type {
+    border-radius: 0 3px 3px 0;
+}
+
+.viz-slices .viz-chip + .viz-chip {
+    border-left: 0;
+}
+
+.viz-slices .viz-chip[aria-pressed="true"] {
+    background: var(--ccfig-c2);
+    border-color: var(--ccfig-c2);
+}
+
+.viz-chip {
+    border: 1px solid var(--ccfig-grid);
+    border-radius: 12px;
+    background: var(--ccfig-box);
+    color: var(--ccfig-text);
+    font: inherit;
+    font-size: 0.86em;
+    line-height: 1.35;
+    padding: 3px 10px;
+    cursor: pointer;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+.viz-chip:hover {
+    background: var(--ccfig-row);
+}
+
+.viz-chip[aria-pressed="true"] {
+    background: var(--ccfig-c1);
+    border-color: var(--ccfig-c1);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.viz-chip:focus-visible {
+    outline: 2px solid var(--ccfig-c1);
+    outline-offset: 1px;
+}
+
+.viz-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 12px;
+    margin: 0 0 2px;
+    font-size: 0.83em;
+    color: var(--ccfig-muted);
+}
+
+.viz-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 0;
+    padding: 1px 2px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.viz-legend-static .viz-legend-item {
+    cursor: default;
+}
+
+.viz-legend-item.viz-off {
+    opacity: 0.42;
+    text-decoration: line-through;
+}
+
+.viz-legend-item:focus-visible {
+    outline: 2px solid var(--ccfig-c1);
+    outline-offset: 1px;
+}
+
+.viz-swatch {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    background: var(--viz-c, var(--ccfig-c1));
+    flex: 0 0 auto;
+}
+
+.viz-legend-gradient {
+    display: inline-block;
+    width: 90px;
+    height: 10px;
+    border: 1px solid var(--ccfig-grid);
+    border-radius: 2px;
+}
+
+.viz-count {
+    color: var(--ccfig-weak);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ */
+/* 提示框                                                              */
+/* ------------------------------------------------------------------ */
+
+.viz-tooltip {
+    display: none;
+    position: fixed;
+    z-index: 10000;
+    left: 0;
+    top: 0;
+    max-width: calc(100vw - 16px);
+    box-sizing: border-box;
+    padding: 5px 8px;
+    border: 1px solid var(--ccfig-grid);
+    border-radius: 4px;
+    background: var(--ccfig-bg);
+    color: var(--ccfig-text);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+    font-size: 0.8rem;
+    line-height: 1.45;
+    pointer-events: none;
+    overflow-wrap: anywhere;
+}
+
+.viz-tooltip.visible {
+    display: block;
+}
+
+.viz-tooltip-line {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.viz-tooltip-swatch {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 4px;
+    border-radius: 2px;
+    vertical-align: baseline;
+}
+
+/* ------------------------------------------------------------------ */
+/* gen                                                                 */
+/* ------------------------------------------------------------------ */
+
+.viz-gen {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 2px;
+}
+
+.viz-gen-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 1px;
+    margin: 4px 0 8px;
+    padding: 2px 6px;
+    font-size: 1.05em;
+    line-height: 1.9;
+}
+
+.viz-gen-prompt {
+    color: var(--ccfig-weak);
+    white-space: pre;
+}
+
+.viz-gen-char {
+    display: inline-block;
+    min-width: 1.25em;
+    padding: 0 3px;
+    border-radius: 3px;
+    text-align: center;
+    color: var(--ccfig-text);
+    cursor: pointer;
+    background: var(--ccfig-box);
+}
+
+.viz-gen-char:hover {
+    background: var(--ccfig-row);
+}
+
+.viz-gen-char.viz-current {
+    background: var(--ccfig-c1);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ccfig-c1) 35%, transparent);
+}
+
+.viz-gen-char.viz-future {
+    opacity: 0.38;
+}
+
+.viz-gen-char:focus-visible {
+    outline: 2px solid var(--ccfig-c1);
+    outline-offset: 1px;
+}
+
+.viz-gen-src {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    margin: 0 0 8px;
+    padding: 0 6px;
+    font-size: 0.95em;
+    line-height: 1.7;
+}
+
+.viz-gen-src-label {
+    margin-right: 5px;
+    color: var(--ccfig-weak);
+    font-size: 0.82em;
+}
+
+.viz-gen-src-token {
+    display: inline-block;
+    min-width: 1.2em;
+    padding: 0 3px;
+    border-radius: 3px;
+    text-align: center;
+    cursor: default;
+}
+
+.viz-gen-cands {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-height: 329px;
+    overflow-y: auto;
+    padding: 1px;
+}
+
+.viz-cand-scale {
+    text-align: right;
+    margin: 0 3px 3px;
+    color: var(--ccfig-weak);
+    font-size: 0.78em;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+}
+
+.viz-cand {
+    display: grid;
+    grid-template-columns: minmax(2.2em, auto) minmax(40px, 1fr) 3.8em auto;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    height: 30px;
+    min-height: 30px;
+    padding: 1px 3px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    font-size: 0.88em;
+}
+
+.viz-cand:hover {
+    background: var(--ccfig-row);
+}
+
+.viz-cand.viz-selected {
+    border-color: var(--ccfig-c2);
+    background: color-mix(in srgb, var(--ccfig-c2) 10%, transparent);
+}
+
+.viz-cand.viz-cut {
+    opacity: 0.5;
+}
+
+.viz-cand.viz-cut .viz-cand-fill {
+    background: var(--ccfig-weak);
+}
+
+.viz-cand.viz-cut .viz-cand-token,
+.viz-cand.viz-cut .viz-cand-pct {
+    color: var(--ccfig-weak);
+    text-decoration: line-through;
+}
+
+.viz-cand-token {
+    min-width: 1.2em;
+    text-align: center;
+    font-weight: 600;
+    white-space: pre;
+}
+
+.viz-cand-track {
+    display: block;
+    height: 12px;
+    border-radius: 3px;
+    background: var(--ccfig-row);
+    overflow: hidden;
+}
+
+.viz-cand-fill {
+    display: block;
+    height: 100%;
+    min-width: 0;
+    border-radius: 3px;
+    background: var(--ccfig-c1);
+}
+
+.viz-cand.viz-selected .viz-cand-fill {
+    background: var(--ccfig-c2);
+}
+
+.viz-cand.viz-cand-rest .viz-cand-token {
+    color: var(--ccfig-muted);
+    font-weight: 500;
+}
+
+.viz-cand.viz-cand-rest .viz-cand-fill {
+    background: var(--ccfig-muted);
+}
+
+.viz-cand-pct {
+    text-align: right;
+    white-space: nowrap;
+    color: var(--ccfig-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.viz-cand-cut {
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--ccfig-row);
+    color: var(--ccfig-muted);
+    font-size: 0.82em;
+    white-space: nowrap;
+}
+
+.viz-gen-info {
+    margin-top: 6px;
+    color: var(--ccfig-muted);
+    font-size: 0.86em;
+}
+
+.viz-gen-sampling {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--ccfig-grid);
+}
+
+.viz-slider {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    color: var(--ccfig-muted);
+    font-size: 0.83em;
+    white-space: nowrap;
+}
+
+.viz-slider-label {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    word-break: keep-all;
+}
+
+.viz-slider input[type="range"] {
+    flex: 1 1 110px;
+    min-width: 72px;
+    width: min(140px, 28vw);
+    max-width: 160px;
+    accent-color: var(--ccfig-c1);
+}
+
+.viz-slider-value {
+    flex: 0 0 auto;
+    min-width: 2.6em;
+    color: var(--ccfig-text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* strip                                                               */
+/* ------------------------------------------------------------------ */
+
+.viz-strip {
+    padding: 4px 2px;
+    font-size: 1.02em;
+    line-height: 2.05;
+    overflow-wrap: anywhere;
+}
+
+.viz-token {
+    display: inline-block;
+    min-width: 0.4em;
+    padding: 0 1px;
+    border-radius: 2px;
+    text-align: center;
+    cursor: pointer;
+    white-space: pre;
+}
+
+.viz-token:hover {
+    outline: 1px solid var(--ccfig-text);
+    outline-offset: -1px;
+}
+
+.viz-legend-gradient + .viz-legend-text {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ */
+/* tokens                                                              */
+/* ------------------------------------------------------------------ */
+
+.viz-pieces {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 3px;
+    padding: 4px 1px;
+    line-height: 1.8;
+}
+
+.viz-piece {
+    display: inline-block;
+    position: relative;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--ccfig-box);
+    color: var(--ccfig-text);
+    font-size: 0.95em;
+    white-space: pre;
+    cursor: default;
+}
+
+.viz-piece-alt {
+    background: var(--ccfig-row);
+}
+
+.viz-piece-bytes {
+    background: color-mix(in srgb, var(--ccfig-c4) 32%, var(--ccfig-box));
+    box-shadow: inset 0 0 0 1px var(--ccfig-c4);
+}
+
+.viz-piece:hover {
+    outline: 1px solid var(--ccfig-text);
+    outline-offset: -1px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 窄屏                                                                */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 520px) {
+    /* SVG 会等比缩到 300 多像素宽；把轴上的字放大，缩放后仍看得清。 */
+    .viz-svg:not(.viz-svg-fixed) .viz-tick,
+    .viz-svg:not(.viz-svg-fixed) .viz-cat-label {
+        font-size: 17px;
+    }
+
+    .viz-svg:not(.viz-svg-fixed) .viz-axis-title {
+        font-size: 19px;
+    }
+
+    .viz-svg:not(.viz-svg-fixed) .viz-value-label,
+    .viz-svg:not(.viz-svg-fixed) .viz-end-label,
+    .viz-svg:not(.viz-svg-fixed) .viz-mark-label,
+    .viz-svg:not(.viz-svg-fixed) .viz-point-label {
+        font-size: 16px;
+    }
+
+    .viz-svg:not(.viz-svg-fixed) .viz-point-label {
+        stroke-width: 5px;
+    }
+
+    .viz-toolbar {
+        gap: 3px 6px;
+    }
+
+    .viz-chip {
+        max-width: 100%;
+        padding: 3px 8px;
+    }
+
+    .viz-legend {
+        gap: 3px 8px;
+    }
+
+    .viz-controls {
+        gap: 3px;
+    }
+
+    .viz-btn {
+        width: 28px;
+        height: 28px;
+    }
+
+    .content .viz-stage > .viz-table,
+    .viz-stage > .viz-table {
+        max-width: none;
+    }
+
+    .viz-table th {
+        white-space: nowrap;
+    }
+
+    .viz-cand {
+        grid-template-columns: minmax(1.6em, auto) minmax(30px, 1fr) 3.6em auto;
+        gap: 4px;
+    }
+
+    .viz-gen-sampling {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .viz-slider {
+        display: flex;
+        width: 100%;
+    }
+
+    .viz-slider-label {
+        min-width: 3.4em;
+    }
+
+    .viz-slider input[type="range"] {
+        width: auto;
+        max-width: none;
+    }
+
+    .viz-slider-value {
+        text-align: right;
+    }
+
+    .viz-strip {
+        font-size: 0.98em;
+    }
+}

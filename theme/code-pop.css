@@ -1,0 +1,167 @@
+/* “查看完整代码”按钮和弹窗（theme/code-pop.js）。颜色用 mdBook 主题变量。 */
+
+.code-pop {
+    margin: 0.6em 0 1.2em;
+}
+
+.code-pop-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 14px 6px 11px;
+    border: 1px solid var(--table-border-color, #ccc);
+    border-radius: 999px;
+    background: var(--quote-bg, #f5f5f5);
+    color: var(--fg);
+    font: inherit;
+    font-size: 0.9em;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+
+.code-pop-btn:hover {
+    border-color: var(--links);
+    transform: translateY(-1px);
+}
+
+.code-pop-btn:focus-visible {
+    outline: 2px solid var(--links);
+    outline-offset: 2px;
+}
+
+.code-pop-btn svg {
+    width: 17px;
+    height: 17px;
+    fill: var(--links);
+}
+
+.code-pop-btn-text {
+    font-weight: 600;
+}
+
+.code-pop-btn-file {
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 0.85em;
+}
+
+html.code-pop-open {
+    overflow: hidden;
+}
+
+.code-pop-dialog {
+    width: min(920px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100vh - 48px);
+    padding: 0;
+    border: 1px solid var(--table-border-color, #ccc);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--fg);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+}
+
+.code-pop-dialog[open] {
+    display: flex;
+    animation: code-pop-in 0.16s ease-out;
+}
+
+@keyframes code-pop-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.985); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .code-pop-dialog[open] { animation: none; }
+}
+
+.code-pop-dialog::backdrop {
+    background: rgba(10, 10, 12, 0.5);
+    backdrop-filter: blur(2px);
+}
+
+.code-pop-box {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: calc(100vh - 48px);
+}
+
+.code-pop-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px 10px 18px;
+    border-bottom: 1px solid var(--table-border-color, #ccc);
+}
+
+.code-pop-title {
+    font-family: var(--mono-font, monospace);
+    font-weight: 700;
+}
+
+.code-pop-sub {
+    flex: 1;
+    color: var(--sidebar-non-existant, #888);
+    font-size: 0.82em;
+}
+
+.code-pop-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--fg);
+    cursor: pointer;
+}
+
+.code-pop-close:hover {
+    background: var(--quote-bg, #f0f0f0);
+}
+
+.code-pop-close svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+}
+
+.code-pop-body {
+    padding: 4px 18px 18px;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+.code-pop-label {
+    margin: 14px 0 6px;
+    color: var(--sidebar-non-existant, #888);
+    font-size: 0.82em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.code-pop-body pre {
+    margin: 0;
+}
+
+@media (max-width: 640px) {
+    .code-pop-dialog {
+        width: calc(100vw - 12px);
+        max-height: calc(100vh - 24px);
+    }
+
+    .code-pop-sub {
+        display: none;
+    }
+}
+
+.code-pop-body:focus {
+    outline: none;
+}

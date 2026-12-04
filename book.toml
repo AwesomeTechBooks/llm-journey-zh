@@ -1,0 +1,30 @@
+[book]
+title = "大模型之路：从过去到未来"
+description = "从 RNN、LSTM、注意力、Transformer、BERT、GPT 一路讲到 MoE、预训练、后训练、推理性能和量化。每个示例都在一张 8 GB 显卡上真实训练或运行，录下模型内部，在页面上回放。"
+authors = ["winterYANGWT"]
+language = "zh-CN"
+src = "src"
+
+[output.html]
+additional-css = ["theme/custom.css", "theme/fig.css", "theme/viz.css", "theme/code-pop.css"]
+additional-js = ["theme/fig.js", "theme/viz.js", "theme/code-pop.js"]
+no-section-label = true
+mathjax-support = true
+# 公式要原样交给 MathJax：不做弯引号、破折号替换。
+smart-punctuation = false
+
+[output.html.search]
+use-boolean-and = true
+
+[preprocessor.figs]
+command = "python3 theme/fig_preprocess.py"
+before = ["links"]
+
+[preprocessor.viz]
+command = "python3 theme/viz_preprocess.py"
+before = ["links"]
+
+# 正文用 \(...\) 和 \[...\] 写公式；这个预处理器把公式里的 ASCII 标点全部转义，
+# 免得 CommonMark 把 _、*、\\ 当成 Markdown 语法（从四足机器人书复制）。
+[preprocessor.mathjax-fix]
+command = "python3 theme/mathjax_preprocess.py"

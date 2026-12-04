@@ -1,0 +1,70 @@
+{
+  "kind": "flow",
+  "title": "一张实测图是怎么来的",
+  "alt": "示例真的计算并用 Rec 录下数值，写成 JSON，页面再把它画成实测图",
+  "grid": [
+    4,
+    1
+  ],
+  "nodes": [
+    {
+      "id": "ex",
+      "label": "示例 .py",
+      "sub": "真的训练、推理",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rec",
+      "label": "Rec 录制",
+      "sub": "4 位有效数字",
+      "at": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "json",
+      "label": ".rec.json",
+      "sub": "最多 300 KB",
+      "at": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "page",
+      "label": "页面回放",
+      "sub": "实测 0-1",
+      "at": [
+        3,
+        0
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "ex",
+      "to": "rec"
+    },
+    {
+      "id": "b",
+      "from": "rec",
+      "to": "json"
+    },
+    {
+      "id": "c",
+      "from": "json",
+      "to": "page"
+    }
+  ],
+  "steps": [
+    {
+      "note": "示例跑一次，录制文件写一次，页面上的图只是把同一份数据画出来"
+    }
+  ],
+  "static": true
+}

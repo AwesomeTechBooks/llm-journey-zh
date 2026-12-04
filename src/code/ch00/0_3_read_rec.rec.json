@@ -1,0 +1,1 @@
+{"version":1,"example":"ch00/0_3_read_rec","views":{"rec":{"kind":"table","title":"实测 0-4 0_2 的录制文件里有什么","note":"整个文件 18049 字节，上限 307200 字节；字节数是该视图单独序列化后的长度","columns":["视图","类型","字段","字节"],"rows":[["poem","gen","kind, title, note, prompt, steps, sampling",17620],["cost","table","kind, title, note, columns, rows, align",358]],"align":["l","l","l","r"]}}}

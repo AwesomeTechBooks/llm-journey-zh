@@ -1,0 +1,148 @@
+{
+  "kind": "flow",
+  "title": "同一份唐诗，一代代模型",
+  "alt": "从计数表到评测，每一代先补上一代的短板，再把新问题留给下一代",
+  "grid": [
+    4,
+    2
+  ],
+  "bands": [
+    {
+      "label": "结构",
+      "rows": [
+        0,
+        0
+      ]
+    },
+    {
+      "label": "规模",
+      "rows": [
+        1,
+        1
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "count",
+      "label": "计数 / MLP",
+      "sub": "n-gram、固定窗口",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rnn",
+      "label": "RNN / LSTM",
+      "sub": "隐状态带着读",
+      "at": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "attn",
+      "label": "注意力\nTransformer",
+      "sub": "所有位置并行",
+      "at": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "bert",
+      "label": "BERT / GPT",
+      "sub": "预训练目标",
+      "at": [
+        3,
+        0
+      ]
+    },
+    {
+      "id": "modern",
+      "label": "现代结构 / MoE",
+      "sub": "归一化、位置、专家",
+      "at": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "post",
+      "label": "预训练 / 后训练",
+      "sub": "数据、SFT、偏好",
+      "at": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "infer",
+      "label": "推理 / 量化",
+      "sub": "更快、更小",
+      "at": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "eval",
+      "label": "评测 / 黑箱 / 循环",
+      "sub": "量能力、看内部",
+      "at": [
+        0,
+        1
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "count",
+      "to": "rnn"
+    },
+    {
+      "id": "e2",
+      "from": "rnn",
+      "to": "attn"
+    },
+    {
+      "id": "e3",
+      "from": "attn",
+      "to": "bert"
+    },
+    {
+      "id": "e4",
+      "from": "bert",
+      "to": "modern",
+      "route": "straight",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "e5",
+      "from": "modern",
+      "to": "post",
+      "route": "straight"
+    },
+    {
+      "id": "e6",
+      "from": "post",
+      "to": "infer",
+      "route": "straight"
+    },
+    {
+      "id": "e7",
+      "from": "infer",
+      "to": "eval",
+      "route": "straight"
+    }
+  ],
+  "steps": [
+    {
+      "note": "从数频表到评测，每一代先补上一代的短板，再把新问题留给下一代"
+    }
+  ],
+  "static": true
+}

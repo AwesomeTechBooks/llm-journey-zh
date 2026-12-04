@@ -1,0 +1,6 @@
+项目                                                       数值
+GPU                          NVIDIA GeForce RTX 5060 Laptop GPU
+显存                                                   7.62 GiB
+bf16 4096×4096 矩阵乘                               35.2 TFLOPS
+Qwen3-0.6B 加载（含分词器）                             2.98 秒
+Qwen3-0.6B 峰值显存                                    1.14 GiB

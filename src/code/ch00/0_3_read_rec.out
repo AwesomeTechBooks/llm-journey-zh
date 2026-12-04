@@ -1,0 +1,5 @@
+版本 1；示例 ch00/0_2_hello_poem；视图 2 个
+视图  类型   字段                                         字节
+poem  gen    kind, title, note, prompt, steps, sampling  17620
+cost  table  kind, title, note, columns, rows, align       358
+整个文件 18049 字节；上限 307200 字节，余量 289151 字节
