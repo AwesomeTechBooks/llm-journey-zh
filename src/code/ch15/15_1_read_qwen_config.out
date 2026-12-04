@@ -1,0 +1,29 @@
+Qwen3-0.6B config.json 共 26 个字段
+config.json 字段              Qwen3-0.6B  诗 GPT (第12章)  GPTConfig 开关
+num_hidden_layers                     28                6  n_layer
+hidden_size                         1024              384  d
+num_attention_heads                   16                6  n_head
+num_key_value_heads                    8                6  n_kv_head
+head_dim                             128               64  d // n_head
+intermediate_size                   3072             1536  mlp_mult * d
+hidden_act                 silu (SwiGLU)             gelu  mlp
+rms_norm_eps             RMSNorm (1e-06)        LayerNorm  norm
+attention_bias                     False             True  bias
+rope_theta                  RoPE (1e+06)          learned  pos / rope_base
+tie_word_embeddings                 True             True  tie
+vocab_size                        151936             5984  vocab
+max_position_embeddings            40960              128  ctx
+
+第 0 层注意力权重形状：q_proj (2048, 1024)，k_proj (1024, 1024)，o_proj (1024, 2048)
+QK-Norm 权重形状：q_norm (128,)，k_norm (128,)；词嵌入与输出层共享：True
+
+精确总参数：Qwen3-0.6B = 596,049,920，诗 GPT = 12,994,560
+部件    Qwen3 参数  Qwen3 占比  诗 GPT 参数  诗 GPT 占比
+嵌入        155.6M       26.1%         2.3M        18.1%
+注意力      176.2M       29.6%         3.5M        27.3%
+前馈        264.2M       44.3%         7.1M        54.6%
+归一化         66K        0.0%          10K         0.1%
+输出层           0        0.0%            0         0.0%
+合计        596.0M      100.0%        13.0M       100.0%
+Qwen3 词嵌入：151936×1024 = 155,582,464（26.1%）
+诗 GPT 字嵌入：5984×384 = 2,297,856，位置嵌入：128×384 = 49,152

@@ -1,0 +1,111 @@
+{
+  "kind": "flow",
+  "title": "一层里的开关：从 GPT-2 到 Qwen3",
+  "alt": "词嵌入进自注意力，残差相加后归一化，再进前馈；第二个残差后整块重复 L 次，最后到输出头",
+  "grid": [
+    2,
+    5
+  ],
+  "nodes": [
+    {
+      "id": "emb",
+      "label": "词嵌入",
+      "sub": "词表查表\n与输出共享 tie",
+      "at": [
+        0,
+        0
+      ],
+      "shape": "store"
+    },
+    {
+      "id": "attn",
+      "label": "自注意力",
+      "sub": "GQA · QK-Norm\nRoPE · 去偏置",
+      "at": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "add1",
+      "label": "＋ 归一化",
+      "sub": "Pre-LN：支路内\nPost-LN：相加后",
+      "at": [
+        0,
+        2
+      ],
+      "shape": "round"
+    },
+    {
+      "id": "mlp",
+      "label": "前馈网络",
+      "sub": "GELU→SwiGLU",
+      "at": [
+        0,
+        3
+      ]
+    },
+    {
+      "id": "add2",
+      "label": "＋",
+      "sub": "第二子层残差",
+      "at": [
+        0,
+        4
+      ],
+      "shape": "round"
+    },
+    {
+      "id": "out",
+      "label": "输出头",
+      "sub": "最终归一化\n共享词嵌入",
+      "at": [
+        1,
+        4
+      ],
+      "shape": "store"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "emb",
+      "to": "attn",
+      "label": "进块"
+    },
+    {
+      "id": "e2",
+      "from": "attn",
+      "to": "add1",
+      "label": "残差"
+    },
+    {
+      "id": "e3",
+      "from": "add1",
+      "to": "mlp",
+      "label": "第二子层"
+    },
+    {
+      "id": "e4",
+      "from": "mlp",
+      "to": "add2",
+      "label": "残差"
+    },
+    {
+      "id": "e5",
+      "from": "add2",
+      "to": "out",
+      "label": "×L 次"
+    }
+  ],
+  "steps": [
+    {
+      "tone": {
+        "attn": "hot",
+        "mlp": "hot"
+      },
+      "note": "归一化都用 RMSNorm；块内两个子层各一条残差"
+    }
+  ],
+  "static": true
+}

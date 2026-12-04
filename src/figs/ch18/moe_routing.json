@@ -1,0 +1,101 @@
+{
+  "kind": "flow",
+  "title": "一个 MoE 层：路由器为每个字选出 top-2 专家",
+  "alt": "每个 token 经 384×8 路由器打分，只激活权重最高的 2 个专家并按归一化权重求和，其余 6 个专家跳过",
+  "static": true,
+  "grid": [4, 3],
+  "nodes": [
+    {
+      "id": "tok",
+      "label": "输入 token",
+      "sub": "向量 x（384 维）",
+      "at": [0, 1],
+      "shape": "store"
+    },
+    {
+      "id": "router",
+      "label": "路由器",
+      "sub": "384×8 → top-2",
+      "at": [1, 1]
+    },
+    {
+      "id": "e2",
+      "label": "专家 2",
+      "sub": "192 维 MLP",
+      "at": [2, 0]
+    },
+    {
+      "id": "e5",
+      "label": "专家 5",
+      "sub": "192 维 MLP",
+      "at": [2, 1]
+    },
+    {
+      "id": "rest",
+      "label": "其余 6 个专家",
+      "sub": "本步跳过不计算",
+      "at": [2, 2]
+    },
+    {
+      "id": "sum",
+      "label": "加权求和",
+      "sub": "0.60·E2 + 0.40·E5",
+      "at": [3, 1],
+      "shape": "store"
+    }
+  ],
+  "edges": [
+    {
+      "id": "in",
+      "from": "tok",
+      "to": "router",
+      "label": "x"
+    },
+    {
+      "id": "r2",
+      "from": "router",
+      "to": "e2",
+      "label": "0.60",
+      "fromSide": "top",
+      "toSide": "left"
+    },
+    {
+      "id": "r5",
+      "from": "router",
+      "to": "e5",
+      "label": "0.40"
+    },
+    {
+      "id": "rrest",
+      "from": "router",
+      "to": "rest",
+      "label": "跳过",
+      "dashed": true,
+      "fromSide": "bottom",
+      "toSide": "left"
+    },
+    {
+      "id": "o2",
+      "from": "e2",
+      "to": "sum",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "id": "o5",
+      "from": "e5",
+      "to": "sum"
+    }
+  ],
+  "steps": [
+    {
+      "hi": ["e2", "e5", "sum"],
+      "tone": {
+        "e2": "ok",
+        "e5": "ok",
+        "rest": "muted"
+      },
+      "note": "示意：专家 2（0.36）与专家 5（0.24）入围，归一化后按 0.60 与 0.40 求和"
+    }
+  ]
+}

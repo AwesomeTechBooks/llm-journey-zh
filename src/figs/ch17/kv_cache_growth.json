@@ -1,0 +1,81 @@
+{
+  "kind": "seq",
+  "title": "逐字生成时 KV cache 的复用与增长",
+  "alt": "prefill 写入提示的 K、V 后，每多生成一个字只新算 1 格并追加到缓存，旧位置直接复用不再重算",
+  "lanes": [
+    {"id": "inp", "label": "本步输入"},
+    {"id": "attn", "label": "注意力层"},
+    {"id": "cache", "label": "KV cache", "role": "memory"}
+  ],
+  "state": [
+    {"id": "cached", "label": "已缓存", "value": "0 格"},
+    {"id": "new_kv", "label": "本步新算", "value": "—"},
+    {"id": "skip", "label": "免重算", "value": "0 字"}
+  ],
+  "speed": 1500,
+  "static": true,
+  "roomy": true,
+  "steps": [
+    {
+      "from": "inp",
+      "to": "attn",
+      "text": "提示：床 前 明",
+      "set": {"new_kv": "3 字"},
+      "note": "首步 prefill：一次送入提示的 3 个字，并行算出它们的 Q、K、V"
+    },
+    {
+      "from": "attn",
+      "to": "cache",
+      "text": "写入 K₁₋₃ V₁₋₃",
+      "tone": "ok",
+      "set": {"cached": "3 格"},
+      "note": "把 3 个字的 K、V 存入缓存，模型预测出第 1 个新字“月”"
+    },
+    {
+      "from": "inp",
+      "to": "attn",
+      "text": "只输入：月",
+      "tone": "hot",
+      "set": {"new_kv": "1 字", "skip": "前 3 字"},
+      "note": "进入 decode：不再重算“床前明”，这一步只送入新字“月”"
+    },
+    {
+      "from": "cache",
+      "to": "attn",
+      "text": "复用 K₁₋₃ V₁₋₃",
+      "tone": "muted",
+      "note": "从缓存直接读出前 3 个字的 K、V（灰色：已算过，不再重算）"
+    },
+    {
+      "from": "attn",
+      "to": "cache",
+      "text": "追加 K₄ V₄",
+      "tone": "ok",
+      "set": {"cached": "4 格"},
+      "note": "新字“月”的 K₄、V₄ 追加到缓存末尾，缓存长到 4 格，预测出“光”"
+    },
+    {
+      "from": "inp",
+      "to": "attn",
+      "text": "只输入：光",
+      "tone": "hot",
+      "set": {"new_kv": "1 字", "skip": "前 4 字"},
+      "note": "下一步只送入新字“光”，前 4 个字全部跳过投影计算"
+    },
+    {
+      "from": "cache",
+      "to": "attn",
+      "text": "复用 K₁₋₄ V₁₋₄",
+      "tone": "muted",
+      "note": "读出缓存里的 4 格历史 K、V，与“光”的查询向量做注意力"
+    },
+    {
+      "from": "attn",
+      "to": "cache",
+      "text": "追加 K₅ V₅",
+      "tone": "ok",
+      "set": {"cached": "5 格"},
+      "note": "缓存再长 1 格到 5 格：每步新算量恒定为 1 字，缓存随长度线性增长"
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+    "kind": "grid",
+    "title": "专家容量槽：超出容量的 token 跳过专家走残差",
+    "alt": "16 个 token 做 top-2 共 32 次路由，每专家限 4 槽时溢出 5 次，冷门专家空出 5 槽（标“空”）",
+    "static": true,
+    "rows": [
+        {
+            "label": "专家 0"
+        },
+        {
+            "label": "专家 1"
+        },
+        {
+            "label": "专家 2"
+        },
+        {
+            "label": "专家 3"
+        },
+        {
+            "label": "专家 4"
+        },
+        {
+            "label": "专家 5"
+        },
+        {
+            "label": "专家 6"
+        },
+        {
+            "label": "专家 7"
+        }
+    ],
+    "cols": 8,
+    "colLabels": [
+        "槽 1",
+        "槽 2",
+        "槽 3",
+        "槽 4",
+        "溢 1",
+        "溢 2",
+        "溢 3",
+        "溢 4"
+    ],
+    "legend": [
+        {
+            "key": "in",
+            "label": "进入专家计算"
+        },
+        {
+            "key": "drop",
+            "label": "溢出丢弃（走残差）"
+        }
+    ],
+    "brackets": [
+        {
+            "c": "0-3",
+            "label": "容量内（4 槽）"
+        },
+        {
+            "c": "4-7",
+            "label": "溢出：走残差"
+        }
+    ],
+    "steps": [
+        {
+            "paint": [
+                {
+                    "r": 0,
+                    "c": "0-3",
+                    "key": "in"
+                },
+                {
+                    "r": 0,
+                    "c": "4-6",
+                    "key": "drop"
+                },
+                {
+                    "r": 1,
+                    "c": "0-3",
+                    "key": "in"
+                },
+                {
+                    "r": 1,
+                    "c": "4-5",
+                    "key": "drop"
+                },
+                {
+                    "r": "2-4",
+                    "c": "0-3",
+                    "key": "in"
+                },
+                {
+                    "r": 5,
+                    "c": "0-2",
+                    "key": "in"
+                },
+                {
+                    "r": "6-7",
+                    "c": "0-1",
+                    "key": "in"
+                }
+            ],
+            "mark": [
+                {
+                    "r": 0,
+                    "c": "4-6",
+                    "tone": "bad"
+                },
+                {
+                    "r": 1,
+                    "c": "4-5",
+                    "tone": "bad"
+                }
+            ],
+            "note": "示意：32 次路由、每专家 4 槽；专家 0–1 溢出 5 次，专家 5–7 空出 5 槽"
+        }
+    ],
+    "cells": [
+        [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+        ],
+        [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+        ],
+        [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+        ],
+        [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+        ],
+        [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+        ],
+        [
+            null,
+            null,
+            null,
+            "空",
+            null,
+            null,
+            null,
+            null
+        ],
+        [
+            null,
+            null,
+            "空",
+            "空",
+            null,
+            null,
+            null,
+            null
+        ],
+        [
+            null,
+            null,
+            "空",
+            "空",
+            null,
+            null,
+            null,
+            null
+        ]
+    ]
+}

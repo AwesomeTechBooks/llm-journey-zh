@@ -1,0 +1,158 @@
+{
+  "kind": "flow",
+  "title": "MLA：只缓存潜向量，以及朴素还原与矩阵吸收两条路径",
+  "alt": "MLA 只缓存潜向量 c；朴素路径每步还原全部 K、V，吸收路径把投影移到新步一侧",
+  "static": true,
+  "grid": [
+    4,
+    3
+  ],
+  "bands": [
+    {
+      "label": "朴素路径",
+      "rows": [
+        0,
+        0
+      ]
+    },
+    {
+      "label": "共享缓存",
+      "rows": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "吸收路径",
+      "rows": [
+        2,
+        2
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "kv",
+      "label": "还原全部 K、V",
+      "sub": "S 步都乘上投影",
+      "at": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "att_n",
+      "label": "标准注意力",
+      "sub": "q·Kᵀ 再乘 V",
+      "at": [
+        3,
+        0
+      ]
+    },
+    {
+      "id": "x",
+      "label": "新步输入 x",
+      "sub": "维度 d",
+      "at": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "cache",
+      "label": "潜向量缓存",
+      "sub": "只存 c₁…cₛ (d_c)",
+      "at": [
+        1,
+        1
+      ],
+      "shape": "box"
+    },
+    {
+      "id": "q_abs",
+      "label": "查询吸收",
+      "sub": "q̃ = W_UKᵀ W_Q x",
+      "at": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "lat_att",
+      "label": "潜空间注意力",
+      "sub": "q̃·cᵀ 再对 c 加权",
+      "at": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "out_abs",
+      "label": "输出还原",
+      "sub": "乘 W_O W_UV（预合并）",
+      "at": [
+        3,
+        2
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "down",
+      "from": "x",
+      "to": "cache",
+      "label": "降维存 c"
+    },
+    {
+      "id": "up_all",
+      "from": "cache",
+      "to": "kv",
+      "label": "全段还原",
+      "route": "hv",
+      "fromSide": "top",
+      "toSide": "left"
+    },
+    {
+      "id": "std_att",
+      "from": "kv",
+      "to": "att_n",
+      "label": "打分加权"
+    },
+    {
+      "id": "q_proj",
+      "from": "x",
+      "to": "q_abs",
+      "label": "吸收 W_UK"
+    },
+    {
+      "id": "q_send",
+      "from": "q_abs",
+      "to": "lat_att",
+      "label": "新步 q̃"
+    },
+    {
+      "id": "read_c",
+      "from": "cache",
+      "to": "lat_att",
+      "label": "直读 c",
+      "route": "vh",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "id": "uv_out",
+      "from": "lat_att",
+      "to": "out_abs",
+      "label": "加权后的 c"
+    }
+  ],
+  "steps": [
+    {
+      "tone": {
+        "cache": "ok",
+        "lat_att": "ok"
+      },
+      "note": "两条路径数学等价：朴素版每步还原 S 个 K、V；吸收版只在潜空间算，只投影当前 1 步"
+    }
+  ]
+}
