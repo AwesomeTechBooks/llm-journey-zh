@@ -2,8 +2,10 @@
 """mdBook 预处理器：把 {{#viz ...}} 换成实测图，把 {{#vizref ...}} 换成链接。
 
 只使用 Python 标准库。浏览器里的绘制交给 theme/viz.js；这里负责读取录制
-文件、检查数据、编号、生成无障碍外壳、给打印/阅读器用的文字版，以及
-不需要 JS 的 table 视图。
+文件、检查数据、编号、生成无障碍外壳，以及不需要 JS 的 table 视图。
+
+正文可以覆盖图题和注释：``{{#viz 示例 视图 | 图题 | 注释}}``；图题留空沿用
+录制里的图题，注释不写或留空也沿用录制里的注释。
 """
 from __future__ import annotations
 
@@ -15,6 +17,7 @@ import re
 import sys
 from decimal import Decimal, InvalidOperation
 
+# 第三组是第一个 | 后的全部内容，可能是“图题”或“图题 | 注释”。
 VIZ_RE = re.compile(
     r"\{\{#viz\s+([^\s{}|]+)\s+([^\s{}|]+)(?:\s*\|\s*([^{}]*?))?\s*\}\}"
 )
@@ -41,16 +44,6 @@ def escape_attr(text: object) -> str:
 def is_number(value: object) -> bool:
     return (isinstance(value, (int, float)) and not isinstance(value, bool)
             and math.isfinite(float(value)))
-
-
-def num_text(value: object) -> str:
-    """数字显示：整数不带小数点，小数最多 4 位有效数字。"""
-    if not is_number(value):
-        return str(value)
-    value = float(value)
-    if value == int(value) and abs(value) < 1e15:
-        return str(int(value))
-    return format(value, ".4g")
 
 
 def need(condition: bool, where: str, message: str) -> None:
@@ -212,16 +205,21 @@ def iter_chapters(items):
 # 校验：notes/viz.md 第 5 节
 # ---------------------------------------------------------------------------
 
+def display_width(text: str) -> float:
+    """按显示宽度算：汉字 1、ASCII 0.6（和 check_figs.py 一样）。"""
+    return sum(0.6 if ord(c) < 128 else 1.0 for c in text)
+
+
 def check_common(view: dict, where: str) -> None:
     title = view.get("title")
     need_str(title, where, "title")
-    # 按显示宽度算：汉字 1、ASCII 0.6（和 check_figs.py 一样）；“presence penalty”这种英文术语不该按字数吃满限额
-    width = sum(0.6 if ord(c) < 128 else 1.0 for c in title)
-    need(width <= MAX_TITLE, where, f"title is wider than {MAX_TITLE} characters (CJK=1, ASCII=0.6)")
+    # “presence penalty”这种英文术语不该按字数吃满限额
+    need(display_width(title) <= MAX_TITLE, where,
+         f"title is wider than {MAX_TITLE} characters (CJK=1, ASCII=0.6)")
     if "note" in view and view["note"] is not None:
         note = need_str(view["note"], where, "note", allow_empty=True)
-        nwidth = sum(0.6 if ord(c) < 128 else 1.0 for c in note)
-        need(nwidth <= MAX_NOTE, where, f"note is wider than {MAX_NOTE} characters (CJK=1, ASCII=0.6)")
+        need(display_width(note) <= MAX_NOTE, where,
+             f"note is wider than {MAX_NOTE} characters (CJK=1, ASCII=0.6)")
 
 
 def check_heat(view: dict, where: str) -> None:
@@ -636,7 +634,7 @@ CHECKERS = {
 
 
 # ---------------------------------------------------------------------------
-# 文字版
+# 表格
 # ---------------------------------------------------------------------------
 
 def _decimal_places(value: object) -> int:
@@ -710,214 +708,6 @@ def table_html(columns, rows, align=None, cls: str = "viz-table") -> str:
     )
 
 
-def text_heat(view: dict) -> str:
-    rows_out = []
-    slices = view.get("slices")
-    for sample in view.get("samples", []):
-        planes = sample.get("values", [])
-        if slices is None:
-            planes = [planes]
-        for slice_index, plane in enumerate(planes):
-            for row_index, row in enumerate(plane):
-                if not row:
-                    continue
-                col_index = max(range(len(row)), key=lambda i: float(row[i]))
-                label = sample.get("rows", [""] * len(plane))[row_index]
-                col = sample.get("cols", [""] * len(row))[col_index]
-                rows_out.append([
-                    sample.get("name", ""),
-                    slices[slice_index] if slices is not None else "",
-                    label,
-                    col,
-                    num_text(row[col_index]),
-                ])
-    columns = ["样本"] + (["切片"] if slices is not None else []) + ["行", "最大列", "值"]
-    return table_html(columns, rows_out)
-
-
-def text_curve(view: dict) -> str:
-    x_label = view.get("x", {}).get("label", "x")
-    y_label = view.get("y", {}).get("label", "y")
-    rows_out = []
-    for series in view.get("series", []):
-        xs, ys = series.get("x", []), series.get("y", [])
-        count = len(xs)
-        if not count:
-            continue
-        indices = []
-        for k in range(10):
-            index = round(k * (count - 1) / 9) if count > 1 else 0
-            if index not in indices:
-                indices.append(index)
-        for index in indices:
-            rows_out.append([series.get("name", ""), num_text(xs[index]), num_text(ys[index])])
-    return table_html(["系列", x_label, y_label], rows_out)
-
-
-def text_bar(view: dict) -> str:
-    percent = bool((view.get("y") or {}).get("percent"))
-    columns = ["类别"] + [item.get("name", "") for item in view.get("series", [])]
-    rows_out = []
-    for index, category in enumerate(view.get("categories", [])):
-        row = [category]
-        for series in view.get("series", []):
-            value = series.get("values", [])[index]
-            row.append((format(float(value) * 100, ".4g") + "%") if percent else num_text(value))
-        rows_out.append(row)
-    return table_html(columns, rows_out)
-
-
-def text_gen(view: dict) -> str:
-    sampling = bool(view.get("sampling"))
-    items = []
-    for index, step in enumerate(view.get("steps", [])):
-        chosen = str(step.get("chosen", ""))
-        if sampling:
-            logits = [(str(pair[0]), float(pair[1])) for pair in (step.get("logits") or [])]
-            rest_raw = step.get("rest")
-            rest_val = float(rest_raw) if is_number(rest_raw) and 0 <= float(rest_raw) < 1 else None
-            # 文字版按默认温度 1 还原 softmax；有 rest 时把它算进分母，页面上的滑块可以再改。
-            if logits:
-                top = max(value for _, value in logits)
-                weights = [(token, math.exp(value - top)) for token, value in logits]
-                total = sum(weight for _, weight in weights) or 1.0
-                scale = (1.0 - rest_val) if rest_val is not None else 1.0
-                probs = [(token, (weight / total) * scale) for token, weight in weights]
-            else:
-                probs = []
-            chosen_prob = next((value for token, value in probs if token == chosen), None)
-            detail = "、".join(
-                token + " (" + format(value * 100, ".4g") + "%)"
-                for token, value in probs if token != chosen
-            )
-            text = f"第 {index + 1} 步：选中的字“{chosen}”"
-            if chosen_prob is not None:
-                text += "（" + format(chosen_prob * 100, ".4g") + "%）"
-            text += "；其他候选：" + detail
-            if rest_val is not None and rest_val > 0:
-                text += "；其余未录候选合计 " + format(rest_val * 100, ".4g") + "%"
-            elif rest_val is None and logits:
-                text += f"（只按前 {len(logits)} 个候选重新归一化）"
-        else:
-            cands = step.get("cands") or []
-            chosen_prob = next((v for token, v in cands if token == chosen), None)
-            text = f"第 {index + 1} 步：选中的字“{chosen}”"
-            if chosen_prob is not None:
-                text += "（" + format(float(chosen_prob) * 100, ".4g") + "%）"
-            others = "、".join(
-                str(token) + " (" + format(float(value) * 100, ".4g") + "%)"
-                for token, value in cands if token != chosen
-            )
-            if others:
-                text += "；其他候选：" + others
-        info = step.get("info")
-        if info:
-            text += "；" + str(info)
-        items.append("<li>" + escape(text) + "</li>")
-    return "<ol>" + "".join(items) + "</ol>"
-
-
-def text_strip(view: dict) -> str:
-    tracks = view.get("tracks", [])
-    columns = ["#", "字"] + [track.get("name", "") for track in tracks]
-    rows_out = []
-    for index, token in enumerate(view.get("tokens", [])[:200]):
-        row = [str(index + 1), "\\n" if token == "\n" else token]
-        for track in tracks:
-            if track.get("cats") is not None:
-                cat = track["cats"][index]
-                names = track.get("catNames") or []
-                row.append(names[cat] if cat < len(names) else str(cat))
-            else:
-                row.append(num_text(track.get("values", [])[index]))
-        rows_out.append(row)
-    return table_html(columns, rows_out)
-
-
-def text_tokens(view: dict) -> str:
-    rows_out = []
-    for sample in view.get("samples", []):
-        for piece in sample.get("pieces", []):
-            rows_out.append([
-                sample.get("name", ""),
-                piece.get("text", ""),
-                num_text(piece.get("id", "")),
-                piece.get("bytes", ""),
-            ])
-    return table_html(["样本", "文本", "id", "字节"], rows_out)
-
-
-def text_hist(view: dict) -> str:
-    edges = view.get("edges", [])
-    series = view.get("series", [])
-    columns = ["区间"] + [item.get("name", "") for item in series]
-    rows_out = []
-    for index in range(max(0, len(edges) - 1)):
-        row = [num_text(edges[index]) + " – " + num_text(edges[index + 1])]
-        for item in series:
-            row.append(num_text(item.get("counts", [])[index]))
-        rows_out.append(row)
-    return table_html(columns, rows_out)
-
-
-def text_scatter(view: dict) -> str:
-    """按组列出前 30 个点（整体最多 30 行，保持数据里的顺序）。"""
-    groups = view.get("groups")
-    points = view.get("points", [])
-    picked = []
-    for point in points:
-        if len(picked) >= 30:
-            break
-        picked.append(point)
-    rows_out = []
-    if groups is not None:
-        for group in groups:
-            for point in picked:
-                if point.get("group") != group:
-                    continue
-                rows_out.append([
-                    group,
-                    point.get("label", ""),
-                    num_text(point.get("x", "")),
-                    num_text(point.get("y", "")),
-                ])
-    else:
-        for point in picked:
-            rows_out.append([
-                point.get("label", ""),
-                num_text(point.get("x", "")),
-                num_text(point.get("y", "")),
-            ])
-    x_label = view.get("x", {}).get("label", "x")
-    y_label = view.get("y", {}).get("label", "y")
-    if groups is not None:
-        return table_html(["分组", "点", x_label, y_label], rows_out, ["l", "l", "r", "r"])
-    return table_html(["点", x_label, y_label], rows_out, ["l", "r", "r"])
-
-
-def text_version(view: dict) -> str:
-    kind = view.get("kind")
-    if kind == "heat":
-        return text_heat(view)
-    if kind == "curve":
-        return text_curve(view)
-    if kind == "bar":
-        return text_bar(view)
-    if kind == "gen":
-        return text_gen(view)
-    if kind == "strip":
-        return text_strip(view)
-    if kind == "tokens":
-        return text_tokens(view)
-    if kind == "hist":
-        return text_hist(view)
-    if kind == "table":
-        return table_html(view.get("columns", []), view.get("rows", []), view.get("align"))
-    if kind == "scatter":
-        return text_scatter(view)
-    return ""
-
-
 # ---------------------------------------------------------------------------
 # 读文件
 # ---------------------------------------------------------------------------
@@ -973,12 +763,10 @@ def figure_html(view: dict, example: str, name: str, num: str | None,
         + escape_attr(title + ("。" + note if note else "")) + '">' + stage_inner + "</div>"
         '<script type="application/json" class="viz-spec">' + serialized + "</script>"
         "<figcaption>" + caption + "</figcaption>"
-        '<details class="viz-text"><summary>文字版</summary>'
-        + text_version(view) + "</details>"
         "</figure>"
     )
     # 整个图必须是一个不含空行的 HTML 块：CommonMark 遇到空行就结束 HTML 块，后面的标签会被当成正文。
-    # 文字版里的 token 可能带换行（例如候选是 "\n\n"），把换行写成字符引用。
+    # stage 里的表格单元格和图题里可能有换行，把换行写成字符引用。
     return html_out.replace("\r", "&#13;").replace("\n", "&#10;")
 
 
@@ -1036,11 +824,23 @@ def run(root: str, config: dict, book: dict) -> None:
             need(kind in KINDS, where, "unknown view kind " + repr(kind))
             CHECKERS[kind](view, where)
             title = view["title"]
-            if override is not None and override.strip():
-                title = override.strip()
-                need(len(title) <= MAX_TITLE, where,
-                     f"caption title is longer than {MAX_TITLE} characters")
             note = view.get("note") or ""
+            if override is not None:
+                parts = override.split("|")
+                need(len(parts) <= 2, where,
+                     "{{#viz}} takes at most two '|' (caption and note)")
+                override_title = parts[0].strip()
+                if override_title:
+                    title = override_title
+                    need(len(title) <= MAX_TITLE, where,
+                         f"caption title is longer than {MAX_TITLE} characters")
+                if len(parts) == 2 and parts[1].strip():
+                    note = parts[1].strip()
+                    need(display_width(note) <= MAX_NOTE, where,
+                         f"note is wider than {MAX_NOTE} characters (CJK=1, ASCII=0.6)")
+                    # 复制一份，不要改从 .rec.json 读进来的原对象
+                    view = dict(view)
+                    view["note"] = note
             num = None
             if number is not None:
                 counter += 1

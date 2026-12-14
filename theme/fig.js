@@ -2927,23 +2927,6 @@
     function init() {
         var nodes = document.querySelectorAll("figure.ccfig");
         for (var i = 0; i < nodes.length; i++) initFigure(nodes[i]);
-
-        /* 打印时展开所有“文字版”，打印完恢复原来的开合状态。 */
-        var printOpen = [];
-        window.addEventListener("beforeprint", function () {
-            printOpen = [];
-            var details = document.querySelectorAll("details.ccfig-text");
-            for (var j = 0; j < details.length; j++) {
-                printOpen.push(details[j].open);
-                details[j].open = true;
-            }
-        });
-        window.addEventListener("afterprint", function () {
-            var details = document.querySelectorAll("details.ccfig-text");
-            for (var j = 0; j < details.length && j < printOpen.length; j++) {
-                details[j].open = printOpen[j];
-            }
-        });
     }
 
     if (document.readyState === "loading") {

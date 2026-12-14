@@ -426,7 +426,7 @@
 .viz-end-label.viz-c8 { fill: var(--ccfig-c8); }
 
 /* ------------------------------------------------------------------ */
-/* 图题、小字、文字版                                                   */
+/* 图题、小字                                                           */
 /* ------------------------------------------------------------------ */
 
 .viz figcaption {
@@ -448,49 +448,6 @@
     margin-top: 2px;
     color: var(--ccfig-weak);
     font-size: 0.88em;
-}
-
-.viz-text {
-    margin-top: 6px;
-    overflow-x: auto;
-    overflow-wrap: anywhere;
-    color: var(--ccfig-muted);
-    font-size: 0.88em;
-    line-height: 1.5;
-}
-
-.viz-text > summary {
-    cursor: pointer;
-    color: var(--ccfig-weak);
-}
-
-.viz-text table {
-    margin: 4px 0 0;
-    border-collapse: collapse;
-    font-size: 0.95em;
-}
-
-.viz-text th,
-.viz-text td {
-    border: 1px solid var(--ccfig-grid);
-    padding: 2px 8px;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-}
-
-.viz-text th:first-child,
-.viz-text td:first-child,
-.viz-text .viz-align-l {
-    text-align: left;
-}
-
-.viz-text .viz-align-c {
-    text-align: center;
-}
-
-.viz-text ol {
-    margin: 4px 0 0 1.4em;
-    padding: 0;
 }
 
 /* table 视图（预处理器直接生成）；覆盖 theme/custom.css 的 .content table { display: block }，
@@ -528,9 +485,7 @@
 }
 
 .viz-table td.viz-align-r,
-.viz-table td.viz-num-cell,
-.viz-text td.viz-align-r,
-.viz-text td.viz-num-cell {
+.viz-table td.viz-num-cell {
     white-space: nowrap;
 }
 

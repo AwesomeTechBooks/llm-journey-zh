@@ -3637,16 +3637,9 @@
             observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
         }
 
-        var printDetails = [];
         var printSteps = [];
         window.addEventListener("beforeprint", function () {
-            printDetails = [];
             printSteps = [];
-            var details = document.querySelectorAll("details.viz-text");
-            for (var d = 0; d < details.length; d++) {
-                printDetails.push(details[d].open);
-                details[d].open = true;
-            }
             for (var k = 0; k < instances.length; k++) {
                 try {
                     if (instances[k].instance.setStep) {
@@ -3660,10 +3653,6 @@
             }
         });
         window.addEventListener("afterprint", function () {
-            var details = document.querySelectorAll("details.viz-text");
-            for (var d = 0; d < details.length && d < printDetails.length; d++) {
-                details[d].open = printDetails[d];
-            }
             for (var s = printSteps.length - 1; s >= 0; s--) {
                 try { printSteps[s][0].setStep(printSteps[s][1]); } catch (err) { /* 忽略 */ }
             }

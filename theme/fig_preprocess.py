@@ -2,7 +2,7 @@
 """mdBook 预处理器：把 {{#fig ...}} 换成图，把 {{#figref ...}} 换成链接。
 
 只使用 Python 标准库。图的几何由 theme/fig.js 在浏览器里算，这里只负责
-读取 JSON、给图编号、生成无障碍的 HTML 外壳和给阅读器/打印用的文字版。
+读取 JSON、给图编号、生成无障碍的 HTML 外壳。
 """
 from __future__ import annotations
 
@@ -29,23 +29,6 @@ def escape(text: object) -> str:
 
 def escape_attr(text: object) -> str:
     return html.escape(str(text), quote=True)
-
-
-def rich(text: object) -> str:
-    """把反引号包起来的文字变成 <code>，其余做 HTML 转义。"""
-    s = str(text)
-    out: list[str] = []
-    i = 0
-    while i < len(s):
-        if s[i] == "`":
-            j = s.find("`", i + 1)
-            if j > i + 1:
-                out.append("<code>" + escape(s[i + 1:j]) + "</code>")
-                i = j + 1
-                continue
-        out.append(escape(s[i]))
-        i += 1
-    return "".join(out)
 
 
 # ---------------------------------------------------------------------------
@@ -168,43 +151,6 @@ def iter_chapters(items):
             yield from iter_chapters(item.get("sub_items", []))
 
 
-# ---------------------------------------------------------------------------
-# 文字版
-# ---------------------------------------------------------------------------
-
-def static_figure(spec: dict) -> bool:
-    if spec.get("kind") == "chart":
-        return True
-    steps = spec.get("steps") or []
-    return bool(spec.get("static")) or len(steps) <= 1
-
-
-def text_version(spec: dict) -> str:
-    if spec.get("kind") == "chart":
-        rows = spec.get("rows") or []
-        if not rows:
-            return "<p>" + rich(spec.get("alt", "")) + "</p>"
-        columns = list(rows[0].keys())
-        head = "".join("<th>" + escape(c) + "</th>" for c in columns)
-        body = []
-        for row in rows:
-            body.append(
-                "<tr>" + "".join(
-                    "<td>" + escape(row.get(c, "")) + "</td>" for c in columns
-                ) + "</tr>"
-            )
-        return (
-            "<table><thead><tr>" + head + "</tr></thead><tbody>"
-            + "".join(body) + "</tbody></table>"
-        )
-    if static_figure(spec):
-        return "<p>" + rich(spec.get("alt", "")) + "</p>"
-    items = []
-    for step in spec.get("steps") or []:
-        items.append("<li>" + rich(step.get("note", "")) + "</li>")
-    return "<ol>" + "".join(items) + "</ol>"
-
-
 def figure_html(spec: dict, ref: str, num: str | None, title: str) -> str:
     fid = figure_id(ref)
     kind = spec.get("kind", "")
@@ -219,8 +165,6 @@ def figure_html(spec: dict, ref: str, num: str | None, title: str) -> str:
         '<script type="application/json" class="ccfig-spec">'
         + spec["_json"] + "</script>"
         "<figcaption>" + caption + "</figcaption>"
-        '<details class="ccfig-text"><summary>文字版</summary>'
-        + text_version(spec) + "</details>"
         "</figure>"
     )
 

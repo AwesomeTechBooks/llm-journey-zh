@@ -69,9 +69,7 @@ html.ayu {
     --ccfig-line: #c3c2b7;
 }
 
-/* SVG 文字的默认颜色。fig.js 给不少 <text> 加了 ccfig-text 类，而这个类名
- * 也是“文字版”折叠块用的，只设了 color、没设 fill，SVG 文字就落回默认的黑色，
- * 深色主题下看不见。:where() 把优先级压到 (0,0,1)，各元素自己的 fill 规则照样生效。 */
+/* SVG 文字的默认颜色。:where() 把优先级压到 (0,0,1)，各元素自己的 fill 规则照样生效。 */
 :where(.ccfig-stage) text {
     fill: var(--ccfig-text);
 }
@@ -180,41 +178,10 @@ html.ayu {
     line-height: 1.4;
 }
 
-.ccfig-text {
-    margin-top: 6px;
-    overflow-x: auto;
-    overflow-wrap: anywhere;
-    color: var(--ccfig-muted);
+/* fig.js 给格子图里操作框的文字加了 ccfig-text 类（见 textSVG 的调用）。
+ * 这个字号一直作用在它们上面，图的版面按它调过，保留。 */
+.ccfig-svg text.ccfig-text {
     font-size: 0.88em;
-    line-height: 1.5;
-}
-
-.ccfig-text > summary {
-    cursor: pointer;
-    color: var(--ccfig-weak);
-}
-
-.ccfig-text ol {
-    margin: 4px 0 0 1.4em;
-    padding: 0;
-}
-
-.ccfig-text table {
-    margin: 4px 0 0;
-    border-collapse: collapse;
-    font-size: 0.95em;
-}
-
-.ccfig-text th,
-.ccfig-text td {
-    border: 1px solid var(--ccfig-grid);
-    padding: 2px 8px;
-    text-align: right;
-}
-
-.ccfig-text th:first-child,
-.ccfig-text td:first-child {
-    text-align: left;
 }
 
 .ccfig-code {
@@ -770,7 +737,7 @@ html.ayu {
 }
 
 /* ------------------------------------------------------------------ */
-/* 打印：隐藏控件，展开文字版                                           */
+/* 打印：隐藏控件                                                      */
 /* ------------------------------------------------------------------ */
 
 @media print {
@@ -788,18 +755,6 @@ html.ayu {
         width: 100% !important;
         min-width: 0 !important;
         max-width: 100% !important;
-    }
-
-    .ccfig-text {
-        display: block !important;
-    }
-
-    .ccfig-text > summary {
-        display: none !important;
-    }
-
-    .ccfig-text:not([open]) > *:not(summary) {
-        display: block !important;
     }
 
     .ccfig {
