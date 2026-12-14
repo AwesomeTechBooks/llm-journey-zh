@@ -1,103 +1,551 @@
 {
-  "kind": "flow",
+  "kind": "net",
   "title": "只交一个向量，还是每一步回头看",
-  "alt": "没有注意力时解码器只能依赖编码器最后交出的一个向量；有了注意力，解码器每写一个字都回到编码器的每个字的向量里取需要的部分",
-  "grid": [
-    4,
-    2
-  ],
-  "nodes": [
-    {
-      "id": "enc",
-      "label": "编码器",
-      "sub": "逐字读上句",
-      "at": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": "vec",
-      "label": "一个向量",
-      "sub": "读完后的状态",
-      "at": [
-        1,
-        0
-      ],
-      "shape": "store"
-    },
-    {
-      "id": "dec",
-      "label": "解码器",
-      "sub": "逐字写下句",
-      "at": [
-        2,
-        0
-      ]
-    },
-    {
-      "id": "out",
-      "label": "下句",
-      "at": [
-        3,
-        0
-      ],
-      "shape": "store",
-      "sub": "逐字写出"
-    },
-    {
-      "id": "states",
-      "label": "每个字的向量",
-      "sub": "h₁ … hₛ",
-      "at": [
-        0,
-        1
-      ],
-      "shape": "store"
-    }
-  ],
-  "edges": [
-    {
-      "id": "e1",
-      "from": "enc",
-      "to": "vec"
-    },
-    {
-      "id": "e2",
-      "from": "vec",
-      "to": "dec"
-    },
-    {
-      "id": "e3",
-      "from": "dec",
-      "to": "out"
-    },
-    {
-      "id": "keep",
-      "from": "enc",
-      "to": "states"
-    },
-    {
-      "id": "look",
-      "from": "dec",
-      "to": "states",
-      "label": "回头看",
-      "dashed": true
-    }
-  ],
+  "alt": "上：只交最后一个向量；下：解码每一步都对 h₁…hₛ 加权",
+  "static": true,
   "steps": [
     {
-      "show": [
-        "states",
-        "keep",
-        "look"
-      ],
-      "tone": {
-        "vec": "bad",
-        "states": "ok"
-      },
-      "note": "上：只交一个向量，每一步都用它；下：留下每个字的向量，每一步按需回头取"
+      "note": "上：只交一个向量；下：每一步都按权重回头看所有 h"
     }
   ],
-  "static": true
+  "items": [
+    {
+      "type": "arrow",
+      "from": [
+        20,
+        150
+      ],
+      "to": [
+        700,
+        150
+      ],
+      "head": "none",
+      "dashed": true,
+      "tone": "muted",
+      "width": 0.8
+    },
+    {
+      "type": "text",
+      "at": [
+        20,
+        56
+      ],
+      "text": "上：只交最后一个向量",
+      "size": 12,
+      "anchor": "start"
+    },
+    {
+      "type": "box",
+      "id": "e1",
+      "at": [
+        80,
+        75
+      ],
+      "w": 48,
+      "h": 30,
+      "label": "GRU",
+      "color": 1
+    },
+    {
+      "type": "box",
+      "id": "e2",
+      "at": [
+        145,
+        75
+      ],
+      "w": 48,
+      "h": 30,
+      "label": "GRU",
+      "color": 1
+    },
+    {
+      "type": "box",
+      "id": "e3",
+      "at": [
+        210,
+        75
+      ],
+      "w": 48,
+      "h": 30,
+      "label": "GRU",
+      "color": 1
+    },
+    {
+      "type": "box",
+      "id": "e4",
+      "at": [
+        275,
+        75
+      ],
+      "w": 48,
+      "h": 30,
+      "label": "GRU",
+      "color": 1
+    },
+    {
+      "type": "box",
+      "id": "e5",
+      "at": [
+        340,
+        75
+      ],
+      "w": 48,
+      "h": 30,
+      "label": "GRU",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "e1.right",
+      "to": "e2.left"
+    },
+    {
+      "type": "arrow",
+      "from": "e2.right",
+      "to": "e3.left"
+    },
+    {
+      "type": "arrow",
+      "from": "e3.right",
+      "to": "e4.left"
+    },
+    {
+      "type": "arrow",
+      "from": "e4.right",
+      "to": "e5.left"
+    },
+    {
+      "type": "text",
+      "at": [
+        104,
+        120
+      ],
+      "text": "白",
+      "size": 12
+    },
+    {
+      "type": "text",
+      "at": [
+        169,
+        120
+      ],
+      "text": "日",
+      "size": 12
+    },
+    {
+      "type": "text",
+      "at": [
+        234,
+        120
+      ],
+      "text": "依",
+      "size": 12
+    },
+    {
+      "type": "text",
+      "at": [
+        299,
+        120
+      ],
+      "text": "山",
+      "size": 12
+    },
+    {
+      "type": "text",
+      "at": [
+        364,
+        120
+      ],
+      "text": "尽",
+      "size": 12
+    },
+    {
+      "type": "matrix",
+      "id": "vec",
+      "at": [
+        420,
+        74
+      ],
+      "rows": 4,
+      "cols": 1,
+      "cellW": 18,
+      "cellH": 8,
+      "label": "一个向量",
+      "color": 1,
+      "values": [
+        [
+          0.45
+        ],
+        [
+          0.45
+        ],
+        [
+          0.45
+        ],
+        [
+          0.45
+        ]
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "e5.right",
+      "to": "vec.left"
+    },
+    {
+      "type": "box",
+      "id": "d1",
+      "at": [
+        510,
+        75
+      ],
+      "w": 44,
+      "h": 30,
+      "label": "GRU",
+      "color": 1
+    },
+    {
+      "type": "box",
+      "id": "d2",
+      "at": [
+        565,
+        75
+      ],
+      "w": 44,
+      "h": 30,
+      "label": "GRU",
+      "color": 1
+    },
+    {
+      "type": "box",
+      "id": "d3",
+      "at": [
+        620,
+        75
+      ],
+      "w": 44,
+      "h": 30,
+      "label": "GRU",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "vec.right",
+      "to": "d1.left"
+    },
+    {
+      "type": "arrow",
+      "from": "d1.right",
+      "to": "d2.left"
+    },
+    {
+      "type": "arrow",
+      "from": "d2.right",
+      "to": "d3.left"
+    },
+    {
+      "type": "text",
+      "at": [
+        532,
+        58
+      ],
+      "text": "黄",
+      "size": 12
+    },
+    {
+      "type": "text",
+      "at": [
+        587,
+        58
+      ],
+      "text": "河",
+      "size": 12
+    },
+    {
+      "type": "text",
+      "at": [
+        642,
+        58
+      ],
+      "text": "…",
+      "size": 14
+    },
+    {
+      "type": "text",
+      "at": [
+        20,
+        170
+      ],
+      "text": "下：每一步都回头看",
+      "size": 12,
+      "anchor": "start"
+    },
+    {
+      "type": "matrix",
+      "id": "h1",
+      "at": [
+        74,
+        210
+      ],
+      "rows": 4,
+      "cols": 1,
+      "cellW": 12,
+      "cellH": 6,
+      "color": 1,
+      "values": [
+        [
+          0.45
+        ],
+        [
+          0.45
+        ],
+        [
+          0.45
+        ],
+        [
+          0.45
+        ]
+      ]
+    },
+    {
+      "type": "matrix",
+      "id": "h2",
+      "at": [
+        139,
+        210
+      ],
+      "rows": 4,
+      "cols": 1,
+      "cellW": 12,
+      "cellH": 6,
+      "color": 1,
+      "values": [
+        [
+          0.45
+        ],
+        [
+          0.45
+        ],
+        [
+          0.45
+        ],
+        [
+          0.45
+        ]
+      ]
+    },
+    {
+      "type": "matrix",
+      "id": "h3",
+      "at": [
+        204,
+        210
+      ],
+      "rows": 4,
+      "cols": 1,
+      "cellW": 12,
+      "cellH": 6,
+      "color": 1,
+      "values": [
+        [
+          0.45
+        ],
+        [
+          0.45
+        ],
+        [
+          0.45
+        ],
+        [
+          0.45
+        ]
+      ]
+    },
+    {
+      "type": "matrix",
+      "id": "h4",
+      "at": [
+        269,
+        210
+      ],
+      "rows": 4,
+      "cols": 1,
+      "cellW": 12,
+      "cellH": 6,
+      "color": 1,
+      "values": [
+        [
+          0.45
+        ],
+        [
+          0.45
+        ],
+        [
+          0.45
+        ],
+        [
+          0.45
+        ]
+      ]
+    },
+    {
+      "type": "matrix",
+      "id": "h5",
+      "at": [
+        334,
+        210
+      ],
+      "rows": 4,
+      "cols": 1,
+      "cellW": 12,
+      "cellH": 6,
+      "color": 1,
+      "values": [
+        [
+          0.45
+        ],
+        [
+          0.45
+        ],
+        [
+          0.45
+        ],
+        [
+          0.45
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        92,
+        250
+      ],
+      "text": "h_1",
+      "math": true,
+      "size": 11
+    },
+    {
+      "type": "text",
+      "at": [
+        157,
+        250
+      ],
+      "text": "h_2",
+      "math": true,
+      "size": 11
+    },
+    {
+      "type": "text",
+      "at": [
+        222,
+        250
+      ],
+      "text": "h_3",
+      "math": true,
+      "size": 11
+    },
+    {
+      "type": "text",
+      "at": [
+        287,
+        250
+      ],
+      "text": "h_4",
+      "math": true,
+      "size": 11
+    },
+    {
+      "type": "text",
+      "at": [
+        352,
+        250
+      ],
+      "text": "h_5",
+      "math": true,
+      "size": 11
+    },
+    {
+      "type": "box",
+      "id": "dec",
+      "at": [
+        590,
+        210
+      ],
+      "w": 80,
+      "h": 44,
+      "label": "解码一步",
+      "sub": "sₜ",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "h1.top",
+      "to": "dec.left",
+      "bend": 100,
+      "tone": "bad",
+      "width": 2.6
+    },
+    {
+      "type": "arrow",
+      "from": "h2.top",
+      "to": "dec.left",
+      "bend": 75,
+      "tone": "bad",
+      "width": 1.9
+    },
+    {
+      "type": "arrow",
+      "from": "h3.top",
+      "to": "dec.left",
+      "bend": 55,
+      "tone": "bad",
+      "width": 1.3
+    },
+    {
+      "type": "arrow",
+      "from": "h4.top",
+      "to": "dec.left",
+      "bend": 38,
+      "tone": "muted",
+      "width": 1.1
+    },
+    {
+      "type": "arrow",
+      "from": "h5.top",
+      "to": "dec.left",
+      "bend": 22,
+      "tone": "muted",
+      "width": 0.9
+    },
+    {
+      "type": "text",
+      "at": [
+        700,
+        232
+      ],
+      "text": "黄",
+      "size": 15,
+      "weight": "bold",
+      "anchor": "middle"
+    },
+    {
+      "type": "arrow",
+      "from": "dec.right",
+      "to": [
+        684,
+        232
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        20,
+        304
+      ],
+      "text": "弧线越红、越粗，权重越大",
+      "size": 11,
+      "anchor": "start"
+    }
+  ]
 }

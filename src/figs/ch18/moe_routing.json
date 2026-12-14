@@ -1,101 +1,50 @@
 {
-  "kind": "flow",
-  "title": "一个 MoE 层：路由器为每个字选出 top-2 专家",
-  "alt": "每个 token 经 384×8 路由器打分，只激活权重最高的 2 个专家并按归一化权重求和，其余 6 个专家跳过",
-  "static": true,
-  "grid": [4, 3],
-  "nodes": [
-    {
-      "id": "tok",
-      "label": "输入 token",
-      "sub": "向量 x（384 维）",
-      "at": [0, 1],
-      "shape": "store"
-    },
-    {
-      "id": "router",
-      "label": "路由器",
-      "sub": "384×8 → top-2",
-      "at": [1, 1]
-    },
-    {
-      "id": "e2",
-      "label": "专家 2",
-      "sub": "192 维 MLP",
-      "at": [2, 0]
-    },
-    {
-      "id": "e5",
-      "label": "专家 5",
-      "sub": "192 维 MLP",
-      "at": [2, 1]
-    },
-    {
-      "id": "rest",
-      "label": "其余 6 个专家",
-      "sub": "本步跳过不计算",
-      "at": [2, 2]
-    },
-    {
-      "id": "sum",
-      "label": "加权求和",
-      "sub": "0.60·E2 + 0.40·E5",
-      "at": [3, 1],
-      "shape": "store"
-    }
-  ],
-  "edges": [
-    {
-      "id": "in",
-      "from": "tok",
-      "to": "router",
-      "label": "x"
-    },
-    {
-      "id": "r2",
-      "from": "router",
-      "to": "e2",
-      "label": "0.60",
-      "fromSide": "top",
-      "toSide": "left"
-    },
-    {
-      "id": "r5",
-      "from": "router",
-      "to": "e5",
-      "label": "0.40"
-    },
-    {
-      "id": "rrest",
-      "from": "router",
-      "to": "rest",
-      "label": "跳过",
-      "dashed": true,
-      "fromSide": "bottom",
-      "toSide": "left"
-    },
-    {
-      "id": "o2",
-      "from": "e2",
-      "to": "sum",
-      "fromSide": "right",
-      "toSide": "top"
-    },
-    {
-      "id": "o5",
-      "from": "e5",
-      "to": "sum"
-    }
-  ],
-  "steps": [
-    {
-      "hi": ["e2", "e5", "sum"],
-      "tone": {
-        "e2": "ok",
-        "e5": "ok",
-        "rest": "muted"
-      },
-      "note": "示意：专家 2（0.36）与专家 5（0.24）入围，归一化后按 0.60 与 0.40 求和"
-    }
-  ]
+ "kind": "net",
+ "title": "一个 MoE 层：top-2 路由（示意）",
+ "alt": "路由器给 8 个专家打分，top-2 的 E2、E5 被激活并按 0.60、0.40 加权求和",
+ "static": true,
+ "items": [
+  {"type": "matrix", "id": "x", "at": [25, 45], "rows": 4, "cols": 1,
+   "cellW": 18, "cellH": 14, "values": [[0.5], [0.5], [0.5], [0.5]], "color": 1,
+   "label": "x", "sub": "384"},
+  {"type": "box", "id": "router", "at": [90, 45], "w": 70, "h": 48,
+   "label": "路由器", "sub": "384×8", "color": 3},
+  {"type": "arrow", "from": "x.right", "to": "router.left"},
+
+  {"type": "matrix", "id": "p", "at": [200, 35], "rows": 8, "cols": 1,
+   "cellW": 40, "cellH": 26, "tone": "bad",
+   "values": [[0.05], [0.08], [0.36], [0.07], [0.1], [0.24], [0.06], [0.04]],
+   "text": [["5%"], ["8%"], ["36%"], ["7%"], ["10%"], ["24%"], ["6%"], ["4%"]],
+   "highlight": {"cells": [[2, 0], [5, 0]]},
+   "label": "p(x)", "sub": "1 × 8"},
+  {"type": "arrow", "from": "router.right", "to": "p.left", "via": [[180, 69], [180, 48]]},
+
+  {"type": "box", "id": "e0", "at": [280, 33], "w": 95, "h": 24, "label": "E0", "tone": "muted"},
+  {"type": "box", "id": "e1", "at": [280, 61], "w": 95, "h": 24, "label": "E1", "tone": "muted"},
+  {"type": "box", "id": "e2", "at": [280, 89], "w": 95, "h": 24, "label": "E2", "color": 3},
+  {"type": "box", "id": "e3", "at": [280, 117], "w": 95, "h": 24, "label": "E3", "tone": "muted"},
+  {"type": "box", "id": "e4", "at": [280, 145], "w": 95, "h": 24, "label": "E4", "tone": "muted"},
+  {"type": "box", "id": "e5", "at": [280, 173], "w": 95, "h": 24, "label": "E5", "color": 3},
+  {"type": "box", "id": "e6", "at": [280, 201], "w": 95, "h": 24, "label": "E6", "tone": "muted"},
+  {"type": "box", "id": "e7", "at": [280, 229], "w": 95, "h": 24, "label": "E7", "tone": "muted"},
+
+  {"type": "arrow", "from": "p.right:0.0625", "to": "e0.left", "dashed": true, "tone": "muted"},
+  {"type": "arrow", "from": "p.right:0.1875", "to": "e1.left", "dashed": true, "tone": "muted"},
+  {"type": "arrow", "from": "p.right:0.3125", "to": "e2.left", "tone": "ok", "width": 1.8, "label": "0.60"},
+  {"type": "arrow", "from": "p.right:0.4375", "to": "e3.left", "dashed": true, "tone": "muted"},
+  {"type": "arrow", "from": "p.right:0.5625", "to": "e4.left", "dashed": true, "tone": "muted"},
+  {"type": "arrow", "from": "p.right:0.6875", "to": "e5.left", "tone": "ok", "width": 1.8, "label": "0.40"},
+  {"type": "arrow", "from": "p.right:0.8125", "to": "e6.left", "dashed": true, "tone": "muted"},
+  {"type": "arrow", "from": "p.right:0.9375", "to": "e7.left", "dashed": true, "tone": "muted"},
+
+  {"type": "op", "id": "plus", "at": [430, 120], "sym": "+", "r": 12},
+  {"type": "arrow", "from": "e2.right", "to": "plus.top", "tone": "ok", "via": [[400, 101], [400, 108]]},
+  {"type": "arrow", "from": "e5.right", "to": "plus.bottom", "tone": "ok", "via": [[400, 185], [400, 132]]},
+  {"type": "text", "id": "y", "at": [475, 120], "text": "y", "math": true, "size": 15, "color": 1},
+  {"type": "arrow", "from": "plus.right", "to": "y"},
+  {"type": "text", "at": [430, 150], "text": "加权求和", "size": 11}
+ ],
+ "steps": [
+  {"note": "示意：E2、E5 的概率为 0.36、0.24，归一化后权重 0.60、0.40"}
+ ]
 }

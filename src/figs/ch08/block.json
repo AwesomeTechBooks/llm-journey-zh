@@ -1,143 +1,225 @@
 {
-  "kind": "flow",
+  "kind": "net",
   "title": "一个 Pre-LN 的 Transformer 块",
-  "alt": "残差流贯穿全块，注意力和前馈各走一条归一化支路，输出加回主干，形状不变",
-  "grid": [
-    3,
-    5
-  ],
-  "nodes": [
+  "alt": "残差流从下往上贯穿，注意力和前馈各先过 Norm，再加回主路",
+  "items": [
     {
+      "type": "group",
+      "id": "g",
+      "at": [
+        80,
+        50
+      ],
+      "w": 300,
+      "h": 300,
+      "label": "Pre-LN 块",
+      "note": "× N"
+    },
+    {
+      "type": "text",
       "id": "x",
-      "label": "x",
-      "sub": "[B,T,d]",
       "at": [
-        0,
-        0
+        190,
+        368
       ],
-      "shape": "store"
+      "text": "x",
+      "math": true,
+      "size": 15
     },
     {
+      "type": "text",
+      "id": "xs",
+      "at": [
+        230,
+        385
+      ],
+      "text": "[B,T,d]",
+      "size": 11,
+      "anchor": "start"
+    },
+    {
+      "type": "box",
       "id": "n1",
-      "label": "Norm",
       "at": [
-        1,
-        0
-      ]
+        140,
+        310
+      ],
+      "w": 100,
+      "h": 30,
+      "label": "Norm",
+      "color": 4
     },
     {
+      "type": "box",
       "id": "attn",
-      "label": "自注意力",
-      "sub": "看前缀",
       "at": [
-        2,
-        0
-      ]
+        115,
+        250
+      ],
+      "w": 150,
+      "h": 40,
+      "label": "掩码自注意力",
+      "color": 2
     },
     {
+      "type": "op",
       "id": "add1",
-      "label": "＋",
-      "sub": "相加",
       "at": [
-        0,
-        1
+        190,
+        220
       ],
-      "shape": "round"
+      "sym": "+"
     },
     {
+      "type": "box",
       "id": "n2",
+      "at": [
+        140,
+        160
+      ],
+      "w": 100,
+      "h": 30,
       "label": "Norm",
-      "at": [
-        1,
-        3
-      ]
+      "color": 4
     },
     {
-      "id": "mlp",
+      "type": "box",
+      "id": "ffn",
+      "at": [
+        140,
+        100
+      ],
+      "w": 100,
+      "h": 40,
       "label": "前馈",
-      "sub": "隐层 4d",
+      "color": 3
+    },
+    {
+      "type": "op",
+      "id": "add2",
       "at": [
-        2,
-        3
+        190,
+        65
+      ],
+      "sym": "+"
+    },
+    {
+      "type": "text",
+      "id": "xp",
+      "at": [
+        190,
+        22
+      ],
+      "text": "x′",
+      "math": true,
+      "size": 15
+    },
+    {
+      "type": "text",
+      "at": [
+        230,
+        39
+      ],
+      "text": "[B,T,d]",
+      "size": 11,
+      "anchor": "start"
+    },
+    {
+      "type": "arrow",
+      "from": "x.top",
+      "to": "n1.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "n1.top",
+      "to": "attn.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "attn.top",
+      "to": "add1.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "add1.top",
+      "to": "n2.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "n2.top",
+      "to": "ffn.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "ffn.top",
+      "to": "add2.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "add2.top",
+      "to": "xp"
+    },
+    {
+      "type": "arrow",
+      "from": "x.right",
+      "to": "add1.right",
+      "via": [
+        [
+          330,
+          368
+        ],
+        [
+          330,
+          220
+        ]
       ]
     },
     {
-      "id": "add2",
-      "label": "＋",
-      "sub": "相加",
-      "at": [
-        0,
-        3
+      "type": "arrow",
+      "from": [
+        190,
+        199
       ],
-      "shape": "round"
+      "to": "add2.right",
+      "via": [
+        [
+          310,
+          199
+        ],
+        [
+          310,
+          65
+        ]
+      ]
     },
     {
-      "id": "out",
-      "label": "x′",
-      "sub": "[B,T,d]",
+      "type": "text",
+      "id": "res",
       "at": [
-        0,
-        4
+        338,
+        290
       ],
-      "shape": "store"
-    }
-  ],
-  "edges": [
-    {
-      "id": "x_n1",
-      "from": "x",
-      "to": "n1"
+      "text": "残差 1",
+      "size": 11,
+      "anchor": "start",
+      "tone": "muted"
     },
     {
-      "id": "n1_attn",
-      "from": "n1",
-      "to": "attn"
-    },
-    {
-      "id": "attn_add",
-      "from": "attn",
-      "to": "add1"
-    },
-    {
-      "id": "skip1",
-      "from": "x",
-      "to": "add1",
-      "label": "残差"
-    },
-    {
-      "id": "add_n2",
-      "from": "add1",
-      "to": "n2"
-    },
-    {
-      "id": "n2_mlp",
-      "from": "n2",
-      "to": "mlp"
-    },
-    {
-      "id": "mlp_add",
-      "from": "mlp",
-      "to": "add2"
-    },
-    {
-      "id": "skip2",
-      "from": "add1",
-      "to": "add2",
-      "label": "残差"
-    },
-    {
-      "id": "add_out",
-      "from": "add2",
-      "to": "out"
+      "type": "text",
+      "id": "res2",
+      "at": [
+        318,
+        140
+      ],
+      "text": "残差 2",
+      "size": 11,
+      "anchor": "start",
+      "tone": "muted"
     }
   ],
   "steps": [
     {
-      "note": "两条支路各套一个 Norm，算完加回主干；块的输入和输出形状相同",
-      "tone": {
-        "attn": "hot",
-        "mlp": "hot"
-      }
+      "note": "数据从下往上：两条支路各先过 Norm，算完加回主路；块重复 N 次"
     }
   ],
   "static": true

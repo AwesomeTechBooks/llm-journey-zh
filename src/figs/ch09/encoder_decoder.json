@@ -1,35 +1,292 @@
 {
-  "kind": "flow",
+  "kind": "net",
   "title": "原版 Transformer 的编码器-解码器结构",
-  "alt": "编码器用双向自注意力读完上句并交出全部位置的表示，解码器每层先做因果自注意力，再用交叉注意力向编码输出取 K 和 V",
-  "static": true,
-  "grid": [4, 2],
-  "bands": [
-    {"label": "编码器（4 层）", "rows": [0, 0]},
-    {"label": "解码器（4 层）", "rows": [1, 1]}
-  ],
-  "nodes": [
-    {"id": "src", "label": "上句 + 位置", "sub": "嵌入 + 正弦编码", "at": [0, 0], "shape": "store"},
-    {"id": "enc", "label": "双向自注意力 + 前馈", "sub": "看全部上句", "at": [1, 0]},
-    {"id": "mem", "label": "编码输出", "sub": "[B, S, d]", "at": [2, 0], "shape": "store"},
-    {"id": "tgt", "label": "已写下句 + 位置", "sub": "<bos> 开头", "at": [0, 1], "shape": "store"},
-    {"id": "dsa", "label": "因果自注意力", "sub": "只看左侧", "at": [1, 1]},
-    {"id": "cross", "label": "交叉注意力", "sub": "每层都有", "at": [2, 1]},
-    {"id": "out", "label": "前馈 + 输出层", "sub": "预测下一字", "at": [3, 1]}
-  ],
-  "edges": [
-    {"id": "e1", "from": "src", "to": "enc"},
-    {"id": "e2", "from": "enc", "to": "mem"},
-    {"id": "e3", "from": "mem", "to": "cross", "label": "K、V"},
-    {"id": "e4", "from": "tgt", "to": "dsa"},
-    {"id": "e5", "from": "dsa", "to": "cross", "label": "Q"},
-    {"id": "e6", "from": "cross", "to": "out"}
+  "alt": "编码器双向读上句，解码器先因果自注意力、再交叉注意力取编码器的 K、V",
+  "items": [
+    {
+      "type": "group",
+      "id": "genc",
+      "at": [
+        95,
+        205
+      ],
+      "w": 140,
+      "h": 145,
+      "label": "编码器",
+      "note": "× N"
+    },
+    {
+      "type": "group",
+      "id": "gdec",
+      "at": [
+        405,
+        155
+      ],
+      "w": 140,
+      "h": 191,
+      "label": "解码器",
+      "note": "× N"
+    },
+    {
+      "type": "matrix",
+      "id": "src",
+      "at": [
+        105,
+        375
+      ],
+      "rows": 1,
+      "cols": 4,
+      "cellW": 30,
+      "cellH": 22,
+      "text": [
+        [
+          "床",
+          "前",
+          "明",
+          "月"
+        ]
+      ],
+      "color": 1
+    },
+    {
+      "type": "text",
+      "id": "srcpos",
+      "at": [
+        165,
+        415
+      ],
+      "text": "√d·嵌入 + 正弦位置",
+      "size": 11
+    },
+    {
+      "type": "box",
+      "id": "eattn",
+      "at": [
+        105,
+        300
+      ],
+      "w": 120,
+      "h": 36,
+      "label": "双向自注意力",
+      "color": 2
+    },
+    {
+      "type": "box",
+      "id": "effn",
+      "at": [
+        115,
+        235
+      ],
+      "w": 100,
+      "h": 34,
+      "label": "前馈",
+      "color": 3
+    },
+    {
+      "type": "matrix",
+      "id": "mem",
+      "at": [
+        135,
+        140
+      ],
+      "rows": 1,
+      "cols": 3,
+      "cellW": 20,
+      "cellH": 20,
+      "label": "编码输出 [B,S,d]",
+      "color": 1,
+      "values": [
+        [
+          0.6,
+          0.4,
+          0.7
+        ]
+      ]
+    },
+    {
+      "type": "matrix",
+      "id": "tgt",
+      "at": [
+        415,
+        375
+      ],
+      "rows": 1,
+      "cols": 4,
+      "cellW": 30,
+      "cellH": 22,
+      "text": [
+        [
+          "疑",
+          "是",
+          "地",
+          "上"
+        ]
+      ],
+      "color": 1
+    },
+    {
+      "type": "text",
+      "id": "tgtpos",
+      "at": [
+        475,
+        415
+      ],
+      "text": "√d·嵌入 + 正弦位置",
+      "size": 11
+    },
+    {
+      "type": "box",
+      "id": "dattn",
+      "at": [
+        415,
+        310
+      ],
+      "w": 120,
+      "h": 36,
+      "label": "因果自注意力",
+      "color": 2
+    },
+    {
+      "type": "box",
+      "id": "cross",
+      "at": [
+        415,
+        250
+      ],
+      "w": 120,
+      "h": 36,
+      "label": "交叉注意力",
+      "color": 2
+    },
+    {
+      "type": "box",
+      "id": "dffn",
+      "at": [
+        425,
+        190
+      ],
+      "w": 100,
+      "h": 34,
+      "label": "前馈",
+      "color": 3
+    },
+    {
+      "type": "box",
+      "id": "head",
+      "at": [
+        415,
+        115
+      ],
+      "w": 120,
+      "h": 34,
+      "label": "输出层",
+      "sub": "预测下一字",
+      "color": 4
+    },
+    {
+      "type": "text",
+      "id": "outtxt",
+      "at": [
+        475,
+        85
+      ],
+      "text": "下一个字的分布",
+      "size": 12
+    },
+    {
+      "type": "text",
+      "at": [
+        99,
+        386
+      ],
+      "text": "上句",
+      "size": 12,
+      "anchor": "end"
+    },
+    {
+      "type": "text",
+      "at": [
+        409,
+        386
+      ],
+      "text": "已写下句",
+      "size": 12,
+      "anchor": "end"
+    },
+    {
+      "type": "arrow",
+      "from": "src.top",
+      "to": "eattn.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "eattn.top",
+      "to": "effn.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "effn.top",
+      "to": "mem.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "tgt.top",
+      "to": "dattn.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "dattn.top",
+      "to": "cross.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "cross.top",
+      "to": "dffn.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "dffn.top",
+      "to": "head.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "head.top",
+      "to": "outtxt"
+    },
+    {
+      "type": "arrow",
+      "id": "kv",
+      "from": "mem.right",
+      "to": "cross.left",
+      "via": [
+        [
+          355,
+          150
+        ],
+        [
+          355,
+          268
+        ]
+      ],
+      "tone": "hot"
+    },
+    {
+      "type": "text",
+      "id": "kvlab",
+      "at": [
+        365,
+        205
+      ],
+      "text": "K、V",
+      "size": 11,
+      "anchor": "start",
+      "tone": "hot"
+    }
   ],
   "steps": [
     {
-      "hi": ["cross", "e3"],
-      "tone": {"cross": "hot", "mem": "ok"},
-      "note": "编码器保留上句各位置向量；解码器每层先因果自注意力，再用交叉注意力查编码输出"
+      "note": "编码器只读上句，解码器每层先因果自注意力，再用交叉注意力取编码器的 K、V"
     }
-  ]
+  ],
+  "static": true
 }

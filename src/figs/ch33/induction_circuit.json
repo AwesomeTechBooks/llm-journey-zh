@@ -1,32 +1,93 @@
 {
-  "kind": "flow",
-  "title": "induction head 的两级电路（论文的两层模型）",
-  "alt": "两层纯注意力模型里，浅层头把 A 写进后一格 B，深层头以当前 A 查询并复制 B",
-  "grid": [4, 2],
-  "bands": [
-    {"label": "浅层：写入前词", "rows": [0, 0]},
-    {"label": "深层：查找并复制", "rows": [1, 1]}
-  ],
-  "nodes": [
-    {"id": "prev_a", "label": "前文 [A]", "sub": "位置 i", "at": [0, 0], "shape": "store"},
-    {"id": "prev_h", "label": "前一个词头", "sub": "把 A 搬到 i+1", "at": [1, 0]},
-    {"id": "pos_b", "label": "位置 [B]", "sub": "带上「前词是 A」", "at": [2, 0], "shape": "store"},
-    {"id": "cur_a", "label": "当前 [A]", "sub": "问「谁前词是 A」", "at": [1, 1], "shape": "store"},
-    {"id": "ind_h", "label": "induction 头", "sub": "匹配并命中 i+1", "at": [2, 1]},
-    {"id": "pred_b", "label": "预测 [B]", "sub": "抬高 B 的概率", "at": [3, 1], "shape": "store"}
-  ],
-  "edges": [
-    {"id": "e1", "from": "prev_a", "to": "prev_h"},
-    {"id": "e2", "from": "prev_h", "to": "pos_b", "label": "写入"},
-    {"id": "e3", "from": "pos_b", "to": "ind_h", "label": "提供 K/V"},
-    {"id": "e4", "from": "cur_a", "to": "ind_h", "label": "发出 Q"},
-    {"id": "e5", "from": "ind_h", "to": "pred_b", "label": "复制"}
-  ],
-  "steps": [
-    {
-      "tone": {"prev_h": "hot", "ind_h": "ok", "pred_b": "ok"},
-      "note": "论文的两层模型里，浅层头给 B 标「前词是 A」，深层头凭 A 命中 B 并复制"
-    }
-  ],
-  "static": true
+ "kind": "net",
+ "title": "induction head 的两级电路（论文的两层模型）",
+ "alt": "前一个头把 A 写进 B，induction 头再凭当前 A 找到 B 并复制",
+ "items": [
+  {
+   "type": "matrix",
+   "id": "tok",
+   "at": [
+    50,
+    170
+   ],
+   "rows": 1,
+   "cols": 7,
+   "cellW": 46,
+   "cellH": 32,
+   "text": [
+    [
+     "…",
+     "A",
+     "B",
+     "C",
+     "D",
+     "…",
+     "A"
+    ]
+   ],
+   "highlight": {
+    "cells": [
+     [
+      0,
+      2
+     ]
+    ]
+   },
+   "sub": "7 个 token"
+  },
+  {
+   "type": "text",
+   "at": [
+    50,
+    161
+   ],
+   "text": "重复序列",
+   "size": 12,
+   "anchor": "start"
+  },
+  {
+   "type": "arrow",
+   "from": "tok.top:0.214",
+   "to": "tok.top:0.357",
+   "bend": 30,
+   "label": "前一个头",
+   "labelAt": 0.5
+  },
+  {
+   "type": "arrow",
+   "from": "tok.top:0.928",
+   "to": "tok.top:0.357",
+   "bend": -130,
+   "label": "induction 头",
+   "labelAt": 0.5
+  },
+  {
+   "type": "arrow",
+   "from": "tok.right:0.5",
+   "to": [
+    407,
+    186
+   ],
+   "label": "复制",
+   "labelSide": "left"
+  },
+  {
+   "type": "text",
+   "at": [
+    420,
+    186
+   ],
+   "text": "B",
+   "size": 22,
+   "weight": "bold",
+   "tone": "ok",
+   "id": "pred"
+  }
+ ],
+ "steps": [
+  {
+   "note": "浅层给 B 标上“前词是 A”，深层凭 A 命中 B 并复制"
+  }
+ ],
+ "static": true
 }

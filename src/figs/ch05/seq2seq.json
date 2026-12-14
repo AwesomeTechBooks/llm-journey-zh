@@ -1,25 +1,394 @@
 {
-  "kind": "flow",
+  "kind": "net",
   "title": "编码器读一句，解码器写另一句（示意）",
-  "alt": "编码器把上句读成一个固定向量，解码器从这个向量和 <bos> 开始逐字写下句",
-  "grid": [4, 2],
+  "alt": "编码器逐字读上句，只把最后的状态交给解码器；解码器从 <bos> 起逐字写下句",
   "static": true,
-  "nodes": [
-    {"id": "src", "label": "上句", "sub": "白日依山尽", "at": [0, 1], "shape": "store"},
-    {"id": "enc", "label": "编码器", "sub": "双向 GRU", "at": [0, 0]},
-    {"id": "vec", "label": "一个向量", "sub": "最后的状态", "at": [1, 0], "shape": "store"},
-    {"id": "dec", "label": "解码器", "sub": "GRU 逐字写", "at": [2, 0]},
-    {"id": "out", "label": "下句", "sub": "黄河入海流", "at": [3, 0], "shape": "store"},
-    {"id": "bos", "label": "起点", "sub": "<bos>", "at": [2, 1], "shape": "store"}
-  ],
-  "edges": [
-    {"id": "read", "from": "src", "to": "enc"},
-    {"id": "sum", "from": "enc", "to": "vec"},
-    {"id": "give", "from": "vec", "to": "dec"},
-    {"id": "write", "from": "dec", "to": "out"},
-    {"id": "start", "from": "bos", "to": "dec"}
-  ],
   "steps": [
-    {"note": "编码器读完上句，把最后状态交给解码器；解码器从 <bos> 起逐字写"}
+    {
+      "note": "双向 GRU 读完上句，只交出最后的状态；解码器从 <bos> 起逐字写"
+    }
+  ],
+  "items": [
+    {
+      "type": "group",
+      "id": "encg",
+      "at": [
+        20,
+        50
+      ],
+      "w": 315,
+      "h": 108,
+      "label": "编码器（双向 GRU）"
+    },
+    {
+      "type": "box",
+      "id": "e1",
+      "at": [
+        35,
+        85
+      ],
+      "w": 44,
+      "h": 30,
+      "label": "GRU",
+      "color": 1
+    },
+    {
+      "type": "box",
+      "id": "e2",
+      "at": [
+        90,
+        85
+      ],
+      "w": 44,
+      "h": 30,
+      "label": "GRU",
+      "color": 1
+    },
+    {
+      "type": "box",
+      "id": "e3",
+      "at": [
+        145,
+        85
+      ],
+      "w": 44,
+      "h": 30,
+      "label": "GRU",
+      "color": 1
+    },
+    {
+      "type": "box",
+      "id": "e4",
+      "at": [
+        200,
+        85
+      ],
+      "w": 44,
+      "h": 30,
+      "label": "GRU",
+      "color": 1
+    },
+    {
+      "type": "box",
+      "id": "e5",
+      "at": [
+        255,
+        85
+      ],
+      "w": 44,
+      "h": 30,
+      "label": "GRU",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "e1.right",
+      "to": "e2.left"
+    },
+    {
+      "type": "arrow",
+      "from": "e2.right",
+      "to": "e3.left"
+    },
+    {
+      "type": "arrow",
+      "from": "e3.right",
+      "to": "e4.left"
+    },
+    {
+      "type": "arrow",
+      "from": "e4.right",
+      "to": "e5.left"
+    },
+    {
+      "type": "text",
+      "at": [
+        57,
+        140
+      ],
+      "text": "白",
+      "size": 13
+    },
+    {
+      "type": "text",
+      "at": [
+        112,
+        140
+      ],
+      "text": "日",
+      "size": 13
+    },
+    {
+      "type": "text",
+      "at": [
+        167,
+        140
+      ],
+      "text": "依",
+      "size": 13
+    },
+    {
+      "type": "text",
+      "at": [
+        222,
+        140
+      ],
+      "text": "山",
+      "size": 13
+    },
+    {
+      "type": "text",
+      "at": [
+        277,
+        140
+      ],
+      "text": "尽",
+      "size": 13
+    },
+    {
+      "type": "matrix",
+      "id": "vec",
+      "at": [
+        340,
+        80
+      ],
+      "rows": 4,
+      "cols": 1,
+      "cellW": 18,
+      "cellH": 8,
+      "label": "状态 512",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "e5.right",
+      "to": "vec.left"
+    },
+    {
+      "type": "box",
+      "id": "d1",
+      "at": [
+        370,
+        215
+      ],
+      "w": 44,
+      "h": 30,
+      "label": "GRU",
+      "color": 1
+    },
+    {
+      "type": "box",
+      "id": "d2",
+      "at": [
+        425,
+        215
+      ],
+      "w": 44,
+      "h": 30,
+      "label": "GRU",
+      "color": 1
+    },
+    {
+      "type": "box",
+      "id": "d3",
+      "at": [
+        480,
+        215
+      ],
+      "w": 44,
+      "h": 30,
+      "label": "GRU",
+      "color": 1
+    },
+    {
+      "type": "box",
+      "id": "d4",
+      "at": [
+        535,
+        215
+      ],
+      "w": 44,
+      "h": 30,
+      "label": "GRU",
+      "color": 1
+    },
+    {
+      "type": "box",
+      "id": "d5",
+      "at": [
+        590,
+        215
+      ],
+      "w": 44,
+      "h": 30,
+      "label": "GRU",
+      "color": 1
+    },
+    {
+      "type": "box",
+      "id": "d6",
+      "at": [
+        645,
+        215
+      ],
+      "w": 44,
+      "h": 30,
+      "label": "GRU",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "d1.right",
+      "to": "d2.left"
+    },
+    {
+      "type": "arrow",
+      "from": "d2.right",
+      "to": "d3.left"
+    },
+    {
+      "type": "arrow",
+      "from": "d3.right",
+      "to": "d4.left"
+    },
+    {
+      "type": "arrow",
+      "from": "d4.right",
+      "to": "d5.left"
+    },
+    {
+      "type": "arrow",
+      "from": "d5.right",
+      "to": "d6.left"
+    },
+    {
+      "type": "arrow",
+      "from": "vec.bottom",
+      "to": "d1.left",
+      "via": [
+        [
+          349,
+          230
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "at": [
+        392,
+        195
+      ],
+      "text": "黄",
+      "size": 13
+    },
+    {
+      "type": "text",
+      "at": [
+        447,
+        195
+      ],
+      "text": "河",
+      "size": 13
+    },
+    {
+      "type": "text",
+      "at": [
+        502,
+        195
+      ],
+      "text": "入",
+      "size": 13
+    },
+    {
+      "type": "text",
+      "at": [
+        557,
+        195
+      ],
+      "text": "海",
+      "size": 13
+    },
+    {
+      "type": "text",
+      "at": [
+        612,
+        195
+      ],
+      "text": "流",
+      "size": 13
+    },
+    {
+      "type": "text",
+      "at": [
+        667,
+        195
+      ],
+      "text": "<eos>",
+      "size": 11
+    },
+    {
+      "type": "text",
+      "at": [
+        392,
+        262
+      ],
+      "text": "<bos>",
+      "size": 11
+    },
+    {
+      "type": "text",
+      "at": [
+        447,
+        262
+      ],
+      "text": "黄",
+      "size": 12
+    },
+    {
+      "type": "text",
+      "at": [
+        502,
+        262
+      ],
+      "text": "河",
+      "size": 12
+    },
+    {
+      "type": "text",
+      "at": [
+        557,
+        262
+      ],
+      "text": "入",
+      "size": 12
+    },
+    {
+      "type": "text",
+      "at": [
+        612,
+        262
+      ],
+      "text": "海",
+      "size": 12
+    },
+    {
+      "type": "text",
+      "at": [
+        667,
+        262
+      ],
+      "text": "流",
+      "size": 12
+    },
+    {
+      "type": "text",
+      "at": [
+        360,
+        292
+      ],
+      "text": "解码器（GRU）",
+      "size": 12,
+      "anchor": "start"
+    }
   ]
 }

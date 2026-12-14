@@ -1,30 +1,470 @@
 {
-  "kind": "flow",
+  "kind": "net",
   "title": "同一个 RNN 单元沿时间展开（示意）",
-  "alt": "h₁ 算完才轮到 h₂；y₂ 通过 h₂ 间接看到了 x₁",
-  "grid": [4, 3],
-  "nodes": [
-    {"id": "x1", "label": "x₁", "at": [1, 0], "shape": "store", "sub": "第 1 个字"},
-    {"id": "x2", "label": "x₂", "at": [3, 0], "shape": "store", "sub": "第 2 个字"},
-    {"id": "c1", "label": "单元", "at": [1, 1], "sub": "同一组权重"},
-    {"id": "c2", "label": "单元", "at": [3, 1], "sub": "同一组权重"},
-    {"id": "y1", "label": "y₁", "at": [1, 2], "shape": "round", "sub": "下一个字"},
-    {"id": "y2", "label": "y₂", "at": [3, 2], "shape": "round", "sub": "下一个字"}
-  ],
-  "edges": [
-    {"id": "x1c1", "from": "x1", "to": "c1"},
-    {"id": "c1y1", "from": "c1", "to": "y1"},
-    {"id": "c1c2", "from": "c1", "to": "c2", "label": "h₁"},
-    {"id": "x2c2", "from": "x2", "to": "c2"},
-    {"id": "c2y2", "from": "c2", "to": "y2"}
-  ],
+  "alt": "左边折叠成一个带自环的单元，右边展开四步；每步复用同一组权重，状态沿时间往后传",
   "steps": [
-    {"hi": ["x1c1", "c1"], "set": {"c1": "收到 x₁"}, "note": "先读第 1 个字 x₁"},
-    {"hi": ["c1"], "set": {"c1": "算出 h₁"}, "note": "h₁ 由 x₁ 和 h₀（全 0）算出"},
-    {"hi": ["c1y1", "y1"], "note": "输出 y₁ 只看当前的 h₁"},
-    {"hi": ["c1c2", "c2"], "set": {"c2": "拿到 h₁"}, "note": "h₁ 传给下一步，才轮得到 h₂"},
-    {"hi": ["x2c2", "c2"], "set": {"c2": "h₁ + x₂"}, "note": "再读第 2 个字 x₂"},
-    {"hi": ["c2"], "set": {"c2": "算出 h₂"}, "note": "h₂ 同时用到 x₂ 和 h₁：记忆接上了"},
-    {"hi": ["c2y2", "y2"], "note": "y₂ 通过 h₂ 间接用到了 x₁ 和 x₂"}
+    {
+      "note": "折叠形式：单元每读一个字，就把状态留给下一步"
+    },
+    {
+      "note": "展开第 1 步：x₁ 和全 0 的 h₀ 算出 h₁",
+      "focus": [
+        "eq",
+        "ulabel",
+        "c1",
+        "x1",
+        "e_x1",
+        "h0",
+        "e_h0"
+      ]
+    },
+    {
+      "note": "y₁ 只看这一步的 h₁，权重和以后每一步相同",
+      "focus": [
+        "eq",
+        "ulabel",
+        "c1",
+        "x1",
+        "e_x1",
+        "h0",
+        "e_h0",
+        "y1",
+        "e_y1"
+      ]
+    },
+    {
+      "note": "h₁ 交给第 2 步；同一个单元只是换了一份状态",
+      "focus": [
+        "eq",
+        "ulabel",
+        "c1",
+        "c2",
+        "x1",
+        "e_x1",
+        "y1",
+        "e_y1",
+        "e_h1"
+      ]
+    },
+    {
+      "note": "x₂ 进来，和第 1 步一样再算一次",
+      "focus": [
+        "eq",
+        "ulabel",
+        "c1",
+        "c2",
+        "x1",
+        "e_x1",
+        "x2",
+        "e_x2",
+        "y1",
+        "e_y1",
+        "e_h1"
+      ]
+    },
+    {
+      "note": "y₂ 通过 h₂ 看到 x₂，也间接看到 x₁",
+      "focus": [
+        "eq",
+        "ulabel",
+        "c1",
+        "c2",
+        "x1",
+        "e_x1",
+        "x2",
+        "e_x2",
+        "y1",
+        "e_y1",
+        "y2",
+        "e_y2",
+        "e_h1"
+      ]
+    },
+    {
+      "note": "四步共用 Wₓ、Wₕ、Wₒ；变的是状态，不是参数"
+    }
+  ],
+  "items": [
+    {
+      "type": "text",
+      "id": "flabel",
+      "at": [
+        85,
+        34
+      ],
+      "text": "折叠形式",
+      "size": 12
+    },
+    {
+      "type": "box",
+      "id": "fold",
+      "at": [
+        45,
+        102
+      ],
+      "w": 80,
+      "h": 46,
+      "label": "RNN",
+      "sub": "一个单元",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "id": "loop",
+      "from": "fold.right",
+      "to": "fold.left",
+      "via": [
+        [
+          140,
+          125
+        ],
+        [
+          140,
+          60
+        ],
+        [
+          18,
+          60
+        ],
+        [
+          18,
+          125
+        ]
+      ],
+      "label": "h_{t-1} → h_t",
+      "math": true,
+      "labelSide": "right"
+    },
+    {
+      "type": "text",
+      "id": "fx",
+      "at": [
+        85,
+        186
+      ],
+      "text": "x_t",
+      "math": true,
+      "size": 13
+    },
+    {
+      "type": "arrow",
+      "id": "e_fx",
+      "from": "fx",
+      "to": "fold.bottom"
+    },
+    {
+      "type": "text",
+      "id": "fy",
+      "at": [
+        85,
+        78
+      ],
+      "text": "y_t",
+      "math": true,
+      "size": 13
+    },
+    {
+      "type": "arrow",
+      "id": "e_fy",
+      "from": "fold.top",
+      "to": "fy"
+    },
+    {
+      "type": "text",
+      "id": "eq",
+      "at": [
+        165,
+        125
+      ],
+      "text": "=",
+      "size": 20
+    },
+    {
+      "type": "text",
+      "id": "ulabel",
+      "at": [
+        395,
+        32
+      ],
+      "text": "展开形式",
+      "size": 12,
+      "step": 1
+    },
+    {
+      "type": "text",
+      "id": "h0",
+      "at": [
+        175,
+        92
+      ],
+      "text": "h_0",
+      "math": true,
+      "size": 12,
+      "step": 1
+    },
+    {
+      "type": "arrow",
+      "id": "e_h0",
+      "from": "h0.right",
+      "to": "c1.left",
+      "step": 1,
+      "via": [
+        [
+          195,
+          92
+        ],
+        [
+          195,
+          125
+        ]
+      ]
+    },
+    {
+      "type": "box",
+      "id": "c1",
+      "at": [
+        205,
+        105
+      ],
+      "w": 58,
+      "h": 40,
+      "label": "RNN",
+      "sub": "同权重",
+      "color": 1,
+      "step": 1
+    },
+    {
+      "type": "text",
+      "id": "x1",
+      "at": [
+        234,
+        186
+      ],
+      "text": "x_1",
+      "math": true,
+      "size": 13,
+      "step": 1
+    },
+    {
+      "type": "arrow",
+      "id": "e_x1",
+      "from": "x1",
+      "to": "c1.bottom",
+      "step": 1
+    },
+    {
+      "type": "text",
+      "id": "y1",
+      "at": [
+        234,
+        76
+      ],
+      "text": "y_1",
+      "math": true,
+      "size": 13,
+      "step": 2
+    },
+    {
+      "type": "arrow",
+      "id": "e_y1",
+      "from": "c1.top",
+      "to": "y1",
+      "step": 2
+    },
+    {
+      "type": "box",
+      "id": "c2",
+      "at": [
+        315,
+        105
+      ],
+      "w": 58,
+      "h": 40,
+      "label": "RNN",
+      "sub": "同权重",
+      "color": 1,
+      "step": 3
+    },
+    {
+      "type": "arrow",
+      "id": "e_h1",
+      "from": "c1.right",
+      "to": "c2.left",
+      "label": "h_1",
+      "math": true,
+      "step": 3
+    },
+    {
+      "type": "text",
+      "id": "x2",
+      "at": [
+        344,
+        186
+      ],
+      "text": "x_2",
+      "math": true,
+      "size": 13,
+      "step": 4
+    },
+    {
+      "type": "arrow",
+      "id": "e_x2",
+      "from": "x2",
+      "to": "c2.bottom",
+      "step": 4
+    },
+    {
+      "type": "text",
+      "id": "y2",
+      "at": [
+        344,
+        76
+      ],
+      "text": "y_2",
+      "math": true,
+      "size": 13,
+      "step": 5
+    },
+    {
+      "type": "arrow",
+      "id": "e_y2",
+      "from": "c2.top",
+      "to": "y2",
+      "step": 5
+    },
+    {
+      "type": "box",
+      "id": "c3",
+      "at": [
+        425,
+        105
+      ],
+      "w": 58,
+      "h": 40,
+      "label": "RNN",
+      "sub": "同权重",
+      "color": 1,
+      "step": 6
+    },
+    {
+      "type": "arrow",
+      "id": "e_h2",
+      "from": "c2.right",
+      "to": "c3.left",
+      "label": "h_2",
+      "math": true,
+      "step": 6
+    },
+    {
+      "type": "text",
+      "id": "x3",
+      "at": [
+        454,
+        186
+      ],
+      "text": "x_3",
+      "math": true,
+      "size": 13,
+      "step": 6
+    },
+    {
+      "type": "arrow",
+      "id": "e_x3",
+      "from": "x3",
+      "to": "c3.bottom",
+      "step": 6
+    },
+    {
+      "type": "text",
+      "id": "y3",
+      "at": [
+        454,
+        76
+      ],
+      "text": "y_3",
+      "math": true,
+      "size": 13,
+      "step": 6
+    },
+    {
+      "type": "arrow",
+      "id": "e_y3",
+      "from": "c3.top",
+      "to": "y3",
+      "step": 6
+    },
+    {
+      "type": "box",
+      "id": "c4",
+      "at": [
+        535,
+        105
+      ],
+      "w": 58,
+      "h": 40,
+      "label": "RNN",
+      "sub": "同权重",
+      "color": 1,
+      "step": 6
+    },
+    {
+      "type": "arrow",
+      "id": "e_h3",
+      "from": "c3.right",
+      "to": "c4.left",
+      "label": "h_3",
+      "math": true,
+      "step": 6
+    },
+    {
+      "type": "text",
+      "id": "x4",
+      "at": [
+        564,
+        186
+      ],
+      "text": "x_4",
+      "math": true,
+      "size": 13,
+      "step": 6
+    },
+    {
+      "type": "arrow",
+      "id": "e_x4",
+      "from": "x4",
+      "to": "c4.bottom",
+      "step": 6
+    },
+    {
+      "type": "text",
+      "id": "y4",
+      "at": [
+        564,
+        76
+      ],
+      "text": "y_4",
+      "math": true,
+      "size": 13,
+      "step": 6
+    },
+    {
+      "type": "arrow",
+      "id": "e_y4",
+      "from": "c4.top",
+      "to": "y4",
+      "step": 6
+    },
+    {
+      "type": "text",
+      "id": "wtext",
+      "at": [
+        395,
+        232
+      ],
+      "text": "同一组 W_x、W_h、W_o，四步共用",
+      "math": true,
+      "size": 12,
+      "step": 6
+    }
   ]
 }

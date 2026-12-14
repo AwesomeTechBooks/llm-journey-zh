@@ -1,32 +1,358 @@
 {
-  "kind": "flow",
-  "title": "softmax 的数值稳定写法与朴素溢出",
-  "alt": "先减去最大值让最大指数落在 exp(0)=1，再归一化得到概率；直接对大 logits 取 exp 会上溢成 nan",
-  "grid": [4, 2],
-  "bands": [
-    {"label": "数值稳定", "rows": [0, 0]},
-    {"label": "朴素做法", "rows": [1, 1]}
-  ],
-  "nodes": [
-    {"id": "z", "label": "logits z", "sub": "[1000, 1001, 1002]", "at": [0, 0], "shape": "store"},
-    {"id": "sub", "label": "减去最大值", "sub": "[-2, -1, 0]", "at": [1, 0], "shape": "box"},
-    {"id": "exp", "label": "取指数 exp", "sub": "[0.135, 0.368, 1]", "at": [2, 0], "shape": "box"},
-    {"id": "norm", "label": "除以配分函数", "sub": "[0.090, 0.245, 0.665]", "at": [3, 0], "shape": "store"},
-    {"id": "exp_bad", "label": "直接 exp(z)", "sub": "[inf, inf, inf]", "at": [2, 1], "shape": "box"},
-    {"id": "nan_bad", "label": "归一化失败", "sub": "inf / inf → nan", "at": [3, 1], "shape": "store"}
-  ],
-  "edges": [
-    {"id": "e1", "from": "z", "to": "sub", "label": "- max"},
-    {"id": "e2", "from": "sub", "to": "exp", "label": "≤ 0"},
-    {"id": "e3", "from": "exp", "to": "norm", "label": "÷ ∑e"},
-    {"id": "e4", "from": "z", "to": "exp_bad", "fromSide": "bottom", "toSide": "top", "route": "vh", "dashed": true, "label": "不减 max"},
-    {"id": "e5", "from": "exp_bad", "to": "nan_bad", "label": "÷ ∑e"}
-  ],
-  "steps": [
-    {
-      "tone": {"sub": "hot", "norm": "ok", "exp_bad": "bad", "nan_bad": "bad"},
-      "note": "上：先减最大值，所有指数不超过 1，概率正常；下：直接 exp 上溢成 inf，相除得 nan"
-    }
-  ],
-  "static": true
+ "kind": "net",
+ "title": "softmax 的数值稳定写法与朴素溢出",
+ "alt": "先减最大值，指数不超过 1；直接 exp 上溢成 inf，相除得 nan",
+ "items": [
+  {
+   "type": "text",
+   "at": [
+    30,
+    24
+   ],
+   "text": "稳定写法",
+   "size": 12,
+   "tone": "ok",
+   "anchor": "start"
+  },
+  {
+   "type": "matrix",
+   "id": "z",
+   "at": [
+    30,
+    50
+   ],
+   "rows": 1,
+   "cols": 3,
+   "cellW": 42,
+   "cellH": 26,
+   "text": [
+    [
+     "1000",
+     "1001",
+     "1002"
+    ]
+   ],
+   "values": [
+    [
+     0.85,
+     0.92,
+     1.0
+    ]
+   ],
+   "color": 1,
+   "label": "logits z",
+   "sub": "1 × 3"
+  },
+  {
+   "type": "op",
+   "id": "sub",
+   "at": [
+    178,
+    63
+   ],
+   "sym": "−"
+  },
+  {
+   "type": "text",
+   "at": [
+    178,
+    92
+   ],
+   "text": "max",
+   "size": 11
+  },
+  {
+   "type": "matrix",
+   "id": "sh",
+   "at": [
+    200,
+    50
+   ],
+   "rows": 1,
+   "cols": 3,
+   "cellW": 42,
+   "cellH": 26,
+   "text": [
+    [
+     "−2",
+     "−1",
+     "0"
+    ]
+   ],
+   "values": [
+    [
+     -1,
+     -0.5,
+     0
+    ]
+   ],
+   "scale": "div",
+   "negColor": 2,
+   "label": "z − max",
+   "sub": "1 × 3"
+  },
+  {
+   "type": "op",
+   "id": "exp",
+   "at": [
+    348,
+    63
+   ],
+   "sym": "exp"
+  },
+  {
+   "type": "matrix",
+   "id": "ex",
+   "at": [
+    370,
+    50
+   ],
+   "rows": 1,
+   "cols": 3,
+   "cellW": 42,
+   "cellH": 26,
+   "text": [
+    [
+     "0.135",
+     "0.368",
+     "1"
+    ]
+   ],
+   "values": [
+    [
+     0.135,
+     0.368,
+     1.0
+    ]
+   ],
+   "color": 1,
+   "label": "指数",
+   "sub": "1 × 3"
+  },
+  {
+   "type": "op",
+   "id": "norm",
+   "at": [
+    518,
+    63
+   ],
+   "sym": "÷"
+  },
+  {
+   "type": "text",
+   "at": [
+    518,
+    92
+   ],
+   "text": "∑",
+   "size": 12
+  },
+  {
+   "type": "matrix",
+   "id": "p",
+   "at": [
+    540,
+    50
+   ],
+   "rows": 1,
+   "cols": 3,
+   "cellW": 42,
+   "cellH": 26,
+   "text": [
+    [
+     "0.090",
+     "0.245",
+     "0.665"
+    ]
+   ],
+   "values": [
+    [
+     0.09,
+     0.245,
+     0.665
+    ]
+   ],
+   "tone": "bad",
+   "label": "归一化",
+   "sub": "和为 1"
+  },
+  {
+   "type": "text",
+   "at": [
+    30,
+    159
+   ],
+   "text": "朴素写法",
+   "size": 12,
+   "tone": "bad",
+   "anchor": "start"
+  },
+  {
+   "type": "matrix",
+   "id": "z2",
+   "at": [
+    30,
+    185
+   ],
+   "rows": 1,
+   "cols": 3,
+   "cellW": 42,
+   "cellH": 26,
+   "text": [
+    [
+     "1000",
+     "1001",
+     "1002"
+    ]
+   ],
+   "values": [
+    [
+     0.85,
+     0.92,
+     1.0
+    ]
+   ],
+   "color": 1,
+   "label": "logits z",
+   "sub": "1 × 3"
+  },
+  {
+   "type": "op",
+   "id": "exp2",
+   "at": [
+    178,
+    198
+   ],
+   "sym": "exp"
+  },
+  {
+   "type": "matrix",
+   "id": "bad",
+   "at": [
+    200,
+    185
+   ],
+   "rows": 1,
+   "cols": 3,
+   "cellW": 42,
+   "cellH": 26,
+   "text": [
+    [
+     "inf",
+     "inf",
+     "inf"
+    ]
+   ],
+   "tone": "bad",
+   "label": "直接 exp",
+   "sub": "上溢"
+  },
+  {
+   "type": "op",
+   "id": "div2",
+   "at": [
+    348,
+    198
+   ],
+   "sym": "÷"
+  },
+  {
+   "type": "text",
+   "at": [
+    348,
+    227
+   ],
+   "text": "∑",
+   "size": 12
+  },
+  {
+   "type": "matrix",
+   "id": "nan",
+   "at": [
+    370,
+    185
+   ],
+   "rows": 1,
+   "cols": 3,
+   "cellW": 42,
+   "cellH": 26,
+   "text": [
+    [
+     "nan",
+     "nan",
+     "nan"
+    ]
+   ],
+   "tone": "bad",
+   "label": "归一化",
+   "sub": "inf / inf"
+  },
+  {
+   "type": "text",
+   "at": [
+    540,
+    196
+   ],
+   "text": "概率没有定义",
+   "size": 12,
+   "tone": "bad",
+   "anchor": "start"
+  },
+  {
+   "type": "arrow",
+   "from": "z.right",
+   "to": "sub.left"
+  },
+  {
+   "type": "arrow",
+   "from": "sub.right",
+   "to": "sh.left"
+  },
+  {
+   "type": "arrow",
+   "from": "sh.right",
+   "to": "exp.left"
+  },
+  {
+   "type": "arrow",
+   "from": "exp.right",
+   "to": "ex.left"
+  },
+  {
+   "type": "arrow",
+   "from": "ex.right",
+   "to": "norm.left"
+  },
+  {
+   "type": "arrow",
+   "from": "norm.right",
+   "to": "p.left"
+  },
+  {
+   "type": "arrow",
+   "from": "z2.right",
+   "to": "exp2.left"
+  },
+  {
+   "type": "arrow",
+   "from": "exp2.right",
+   "to": "bad.left"
+  },
+  {
+   "type": "arrow",
+   "from": "bad.right",
+   "to": "div2.left"
+  },
+  {
+   "type": "arrow",
+   "from": "div2.right",
+   "to": "nan.left"
+  }
+ ],
+ "steps": [
+  {
+   "note": "数字是示例 0_2 的实测值"
+  }
+ ],
+ "static": true
 }

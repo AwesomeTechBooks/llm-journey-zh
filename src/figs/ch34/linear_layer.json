@@ -1,30 +1,404 @@
 {
-  "kind": "flow",
-  "title": "线性注意力层的单步循环数据流",
-  "alt": "每个时间步把输入映射为 Q、K、V，经核映射 φ 后累加到固定状态 Sₜ 和分母 zₜ，再用 φ(qₜ) 读出并归一化",
-  "grid": [4, 3],
-  "nodes": [
-    {"id": "x", "label": "输入 xₜ", "sub": "当前步向量", "at": [0, 1], "shape": "store"},
-    {"id": "q", "label": "查询 φ(qₜ)", "sub": "elu + 1", "at": [1, 0]},
-    {"id": "k", "label": "键 φ(kₜ)", "sub": "elu + 1", "at": [1, 1]},
-    {"id": "v", "label": "值 vₜ", "sub": "线性投影", "at": [1, 2]},
-    {"id": "state", "label": "固定状态 Sₜ, zₜ", "sub": "S+=φ(kₜ)vₜᵀ, z+=φ(kₜ)", "at": [2, 1], "shape": "store"},
-    {"id": "out", "label": "输出 yₜ", "sub": "φ(qₜ)ᵀSₜ / (φ(qₜ)ᵀzₜ)", "at": [3, 0], "shape": "store"}
-  ],
-  "edges": [
-    {"id": "xq", "from": "x", "to": "q", "route": "hv"},
-    {"id": "xk", "from": "x", "to": "k", "route": "straight"},
-    {"id": "xv", "from": "x", "to": "v", "route": "hv"},
-    {"id": "ks", "from": "k", "to": "state", "label": "外积", "route": "straight"},
-    {"id": "vs", "from": "v", "to": "state", "route": "hv"},
-    {"id": "qo", "from": "q", "to": "out", "label": "查询", "route": "straight"},
-    {"id": "so", "from": "state", "to": "out", "label": "读出", "route": "hv"}
-  ],
-  "steps": [
-    {
-      "tone": {"state": "hot", "out": "ok"},
-      "note": "键和值累加进固定大小的 Sₜ 与 zₜ，查询 φ(qₜ) 从中读出并除以分母"
-    }
-  ],
-  "static": true
+ "kind": "net",
+ "title": "线性注意力层：固定大小状态的递推（示意）",
+ "alt": "S 和 z 从左累加 φ(k)vᵀ 与 φ(k)，φ(q) 从 S 读出并除以分母",
+ "items": [
+  {
+   "type": "matrix",
+   "id": "sp",
+   "at": [
+    40,
+    40
+   ],
+   "rows": 3,
+   "cols": 3,
+   "cell": 14,
+   "values": [
+    [
+     0.2,
+     0.1,
+     0.05
+    ],
+    [
+     0.12,
+     0.18,
+     0.08
+    ],
+    [
+     0.06,
+     0.09,
+     0.22
+    ]
+   ],
+   "color": 1
+  },
+  {
+   "type": "text",
+   "at": [
+    61,
+    28
+   ],
+   "text": "S_{t-1}",
+   "size": 13,
+   "math": true
+  },
+  {
+   "type": "op",
+   "id": "ps",
+   "at": [
+    115,
+    61
+   ],
+   "sym": "+"
+  },
+  {
+   "type": "arrow",
+   "from": "sp.right",
+   "to": "ps.left"
+  },
+  {
+   "type": "matrix",
+   "id": "st",
+   "at": [
+    160,
+    40
+   ],
+   "rows": 3,
+   "cols": 3,
+   "cell": 14,
+   "values": [
+    [
+     0.55,
+     0.3,
+     0.18
+    ],
+    [
+     0.28,
+     0.62,
+     0.24
+    ],
+    [
+     0.16,
+     0.21,
+     0.58
+    ]
+   ],
+   "color": 1,
+   "highlight": {
+    "cells": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "at": [
+    181,
+    28
+   ],
+   "text": "S_t",
+   "size": 13,
+   "math": true
+  },
+  {
+   "type": "arrow",
+   "from": "ps.right",
+   "to": "st.left"
+  },
+  {
+   "type": "op",
+   "id": "mul",
+   "at": [
+    245,
+    61
+   ],
+   "sym": "×"
+  },
+  {
+   "type": "arrow",
+   "from": "st.right",
+   "to": "mul.left"
+  },
+  {
+   "type": "op",
+   "id": "div",
+   "at": [
+    310,
+    61
+   ],
+   "sym": "÷"
+  },
+  {
+   "type": "arrow",
+   "from": "mul.right",
+   "to": "div.left"
+  },
+  {
+   "type": "text",
+   "at": [
+    355,
+    61
+   ],
+   "text": "y_t",
+   "size": 15,
+   "math": true,
+   "id": "yt"
+  },
+  {
+   "type": "arrow",
+   "from": "div.right",
+   "to": "yt.left"
+  },
+  {
+   "type": "matrix",
+   "id": "zp",
+   "at": [
+    30,
+    130
+   ],
+   "rows": 3,
+   "cols": 1,
+   "cell": 14,
+   "values": [
+    [
+     0.4
+    ],
+    [
+     0.3
+    ],
+    [
+     0.2
+    ]
+   ],
+   "color": 1
+  },
+  {
+   "type": "text",
+   "at": [
+    55,
+    120
+   ],
+   "text": "z_{t-1}",
+   "size": 12,
+   "math": true
+  },
+  {
+   "type": "op",
+   "id": "pz",
+   "at": [
+    115,
+    151
+   ],
+   "sym": "+"
+  },
+  {
+   "type": "arrow",
+   "from": "zp.right",
+   "to": "pz.left"
+  },
+  {
+   "type": "matrix",
+   "id": "zt",
+   "at": [
+    160,
+    130
+   ],
+   "rows": 3,
+   "cols": 1,
+   "cell": 14,
+   "values": [
+    [
+     0.7
+    ],
+    [
+     0.5
+    ],
+    [
+     0.4
+    ]
+   ],
+   "color": 1
+  },
+  {
+   "type": "text",
+   "at": [
+    180,
+    120
+   ],
+   "text": "z_t",
+   "size": 12,
+   "math": true
+  },
+  {
+   "type": "arrow",
+   "from": "pz.right",
+   "to": "zt.left"
+  },
+  {
+   "type": "arrow",
+   "from": "zt.right",
+   "to": "div.right",
+   "via": [
+    [
+     330,
+     151
+    ],
+    [
+     330,
+     61
+    ]
+   ]
+  },
+  {
+   "type": "text",
+   "at": [
+    245,
+    166
+   ],
+   "text": "φ(q_t)ᵀz_t",
+   "size": 11,
+   "math": true
+  },
+  {
+   "type": "box",
+   "id": "proj",
+   "at": [
+    140,
+    205
+   ],
+   "w": 110,
+   "h": 40,
+   "label": "q k v 投影",
+   "sub": "W_Q W_K W_V",
+   "color": 2
+  },
+  {
+   "type": "text",
+   "at": [
+    195,
+    285
+   ],
+   "text": "x_t",
+   "size": 14,
+   "math": true,
+   "id": "xt"
+  },
+  {
+   "type": "arrow",
+   "from": "xt.top",
+   "to": "proj.bottom"
+  },
+  {
+   "type": "arrow",
+   "from": "proj.left",
+   "to": "ps.bottom",
+   "via": [
+    [
+     20,
+     225
+    ],
+    [
+     20,
+     100
+    ],
+    [
+     115,
+     100
+    ]
+   ],
+   "label": "φ(k_t)v_tᵀ",
+   "math": true,
+   "labelAt": 0.22
+  },
+  {
+   "type": "arrow",
+   "from": "proj.top",
+   "to": "pz.bottom",
+   "via": [
+    [
+     170,
+     180
+    ],
+    [
+     115,
+     180
+    ]
+   ],
+   "label": "φ(k_t)",
+   "math": true,
+   "labelAt": 0.55
+  },
+  {
+   "type": "arrow",
+   "from": "proj.right",
+   "to": "mul.top",
+   "via": [
+    [
+     480,
+     225
+    ],
+    [
+     480,
+     40
+    ],
+    [
+     245,
+     40
+    ]
+   ],
+   "label": "φ(q_t)",
+   "math": true,
+   "labelAt": 0.55
+  },
+  {
+   "type": "text",
+   "at": [
+    400,
+    250
+   ],
+   "text": "S_t = S_{t-1} + φ(k_t)v_tᵀ",
+   "size": 12,
+   "math": true,
+   "anchor": "start"
+  },
+  {
+   "type": "text",
+   "at": [
+    400,
+    275
+   ],
+   "text": "z_t = z_{t-1} + φ(k_t)",
+   "size": 12,
+   "math": true,
+   "anchor": "start"
+  },
+  {
+   "type": "text",
+   "at": [
+    400,
+    300
+   ],
+   "text": "y_t = φ(q_t)ᵀS_t / (φ(q_t)ᵀz_t)",
+   "size": 12,
+   "math": true,
+   "anchor": "start"
+  }
+ ],
+ "steps": [
+  {
+   "note": "状态大小与序列长度无关；深浅只表示状态的相对大小"
+  }
+ ],
+ "static": true
 }

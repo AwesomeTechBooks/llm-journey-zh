@@ -1,121 +1,184 @@
 {
-  "kind": "flow",
-  "title": "LoRA 线性层：冻结底座 W，只训低秩旁路 BA",
-  "alt": "输入同时经过冻结的底座矩阵 W 和可训练的低秩旁路 A、B，两路输出相加，第 0 步因 B=0 旁路贡献为零",
-  "grid": [
-    4,
-    2
-  ],
-  "bands": [
-    {
-      "label": "冻结底座",
-      "rows": [
-        0,
-        0
-      ]
-    },
-    {
-      "label": "可训旁路",
-      "rows": [
-        1,
-        1
-      ]
-    }
-  ],
-  "nodes": [
-    {
-      "id": "x",
-      "label": "输入 x",
-      "sub": "[B, T, d]",
-      "at": [
-        0,
-        0
-      ],
-      "shape": "store"
-    },
-    {
-      "id": "w",
-      "label": "底座权重 W",
-      "sub": "k×d，冻结",
-      "at": [
-        1,
-        0
-      ],
-      "span": [
-        2,
-        1
-      ]
-    },
-    {
-      "id": "add",
-      "label": "相加输出",
-      "sub": "Wx + (α/r)BAx",
-      "at": [
-        3,
-        0
-      ],
-      "shape": "round"
-    },
-    {
-      "id": "a",
-      "label": "降维 A",
-      "sub": "r×d，随机初值",
-      "at": [
-        1,
-        1
-      ]
-    },
-    {
-      "id": "b",
-      "label": "升维 B",
-      "sub": "k×r，零初值",
-      "at": [
-        2,
-        1
-      ]
-    }
-  ],
-  "edges": [
-    {
-      "id": "xw",
-      "from": "x",
-      "to": "w"
-    },
-    {
-      "id": "wadd",
-      "from": "w",
-      "to": "add"
-    },
-    {
-      "id": "xa",
-      "from": "x",
-      "to": "a",
-      "route": "vh"
-    },
-    {
-      "id": "ab",
-      "from": "a",
-      "to": "b",
-      "label": "r 维"
-    },
-    {
-      "id": "badd",
-      "from": "b",
-      "to": "add",
-      "label": "×α/r",
-      "route": "vh"
-    }
-  ],
-  "steps": [
-    {
-      "tone": {
-        "w": "muted",
-        "a": "hot",
-        "b": "hot",
-        "add": "ok"
-      },
-      "note": "W 冻结不存梯度与优化器状态；旁路先降到 r 维再升回 k 维，训练完可合并进 W"
-    }
-  ],
-  "static": true
+ "kind": "net",
+ "title": "LoRA：冻结 W₀，只训低秩旁路 A、B",
+ "alt": "x 分两路，冻结的 W₀ 与低秩 A、B 旁路在顶部相加；B 为零初值时旁路输出为 0",
+ "static": true,
+ "items": [
+  {
+   "type": "matrix",
+   "id": "W",
+   "at": [
+    60,
+    140
+   ],
+   "rows": 1,
+   "cols": 1,
+   "cellW": 90,
+   "cellH": 100,
+   "grid": false,
+   "inner": "W₀\nd × k\n冻结",
+   "tone": "muted"
+  },
+  {
+   "type": "box",
+   "id": "A",
+   "at": [
+    240,
+    205
+   ],
+   "w": 80,
+   "h": 45,
+   "shape": "trap-up",
+   "label": "A",
+   "color": 3
+  },
+  {
+   "type": "box",
+   "id": "B",
+   "at": [
+    240,
+    130
+   ],
+   "w": 80,
+   "h": 45,
+   "shape": "trap-down",
+   "label": "B",
+   "color": 4
+  },
+  {
+   "type": "text",
+   "at": [
+    330,
+    152
+   ],
+   "text": "r×k，零初值",
+   "size": 11,
+   "anchor": "start",
+   "tone": "muted"
+  },
+  {
+   "type": "text",
+   "at": [
+    330,
+    232
+   ],
+   "text": "d×r，随机初值",
+   "size": 11,
+   "anchor": "start",
+   "tone": "muted"
+  },
+  {
+   "type": "brace",
+   "from": [
+    345,
+    175
+   ],
+   "to": [
+    345,
+    205
+   ],
+   "side": "right",
+   "label": "r"
+  },
+  {
+   "type": "text",
+   "id": "x",
+   "at": [
+    280,
+    280
+   ],
+   "text": "x",
+   "math": true,
+   "size": 16,
+   "color": 1
+  },
+  {
+   "type": "text",
+   "at": [
+    296,
+    286
+   ],
+   "text": "d",
+   "math": true,
+   "size": 11,
+   "tone": "muted"
+  },
+  {
+   "type": "op",
+   "id": "plus",
+   "at": [
+    280,
+    75
+   ],
+   "sym": "+",
+   "r": 12
+  },
+  {
+   "type": "text",
+   "id": "h",
+   "at": [
+    280,
+    35
+   ],
+   "text": "h",
+   "math": true,
+   "size": 16,
+   "color": 1
+  },
+  {
+   "type": "arrow",
+   "from": "x",
+   "to": "A.bottom"
+  },
+  {
+   "type": "arrow",
+   "from": "A.top",
+   "to": "B.bottom"
+  },
+  {
+   "type": "arrow",
+   "from": "B.top",
+   "to": "plus.bottom"
+  },
+  {
+   "type": "arrow",
+   "from": "plus.top",
+   "to": "h"
+  },
+  {
+   "type": "arrow",
+   "from": "x.left",
+   "to": "W.right",
+   "via": [
+    [
+     200,
+     280
+    ],
+    [
+     200,
+     190
+    ]
+   ]
+  },
+  {
+   "type": "arrow",
+   "from": "W.top",
+   "to": "plus.left",
+   "via": [
+    [
+     105,
+     75
+    ],
+    [
+     268,
+     75
+    ]
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "note": "x 同时走冻结的 W₀ 和 A→B 低秩旁路；B 零初值、A 随机初值"
+  }
+ ]
 }

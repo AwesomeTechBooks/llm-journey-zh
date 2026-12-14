@@ -1,29 +1,781 @@
 {
-  "kind": "flow",
-  "title": "张量并行的两段结构：列切接行切，中间不通信",
-  "alt": "第一层按列切分后各卡独立算激活，直接送入按行切分的第二层，最后只做一次 All-Reduce",
-  "grid": [4, 2],
-  "nodes": [
-    {"id": "x", "label": "输入 X", "sub": "[B, T, d] 复制", "at": [0, 0], "span": [1, 2], "shape": "store"},
-    {"id": "c0", "label": "列切 + GELU", "sub": "Rank 0：W₁ 列片 0", "at": [1, 0], "shape": "box"},
-    {"id": "c1", "label": "列切 + GELU", "sub": "Rank 1–3：W₁ 其余片", "at": [1, 1], "shape": "box"},
-    {"id": "r0", "label": "行切局部乘", "sub": "Rank 0：W₂ 行片 0", "at": [2, 0], "shape": "box"},
-    {"id": "r1", "label": "行切局部乘", "sub": "Rank 1–3：W₂ 其余片", "at": [2, 1], "shape": "box"},
-    {"id": "ar", "label": "All-Reduce", "sub": "求和得完整 Y", "at": [3, 0], "span": [1, 2], "shape": "round"}
-  ],
-  "edges": [
-    {"id": "e1", "from": "x", "to": "c0", "label": "f", "fromSide": "right", "toSide": "left"},
-    {"id": "e2", "from": "x", "to": "c1", "label": "f", "fromSide": "right", "toSide": "left"},
-    {"id": "e3", "from": "c0", "to": "r0", "label": "不通信", "fromSide": "right", "toSide": "left"},
-    {"id": "e4", "from": "c1", "to": "r1", "label": "不通信", "fromSide": "right", "toSide": "left"},
-    {"id": "e5", "from": "r0", "to": "ar", "label": "g", "fromSide": "right", "toSide": "left"},
-    {"id": "e6", "from": "r1", "to": "ar", "label": "g", "fromSide": "right", "toSide": "left"}
-  ],
-  "static": true,
-  "steps": [
-    {
-      "tone": {"c0": "ok", "c1": "ok", "r0": "ok", "r1": "ok", "ar": "hot"},
-      "note": "前向 f 不通信、列切接行切省去中间拼接、末尾 g 做一次 All-Reduce；反向正好相反"
-    }
-  ]
+ "kind": "net",
+ "title": "张量并行：列切接行切，末尾一次 All-Reduce",
+ "alt": "X 复制到 4 张卡，W₁ 按列切、W₂ 按行切，各卡算局部结果后一次 All-Reduce 求和",
+ "static": true,
+ "items": [
+  {
+   "type": "text",
+   "at": [
+    20,
+    8
+   ],
+   "text": "X 复制到 4 张卡；W₁ 列切、W₂ 行切",
+   "size": 11,
+   "anchor": "start"
+  },
+  {
+   "type": "group",
+   "at": [
+    15,
+    15
+   ],
+   "w": 145,
+   "h": 280,
+   "label": "卡 0",
+   "color": 2
+  },
+  {
+   "type": "group",
+   "at": [
+    170,
+    15
+   ],
+   "w": 145,
+   "h": 280,
+   "label": "卡 1",
+   "color": 3
+  },
+  {
+   "type": "group",
+   "at": [
+    325,
+    15
+   ],
+   "w": 145,
+   "h": 280,
+   "label": "卡 2",
+   "color": 4
+  },
+  {
+   "type": "group",
+   "at": [
+    480,
+    15
+   ],
+   "w": 145,
+   "h": 280,
+   "label": "卡 3",
+   "color": 5
+  },
+  {
+   "type": "matrix",
+   "id": "x0",
+   "at": [
+    63,
+    36
+   ],
+   "rows": 3,
+   "cols": 1,
+   "cellW": 14,
+   "cellH": 14,
+   "values": [
+    [
+     0.5
+    ],
+    [
+     0.5
+    ],
+    [
+     0.5
+    ]
+   ],
+   "color": 1
+  },
+  {
+   "type": "matrix",
+   "id": "w10",
+   "at": [
+    77,
+    100
+   ],
+   "rows": 3,
+   "cols": 1,
+   "cellW": 14,
+   "cellH": 14,
+   "values": [
+    [
+     0.4
+    ],
+    [
+     0.4
+    ],
+    [
+     0.4
+    ]
+   ],
+   "color": 2
+  },
+  {
+   "type": "box",
+   "id": "g0",
+   "at": [
+    45,
+    146
+   ],
+   "w": 85,
+   "h": 26,
+   "label": "GELU"
+  },
+  {
+   "type": "matrix",
+   "id": "w20",
+   "at": [
+    65,
+    189
+   ],
+   "rows": 1,
+   "cols": 3,
+   "cellW": 14,
+   "cellH": 14,
+   "values": [
+    [
+     0.4,
+     0.4,
+     0.4
+    ]
+   ],
+   "color": 2
+  },
+  {
+   "type": "matrix",
+   "id": "y0",
+   "at": [
+    63,
+    238
+   ],
+   "rows": 3,
+   "cols": 1,
+   "cellW": 14,
+   "cellH": 14,
+   "values": [
+    [
+     0.5
+    ],
+    [
+     0.5
+    ],
+    [
+     0.5
+    ]
+   ],
+   "color": 1
+  },
+  {
+   "type": "text",
+   "at": [
+    55,
+    57
+   ],
+   "text": "X",
+   "size": 12,
+   "anchor": "end"
+  },
+  {
+   "type": "text",
+   "at": [
+    117,
+    251
+   ],
+   "text": "Yᵢ",
+   "size": 12,
+   "anchor": "start"
+  },
+  {
+   "type": "matrix",
+   "id": "x1",
+   "at": [
+    218,
+    36
+   ],
+   "rows": 3,
+   "cols": 1,
+   "cellW": 14,
+   "cellH": 14,
+   "values": [
+    [
+     0.5
+    ],
+    [
+     0.5
+    ],
+    [
+     0.5
+    ]
+   ],
+   "color": 1
+  },
+  {
+   "type": "matrix",
+   "id": "w11",
+   "at": [
+    232,
+    100
+   ],
+   "rows": 3,
+   "cols": 1,
+   "cellW": 14,
+   "cellH": 14,
+   "values": [
+    [
+     0.4
+    ],
+    [
+     0.4
+    ],
+    [
+     0.4
+    ]
+   ],
+   "color": 3
+  },
+  {
+   "type": "box",
+   "id": "g1",
+   "at": [
+    200,
+    146
+   ],
+   "w": 85,
+   "h": 26,
+   "label": "GELU"
+  },
+  {
+   "type": "matrix",
+   "id": "w21",
+   "at": [
+    220,
+    189
+   ],
+   "rows": 1,
+   "cols": 3,
+   "cellW": 14,
+   "cellH": 14,
+   "values": [
+    [
+     0.4,
+     0.4,
+     0.4
+    ]
+   ],
+   "color": 3
+  },
+  {
+   "type": "matrix",
+   "id": "y1",
+   "at": [
+    218,
+    238
+   ],
+   "rows": 3,
+   "cols": 1,
+   "cellW": 14,
+   "cellH": 14,
+   "values": [
+    [
+     0.5
+    ],
+    [
+     0.5
+    ],
+    [
+     0.5
+    ]
+   ],
+   "color": 1
+  },
+  {
+   "type": "text",
+   "at": [
+    210,
+    57
+   ],
+   "text": "X",
+   "size": 12,
+   "anchor": "end"
+  },
+  {
+   "type": "text",
+   "at": [
+    272,
+    251
+   ],
+   "text": "Yᵢ",
+   "size": 12,
+   "anchor": "start"
+  },
+  {
+   "type": "matrix",
+   "id": "x2",
+   "at": [
+    373,
+    36
+   ],
+   "rows": 3,
+   "cols": 1,
+   "cellW": 14,
+   "cellH": 14,
+   "values": [
+    [
+     0.5
+    ],
+    [
+     0.5
+    ],
+    [
+     0.5
+    ]
+   ],
+   "color": 1
+  },
+  {
+   "type": "matrix",
+   "id": "w12",
+   "at": [
+    387,
+    100
+   ],
+   "rows": 3,
+   "cols": 1,
+   "cellW": 14,
+   "cellH": 14,
+   "values": [
+    [
+     0.4
+    ],
+    [
+     0.4
+    ],
+    [
+     0.4
+    ]
+   ],
+   "color": 4
+  },
+  {
+   "type": "box",
+   "id": "g2",
+   "at": [
+    355,
+    146
+   ],
+   "w": 85,
+   "h": 26,
+   "label": "GELU"
+  },
+  {
+   "type": "matrix",
+   "id": "w22",
+   "at": [
+    375,
+    189
+   ],
+   "rows": 1,
+   "cols": 3,
+   "cellW": 14,
+   "cellH": 14,
+   "values": [
+    [
+     0.4,
+     0.4,
+     0.4
+    ]
+   ],
+   "color": 4
+  },
+  {
+   "type": "matrix",
+   "id": "y2",
+   "at": [
+    373,
+    238
+   ],
+   "rows": 3,
+   "cols": 1,
+   "cellW": 14,
+   "cellH": 14,
+   "values": [
+    [
+     0.5
+    ],
+    [
+     0.5
+    ],
+    [
+     0.5
+    ]
+   ],
+   "color": 1
+  },
+  {
+   "type": "text",
+   "at": [
+    365,
+    57
+   ],
+   "text": "X",
+   "size": 12,
+   "anchor": "end"
+  },
+  {
+   "type": "text",
+   "at": [
+    427,
+    251
+   ],
+   "text": "Yᵢ",
+   "size": 12,
+   "anchor": "start"
+  },
+  {
+   "type": "matrix",
+   "id": "x3",
+   "at": [
+    528,
+    36
+   ],
+   "rows": 3,
+   "cols": 1,
+   "cellW": 14,
+   "cellH": 14,
+   "values": [
+    [
+     0.5
+    ],
+    [
+     0.5
+    ],
+    [
+     0.5
+    ]
+   ],
+   "color": 1
+  },
+  {
+   "type": "matrix",
+   "id": "w13",
+   "at": [
+    542,
+    100
+   ],
+   "rows": 3,
+   "cols": 1,
+   "cellW": 14,
+   "cellH": 14,
+   "values": [
+    [
+     0.4
+    ],
+    [
+     0.4
+    ],
+    [
+     0.4
+    ]
+   ],
+   "color": 5
+  },
+  {
+   "type": "box",
+   "id": "g3",
+   "at": [
+    510,
+    146
+   ],
+   "w": 85,
+   "h": 26,
+   "label": "GELU"
+  },
+  {
+   "type": "matrix",
+   "id": "w23",
+   "at": [
+    530,
+    189
+   ],
+   "rows": 1,
+   "cols": 3,
+   "cellW": 14,
+   "cellH": 14,
+   "values": [
+    [
+     0.4,
+     0.4,
+     0.4
+    ]
+   ],
+   "color": 5
+  },
+  {
+   "type": "matrix",
+   "id": "y3",
+   "at": [
+    528,
+    238
+   ],
+   "rows": 3,
+   "cols": 1,
+   "cellW": 14,
+   "cellH": 14,
+   "values": [
+    [
+     0.5
+    ],
+    [
+     0.5
+    ],
+    [
+     0.5
+    ]
+   ],
+   "color": 1
+  },
+  {
+   "type": "text",
+   "at": [
+    520,
+    57
+   ],
+   "text": "X",
+   "size": 12,
+   "anchor": "end"
+  },
+  {
+   "type": "text",
+   "at": [
+    582,
+    251
+   ],
+   "text": "Yᵢ",
+   "size": 12,
+   "anchor": "start"
+  },
+  {
+   "type": "arrow",
+   "from": "x0.bottom",
+   "to": "w10.top"
+  },
+  {
+   "type": "arrow",
+   "from": "w10.bottom",
+   "to": "g0.top"
+  },
+  {
+   "type": "arrow",
+   "from": "g0.bottom",
+   "to": "w20.top"
+  },
+  {
+   "type": "arrow",
+   "from": "w20.bottom",
+   "to": "y0.top"
+  },
+  {
+   "type": "arrow",
+   "from": "y0.bottom",
+   "to": [
+    84,
+    315
+   ]
+  },
+  {
+   "type": "arrow",
+   "from": "x1.bottom",
+   "to": "w11.top"
+  },
+  {
+   "type": "arrow",
+   "from": "w11.bottom",
+   "to": "g1.top"
+  },
+  {
+   "type": "arrow",
+   "from": "g1.bottom",
+   "to": "w21.top"
+  },
+  {
+   "type": "arrow",
+   "from": "w21.bottom",
+   "to": "y1.top"
+  },
+  {
+   "type": "arrow",
+   "from": "y1.bottom",
+   "to": [
+    239,
+    315
+   ]
+  },
+  {
+   "type": "arrow",
+   "from": "x2.bottom",
+   "to": "w12.top"
+  },
+  {
+   "type": "arrow",
+   "from": "w12.bottom",
+   "to": "g2.top"
+  },
+  {
+   "type": "arrow",
+   "from": "g2.bottom",
+   "to": "w22.top"
+  },
+  {
+   "type": "arrow",
+   "from": "w22.bottom",
+   "to": "y2.top"
+  },
+  {
+   "type": "arrow",
+   "from": "y2.bottom",
+   "to": [
+    394,
+    315
+   ]
+  },
+  {
+   "type": "arrow",
+   "from": "x3.bottom",
+   "to": "w13.top"
+  },
+  {
+   "type": "arrow",
+   "from": "w13.bottom",
+   "to": "g3.top"
+  },
+  {
+   "type": "arrow",
+   "from": "g3.bottom",
+   "to": "w23.top"
+  },
+  {
+   "type": "arrow",
+   "from": "w23.bottom",
+   "to": "y3.top"
+  },
+  {
+   "type": "arrow",
+   "from": "y3.bottom",
+   "to": [
+    549,
+    315
+   ]
+  },
+  {
+   "type": "box",
+   "id": "ar",
+   "at": [
+    50,
+    315
+   ],
+   "w": 570,
+   "h": 26,
+   "shape": "round",
+   "label": "All-Reduce 求和",
+   "tone": "hot"
+  },
+  {
+   "type": "text",
+   "id": "yout",
+   "at": [
+    660,
+    328
+   ],
+   "text": "Y",
+   "math": true,
+   "size": 15,
+   "color": 1
+  },
+  {
+   "type": "arrow",
+   "from": "ar.right",
+   "to": "yout"
+  },
+  {
+   "type": "text",
+   "at": [
+    110,
+    118
+   ],
+   "text": "W₁ 列 0",
+   "size": 12,
+   "anchor": "start"
+  },
+  {
+   "type": "text",
+   "at": [
+    110,
+    211
+   ],
+   "text": "W₂ 行 0",
+   "size": 12,
+   "anchor": "start"
+  },
+  {
+   "type": "text",
+   "at": [
+    265,
+    118
+   ],
+   "text": "W₁ 列 1",
+   "size": 12,
+   "anchor": "start"
+  },
+  {
+   "type": "text",
+   "at": [
+    265,
+    211
+   ],
+   "text": "W₂ 行 1",
+   "size": 12,
+   "anchor": "start"
+  },
+  {
+   "type": "text",
+   "at": [
+    420,
+    118
+   ],
+   "text": "W₁ 列 2",
+   "size": 12,
+   "anchor": "start"
+  },
+  {
+   "type": "text",
+   "at": [
+    420,
+    211
+   ],
+   "text": "W₂ 行 2",
+   "size": 12,
+   "anchor": "start"
+  },
+  {
+   "type": "text",
+   "at": [
+    575,
+    118
+   ],
+   "text": "W₁ 列 3",
+   "size": 12,
+   "anchor": "start"
+  },
+  {
+   "type": "text",
+   "at": [
+    575,
+    211
+   ],
+   "text": "W₂ 行 3",
+   "size": 12,
+   "anchor": "start"
+  }
+ ],
+ "steps": [
+  {
+   "note": "X 复制到 4 张卡；W₁ 列切后各卡独立 GELU，W₂ 行切后只做一次 All-Reduce"
+  }
+ ]
 }

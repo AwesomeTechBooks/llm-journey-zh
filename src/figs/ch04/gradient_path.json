@@ -1,157 +1,451 @@
 {
-  "kind": "flow",
-  "title": "梯度沿时间往回走：每步乘一次 W",
-  "alt": "损失在最后一步，梯度从 h_T 往回传，每退一步都要乘一次循环权重和 tanh 的导数",
-  "grid": [
-    3,
-    2
-  ],
-  "nodes": [
-    {
-      "id": "h0",
-      "label": "h₁",
-      "sub": "开头",
-      "at": [
-        0,
-        0
-      ],
-      "shape": "round"
-    },
-    {
-      "id": "h1",
-      "label": "h₂",
-      "at": [
-        1,
-        0
-      ],
-      "shape": "round"
-    },
-    {
-      "id": "h2",
-      "label": "…",
-      "at": [
-        2,
-        0
-      ],
-      "shape": "round"
-    },
-    {
-      "id": "h3",
-      "label": "h(T−1)",
-      "at": [
-        1,
-        1
-      ],
-      "shape": "round"
-    },
-    {
-      "id": "h4",
-      "label": "h(T)",
-      "sub": "结尾",
-      "at": [
-        0,
-        1
-      ],
-      "shape": "round"
-    }
-  ],
-  "edges": [
-    {
-      "id": "e4",
-      "from": "h4",
-      "to": "h3",
-      "label": "×W"
-    },
-    {
-      "id": "e3",
-      "from": "h3",
-      "to": "h2",
-      "label": "×W"
-    },
-    {
-      "id": "e2",
-      "from": "h2",
-      "to": "h1",
-      "label": "×W"
-    },
-    {
-      "id": "e1",
-      "from": "h1",
-      "to": "h0",
-      "label": "×W"
-    }
-  ],
+  "kind": "net",
+  "title": "梯度沿时间往回走：每步乘一次 W（示意）",
+  "alt": "损失在最后一步；梯度从最后一个状态往回传，每退一步乘一次含 W 的雅可比，越来越弱",
   "steps": [
     {
-      "hi": [
-        "h4"
-      ],
-      "tone": {
-        "h4": "hot"
-      },
-      "note": "损失只在最后一步 <eos> 算，梯度从 h_T 开始"
+      "note": "展开链有五个状态；真实的 L=80 有八十一个，这里只画五个"
     },
     {
-      "token": [
-        {
-          "edge": "e4",
-          "label": "梯度"
-        }
-      ],
-      "hi": [
+      "note": "损失只挂在最后一步，梯度从这里出发，最强",
+      "focus": [
         "h4",
-        "h3"
-      ],
-      "note": "往回退一步：乘一次 W 和 tanh 的导数"
+        "h5",
+        "g5",
+        "b45",
+        "L",
+        "n4",
+        "n5",
+        "sg5",
+        "glabel"
+      ]
     },
     {
-      "token": [
-        {
-          "edge": "e3",
-          "label": "梯度"
-        }
-      ],
-      "hi": [
+      "note": "退一步乘一次雅可比矩阵，其中含循环权重 W",
+      "focus": [
         "h3",
-        "h2"
-      ],
-      "note": "再退一步，又乘一次；距离越远，连乘越长"
+        "h4",
+        "g4",
+        "g5",
+        "b34",
+        "b45",
+        "n3",
+        "n4",
+        "sg4",
+        "sg5",
+        "glabel"
+      ]
     },
     {
-      "token": [
-        {
-          "edge": "e2",
-          "label": "梯度"
-        }
-      ],
-      "hi": [
+      "note": "再退一步又乘一次；梯度已经弱了一半多",
+      "focus": [
         "h2",
-        "h1"
-      ],
-      "note": "乘到第 40 步、第 80 步，梯度可能已经小到看不见"
+        "h3",
+        "g3",
+        "g4",
+        "g5",
+        "b23",
+        "b34",
+        "n2",
+        "n3",
+        "sg3",
+        "sg4",
+        "sg5",
+        "glabel"
+      ]
     },
     {
-      "token": [
-        {
-          "edge": "e1",
-          "label": "梯度"
-        }
-      ],
-      "hi": [
+      "note": "越往前越淡：连乘几十次就可能小到看不见",
+      "focus": [
         "h1",
-        "h0"
-      ],
-      "note": "走到开头；每多隔一个字，就多一次矩阵乘"
+        "h2",
+        "g2",
+        "g3",
+        "g4",
+        "g5",
+        "b12",
+        "b23",
+        "n1",
+        "n2",
+        "sg2",
+        "sg3",
+        "sg4",
+        "sg5",
+        "glabel"
+      ]
     },
     {
-      "hi": [
-        "h0"
-      ],
-      "tone": {
-        "h0": "bad"
-      },
-      "note": "这就是“能走多远”的问题：连乘几十次，指数衰减或爆炸"
+      "note": "走到开头；每多隔一个字，就多一次矩阵乘"
     }
   ],
-  "static": false
+  "items": [
+    {
+      "type": "text",
+      "id": "L",
+      "at": [
+        600,
+        74
+      ],
+      "text": "L",
+      "math": true,
+      "size": 14,
+      "color": 4
+    },
+    {
+      "type": "arrow",
+      "id": "eL",
+      "from": "h5.top",
+      "to": "L",
+      "color": 4
+    },
+    {
+      "type": "text",
+      "id": "h1",
+      "at": [
+        80,
+        130
+      ],
+      "text": "h_1",
+      "math": true,
+      "size": 13
+    },
+    {
+      "type": "text",
+      "id": "h2",
+      "at": [
+        210,
+        130
+      ],
+      "text": "h_2",
+      "math": true,
+      "size": 13
+    },
+    {
+      "type": "text",
+      "id": "h3",
+      "at": [
+        340,
+        130
+      ],
+      "text": "h_3",
+      "math": true,
+      "size": 13
+    },
+    {
+      "type": "text",
+      "id": "h4",
+      "at": [
+        470,
+        130
+      ],
+      "text": "h_4",
+      "math": true,
+      "size": 13
+    },
+    {
+      "type": "text",
+      "id": "h5",
+      "at": [
+        600,
+        130
+      ],
+      "text": "h_5",
+      "math": true,
+      "size": 13
+    },
+    {
+      "type": "circle",
+      "at": [
+        80,
+        130
+      ],
+      "r": 18,
+      "color": 1,
+      "id": "n1"
+    },
+    {
+      "type": "circle",
+      "at": [
+        210,
+        130
+      ],
+      "r": 18,
+      "color": 1,
+      "id": "n2"
+    },
+    {
+      "type": "circle",
+      "at": [
+        340,
+        130
+      ],
+      "r": 18,
+      "color": 1,
+      "id": "n3"
+    },
+    {
+      "type": "circle",
+      "at": [
+        470,
+        130
+      ],
+      "r": 18,
+      "color": 1,
+      "id": "n4"
+    },
+    {
+      "type": "circle",
+      "at": [
+        600,
+        130
+      ],
+      "r": 18,
+      "color": 1,
+      "id": "n5"
+    },
+    {
+      "type": "arrow",
+      "id": "e12",
+      "from": "n1",
+      "to": "n2",
+      "label": "∂h_2/∂h_1=W^T",
+      "math": true,
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "id": "e23",
+      "from": "n2",
+      "to": "n3",
+      "label": "∂h_3/∂h_2=W^T",
+      "math": true,
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "id": "e34",
+      "from": "n3",
+      "to": "n4",
+      "label": "∂h_4/∂h_3=W^T",
+      "math": true,
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "id": "e45",
+      "from": "n4",
+      "to": "n5",
+      "label": "∂h_5/∂h_4=W^T",
+      "math": true,
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "id": "b45",
+      "from": "h5.bottom",
+      "to": "h4.bottom",
+      "label": "×W",
+      "math": true,
+      "dashed": true,
+      "color": 2,
+      "step": 1
+    },
+    {
+      "type": "arrow",
+      "id": "b34",
+      "from": "h4.bottom",
+      "to": "h3.bottom",
+      "label": "×W",
+      "math": true,
+      "dashed": true,
+      "color": 2,
+      "step": 2
+    },
+    {
+      "type": "arrow",
+      "id": "b23",
+      "from": "h3.bottom",
+      "to": "h2.bottom",
+      "label": "×W",
+      "math": true,
+      "dashed": true,
+      "color": 2,
+      "step": 3
+    },
+    {
+      "type": "arrow",
+      "id": "b12",
+      "from": "h2.bottom",
+      "to": "h1.bottom",
+      "label": "×W",
+      "math": true,
+      "dashed": true,
+      "color": 2,
+      "step": 4
+    },
+    {
+      "type": "arrow",
+      "id": "sg5",
+      "from": "n5.bottom",
+      "to": "g5.top",
+      "dashed": true,
+      "color": 2,
+      "step": 1
+    },
+    {
+      "type": "matrix",
+      "id": "g5",
+      "at": [
+        580,
+        198
+      ],
+      "rows": 1,
+      "cols": 1,
+      "cellW": 40,
+      "cellH": 26,
+      "values": [
+        [
+          1.0
+        ]
+      ],
+      "tone": "bad",
+      "step": 1
+    },
+    {
+      "type": "arrow",
+      "id": "sg4",
+      "from": "n4.bottom",
+      "to": "g4.top",
+      "dashed": true,
+      "color": 2,
+      "step": 2
+    },
+    {
+      "type": "matrix",
+      "id": "g4",
+      "at": [
+        450,
+        198
+      ],
+      "rows": 1,
+      "cols": 1,
+      "cellW": 40,
+      "cellH": 26,
+      "values": [
+        [
+          0.55
+        ]
+      ],
+      "tone": "bad",
+      "step": 2
+    },
+    {
+      "type": "arrow",
+      "id": "sg3",
+      "from": "n3.bottom",
+      "to": "g3.top",
+      "dashed": true,
+      "color": 2,
+      "step": 3
+    },
+    {
+      "type": "matrix",
+      "id": "g3",
+      "at": [
+        320,
+        198
+      ],
+      "rows": 1,
+      "cols": 1,
+      "cellW": 40,
+      "cellH": 26,
+      "values": [
+        [
+          0.3
+        ]
+      ],
+      "tone": "bad",
+      "step": 3
+    },
+    {
+      "type": "arrow",
+      "id": "sg2",
+      "from": "n2.bottom",
+      "to": "g2.top",
+      "dashed": true,
+      "color": 2,
+      "step": 4
+    },
+    {
+      "type": "matrix",
+      "id": "g2",
+      "at": [
+        190,
+        198
+      ],
+      "rows": 1,
+      "cols": 1,
+      "cellW": 40,
+      "cellH": 26,
+      "values": [
+        [
+          0.16
+        ]
+      ],
+      "tone": "bad",
+      "step": 4
+    },
+    {
+      "type": "arrow",
+      "id": "sg1",
+      "from": "n1.bottom",
+      "to": "g1.top",
+      "dashed": true,
+      "color": 2,
+      "step": 5
+    },
+    {
+      "type": "matrix",
+      "id": "g1",
+      "at": [
+        60,
+        198
+      ],
+      "rows": 1,
+      "cols": 1,
+      "cellW": 40,
+      "cellH": 26,
+      "values": [
+        [
+          0.09
+        ]
+      ],
+      "tone": "bad",
+      "step": 5
+    },
+    {
+      "type": "text",
+      "at": [
+        24,
+        236
+      ],
+      "text": "梯度 ∂L/∂h_t",
+      "math": true,
+      "size": 12,
+      "anchor": "start",
+      "id": "glabel",
+      "step": 1
+    },
+    {
+      "type": "text",
+      "at": [
+        24,
+        270
+      ],
+      "text": "越往前越淡",
+      "size": 11,
+      "anchor": "start",
+      "step": 5
+    }
+  ]
 }

@@ -25,6 +25,8 @@
     --ccfig-row: #f1f0ec;
     --ccfig-grid: #e1e0d9;
     --ccfig-line: #52514e;
+    --ccfig-mask: #d9d8d2;
+    --ccfig-math: "Latin Modern Math", "STIX Two Math", "Times New Roman", serif;
     --ccfig-mono: var(--mono-font, "Source Code Pro", Consolas, monospace);
 }
 
@@ -67,6 +69,7 @@ html.ayu {
     --ccfig-row: #242423;
     --ccfig-grid: #2c2c2a;
     --ccfig-line: #c3c2b7;
+    --ccfig-mask: #454543;
 }
 
 /* SVG 文字的默认颜色。:where() 把优先级压到 (0,0,1)，各元素自己的 fill 规则照样生效。 */
@@ -766,4 +769,197 @@ html.ayu {
 .ccfig-note-hint {
     opacity: 0.7;
     font-size: 0.82em;
+}
+
+/* ------------------------------------------------------------------ */
+/* net：按坐标摆放的矩阵、神经元、层和箭头                              */
+/* ------------------------------------------------------------------ */
+
+.ccfig-net-dim {
+    opacity: 0.3;
+}
+
+.ccfig-net-cell {
+    fill: var(--ccfig-bg);
+    stroke: var(--ccfig-grid);
+    stroke-width: 0.8;
+}
+
+.ccfig-net-fill {
+    fill: var(--ccfig-c, var(--ccfig-tone-color, var(--ccfig-c1)));
+}
+
+/* 填了色的格子用底色描边：浅色主题是白缝，深色主题是黑缝，两种主题都分得清格子 */
+.ccfig-net-cell.ccfig-net-fill {
+    stroke: var(--ccfig-bg);
+    stroke-width: 1;
+}
+
+.ccfig-net-cell.ccfig-net-fill.ccfig-net-faint {
+    stroke: var(--ccfig-grid);
+    stroke-width: 0.8;
+}
+
+.ccfig-net-on-fill {
+    /* 深色格子上的字：两种主题都用白字（深色主题的底色是黑，压在红、蓝格子上看不清） */
+    fill: #ffffff;
+    font-weight: 600;
+}
+
+.ccfig-net-mask {
+    fill: var(--ccfig-mask);
+    fill-opacity: 0.82;
+    stroke: none;
+}
+
+.ccfig-net-mask-line {
+    stroke: var(--ccfig-weak);
+    stroke-width: 0.8;
+}
+
+.ccfig-net-highlight {
+    fill: none;
+    stroke: var(--ccfig-tone-color, var(--ccfig-c1));
+    stroke-width: 2;
+}
+
+.ccfig-net-neuron {
+    fill: var(--ccfig-bg);
+    stroke: var(--ccfig-c, var(--ccfig-tone-color, var(--ccfig-c1)));
+    stroke-width: 1.4;
+}
+
+.ccfig-net-box {
+    fill: var(--ccfig-c, var(--ccfig-tone-color, var(--ccfig-c1)));
+    fill-opacity: 0.18;
+    stroke: var(--ccfig-c, var(--ccfig-tone-color, var(--ccfig-c1)));
+    stroke-width: 1.2;
+}
+
+.ccfig-net-op {
+    fill: var(--ccfig-bg);
+    stroke: var(--ccfig-c, var(--ccfig-tone-color, var(--ccfig-c1)));
+    stroke-width: 1.2;
+}
+
+.ccfig-net-op-text {
+    font-weight: 600;
+}
+
+.ccfig-net-dense {
+    fill: none;
+    stroke: var(--ccfig-c, var(--ccfig-tone-color, var(--ccfig-weak)));
+    stroke-width: 0.6;
+    opacity: 0.5;
+}
+
+.ccfig-net-arrow {
+    fill: none;
+    stroke: var(--ccfig-c, var(--ccfig-tone-color, var(--ccfig-line)));
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.ccfig-net-arrowhead {
+    fill: var(--ccfig-c, var(--ccfig-tone-color, var(--ccfig-line)));
+}
+
+.ccfig-net-arrow-label-bg {
+    fill: var(--ccfig-bg);
+    fill-opacity: 0.9;
+    stroke: none;
+}
+
+.ccfig-svg text.ccfig-net-arrow-label {
+    fill: var(--ccfig-muted);
+    font-weight: 400;
+}
+
+/* 层方块：主标签用本色加粗，副标签用正文弱色、不加粗 */
+.ccfig-svg text.ccfig-net-box-label {
+    font-weight: 600;
+}
+
+.ccfig-svg text.ccfig-net-box-sub {
+    fill: var(--ccfig-muted);
+    font-weight: 400;
+}
+
+.ccfig-net-brace {
+    fill: none;
+    stroke: var(--ccfig-c, var(--ccfig-tone-color, var(--ccfig-muted)));
+    stroke-width: 1;
+}
+
+.ccfig-net-circle {
+    fill: none;
+    stroke: var(--ccfig-c, var(--ccfig-tone-color, var(--ccfig-line)));
+    stroke-width: 1.2;
+}
+
+.ccfig-net-group {
+    fill: var(--ccfig-box);
+    fill-opacity: 0.42;
+    stroke: var(--ccfig-c, var(--ccfig-tone-color, var(--ccfig-grid)));
+    stroke-width: 1;
+    stroke-dasharray: 5 4;
+}
+
+.ccfig-net-group-label {
+    fill: var(--ccfig-weak);
+}
+
+.ccfig-net-group-note {
+    fill: var(--ccfig-muted);
+}
+
+.ccfig-net-label {
+    fill: var(--ccfig-muted);
+}
+
+.ccfig-net-title {
+    fill: var(--ccfig-text);
+    font-weight: 600;
+}
+
+.ccfig-net-sub {
+    fill: var(--ccfig-muted);
+}
+
+.ccfig-net-skip {
+    fill: var(--ccfig-weak);
+}
+
+.ccfig-net-text {
+    fill: var(--ccfig-text);
+}
+
+.ccfig-net-bold {
+    font-weight: 700;
+}
+
+.ccfig-net-colored.ccfig-c1,
+.ccfig-net-colored.ccfig-c2,
+.ccfig-net-colored.ccfig-c3,
+.ccfig-net-colored.ccfig-c4,
+.ccfig-net-colored.ccfig-c5,
+.ccfig-net-colored.ccfig-c6,
+.ccfig-net-colored.ccfig-c7,
+.ccfig-net-colored.ccfig-c8,
+.ccfig-net-colored.ccfig-tone-ok,
+.ccfig-net-colored.ccfig-tone-wait,
+.ccfig-net-colored.ccfig-tone-bad,
+.ccfig-net-colored.ccfig-tone-hot,
+.ccfig-net-colored.ccfig-tone-muted {
+    fill: var(--ccfig-c, var(--ccfig-tone-color, var(--ccfig-text)));
+}
+
+.ccfig-net-math {
+    font-family: var(--ccfig-math);
+}
+
+.ccfig-net-block {
+    fill: var(--ccfig-c, var(--ccfig-tone-color, var(--ccfig-c1)));
+    stroke: var(--ccfig-c, var(--ccfig-tone-color, var(--ccfig-c1)));
+    stroke-width: 1;
 }

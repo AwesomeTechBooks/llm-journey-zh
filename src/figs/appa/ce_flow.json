@@ -1,26 +1,173 @@
 {
-  "kind": "flow",
-  "title": "从 logits 到交叉熵和困惑度",
-  "alt": "logits 经 softmax 变成概率分布，只取正确类那一项算 -log p，批量平均后取指数就是困惑度",
-  "grid": [4, 2],
-  "nodes": [
-    {"id": "z", "label": "logits z", "sub": "词表 V 个分数", "at": [0, 0], "shape": "store"},
-    {"id": "sm", "label": "softmax", "sub": "归一化成概率 p", "at": [1, 0], "shape": "box"},
-    {"id": "ce", "label": "取 -log p(y)", "sub": "只罚正确类概率低", "at": [2, 0], "shape": "box"},
-    {"id": "ppl", "label": "平均与困惑度", "sub": "PPL = exp(平均 L)", "at": [3, 0], "shape": "store"},
-    {"id": "y", "label": "正确标签 y", "sub": "真实类别索引", "at": [2, 1], "shape": "store"}
-  ],
-  "edges": [
-    {"id": "e1", "from": "z", "to": "sm", "label": "分数"},
-    {"id": "e2", "from": "sm", "to": "ce", "label": "概率 p"},
-    {"id": "e3", "from": "y", "to": "ce", "fromSide": "top", "toSide": "bottom", "label": "索引 y"},
-    {"id": "e4", "from": "ce", "to": "ppl", "label": "批量平均"}
-  ],
-  "steps": [
-    {
-      "tone": {"ce": "hot", "ppl": "ok"},
-      "note": "logits 经 softmax 得概率，按 y 取 -log p(y)，平均后取 exp 得困惑度"
-    }
-  ],
-  "static": true
+ "kind": "net",
+ "title": "从 logits 到交叉熵和困惑度（示意）",
+ "alt": "softmax 后只取正确标签那一格算 −log p(y)，批量平均再取指数得 PPL",
+ "items": [
+  {
+   "type": "matrix",
+   "id": "z",
+   "at": [
+    20,
+    60
+   ],
+   "rows": 1,
+   "cols": 5,
+   "cellW": 32,
+   "cellH": 22,
+   "skipCols": [
+    2
+   ],
+   "text": [
+    [
+     "2.0",
+     "0.6",
+     "",
+     "0.3",
+     "−0.4"
+    ]
+   ],
+   "values": [
+    [
+     0.9,
+     0.5,
+     null,
+     0.3,
+     0.1
+    ]
+   ],
+   "color": 1,
+   "label": "logits z",
+   "sub": "1 × V"
+  },
+  {
+   "type": "arrow",
+   "from": "z.right",
+   "to": "p.left"
+  },
+  {
+   "type": "matrix",
+   "id": "p",
+   "at": [
+    225,
+    60
+   ],
+   "rows": 1,
+   "cols": 5,
+   "cellW": 32,
+   "cellH": 22,
+   "skipCols": [
+    2
+   ],
+   "text": [
+    [
+     "0.55",
+     "0.14",
+     "",
+     "0.08",
+     "0.03"
+    ]
+   ],
+   "values": [
+    [
+     0.55,
+     0.14,
+     null,
+     0.08,
+     0.03
+    ]
+   ],
+   "tone": "bad",
+   "highlight": {
+    "cells": [
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "label": "softmax(z)",
+   "sub": "1 × V"
+  },
+  {
+   "type": "text",
+   "at": [
+    225,
+    112
+   ],
+   "text": "y 命中这一格",
+   "size": 11,
+   "anchor": "start"
+  },
+  {
+   "type": "arrow",
+   "from": "p.right",
+   "to": "ce.left"
+  },
+  {
+   "type": "box",
+   "id": "ce",
+   "at": [
+    405,
+    52
+   ],
+   "w": 80,
+   "h": 36,
+   "label": "−log p(y)",
+   "sub": "只取 y",
+   "color": 4
+  },
+  {
+   "type": "text",
+   "at": [
+    510,
+    40
+   ],
+   "text": "L = 0.60",
+   "size": 12,
+   "math": true
+  },
+  {
+   "type": "arrow",
+   "from": "ce.right",
+   "to": "avg.left"
+  },
+  {
+   "type": "box",
+   "id": "avg",
+   "at": [
+    555,
+    52
+   ],
+   "w": 70,
+   "h": 36,
+   "label": "批量平均",
+   "sub": "N 条",
+   "color": 3
+  },
+  {
+   "type": "arrow",
+   "from": "avg.bottom",
+   "to": [
+    590,
+    112
+   ]
+  },
+  {
+   "type": "text",
+   "at": [
+    590,
+    128
+   ],
+   "text": "PPL = e^{0.60} ≈ 1.82",
+   "size": 12,
+   "math": true,
+   "id": "ppl"
+  }
+ ],
+ "steps": [
+  {
+   "note": "示意值：p(y)=0.55；批量平均后取指数得 PPL"
+  }
+ ],
+ "static": true
 }

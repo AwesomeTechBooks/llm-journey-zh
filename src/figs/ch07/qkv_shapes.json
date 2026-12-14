@@ -1,27 +1,517 @@
 {
-  "kind": "flow",
-  "title": "自注意力：一句话内部的 Q、K、V",
-  "alt": "同一句话的每个位置都投影出 Q、K、V，两两打分后按权重加权求和，整句一次算完",
-  "grid": [3, 3],
-  "nodes": [
-    {"id": "x", "label": "输入 x", "sub": "每个字一个向量 [B,T,d]", "at": [0, 1], "shape": "store"},
-    {"id": "q", "label": "Q = xWq", "sub": "[B,H,T,hd]", "at": [1, 0]},
-    {"id": "k", "label": "K = xWk", "sub": "[B,H,T,hd]", "at": [1, 1]},
-    {"id": "v", "label": "V = xWv", "sub": "[B,H,T,hd]", "at": [1, 2]},
-    {"id": "s", "label": "QKᵀ/√hd", "sub": "分数 [B,H,T,T]", "at": [2, 0]},
-    {"id": "o", "label": "softmax 后乘 V", "sub": "输出 [B,T,d]", "at": [2, 2]}
-  ],
-  "edges": [
-    {"id": "xq", "from": "x", "to": "q"},
-    {"id": "xk", "from": "x", "to": "k"},
-    {"id": "xv", "from": "x", "to": "v"},
-    {"id": "qs", "from": "q", "to": "s"},
-    {"id": "ks", "from": "k", "to": "s"},
-    {"id": "so", "from": "s", "to": "o"},
-    {"id": "vo", "from": "v", "to": "o"}
+  "kind": "net",
+  "title": "自注意力的形状：Q、K、V 与输出（示意）",
+  "alt": "X 投影出 Q、K、V，QKᵀ 打分、softmax 加权 V，输出还是 [B,T,d]",
+  "items": [
+    {
+      "type": "matrix",
+      "id": "X",
+      "at": [
+        50,
+        120
+      ],
+      "rows": 4,
+      "cols": 5,
+      "cellW": 18,
+      "cellH": 16,
+      "values": [
+        [
+          0.7,
+          0.2,
+          0.5,
+          0.3,
+          0.9
+        ],
+        [
+          0.4,
+          0.8,
+          0.1,
+          0.6,
+          0.5
+        ],
+        [
+          0.9,
+          0.3,
+          0.7,
+          0.2,
+          0.4
+        ],
+        [
+          0.2,
+          0.6,
+          0.4,
+          0.8,
+          0.3
+        ]
+      ],
+      "rowLabels": [
+        "床",
+        "前",
+        "明",
+        "月"
+      ],
+      "label": "输入 X",
+      "sub": "[B,T,d]"
+    },
+    {
+      "type": "matrix",
+      "id": "Wq",
+      "at": [
+        190,
+        33
+      ],
+      "rows": 1,
+      "cols": 1,
+      "cellW": 56,
+      "cellH": 34,
+      "grid": false,
+      "color": 2,
+      "sub": "d × d"
+    },
+    {
+      "type": "matrix",
+      "id": "Wk",
+      "at": [
+        190,
+        151
+      ],
+      "rows": 1,
+      "cols": 1,
+      "cellW": 56,
+      "cellH": 34,
+      "grid": false,
+      "color": 2,
+      "sub": "d × d"
+    },
+    {
+      "type": "matrix",
+      "id": "Wv",
+      "at": [
+        190,
+        286
+      ],
+      "rows": 1,
+      "cols": 1,
+      "cellW": 56,
+      "cellH": 34,
+      "grid": false,
+      "color": 2,
+      "sub": "d × d"
+    },
+    {
+      "type": "text",
+      "at": [
+        218,
+        50
+      ],
+      "text": "W_Q",
+      "math": true,
+      "size": 15
+    },
+    {
+      "type": "text",
+      "at": [
+        218,
+        168
+      ],
+      "text": "W_K",
+      "math": true,
+      "size": 15
+    },
+    {
+      "type": "text",
+      "at": [
+        218,
+        303
+      ],
+      "text": "W_V",
+      "math": true,
+      "size": 15
+    },
+    {
+      "type": "matrix",
+      "id": "Q",
+      "at": [
+        290,
+        22
+      ],
+      "rows": 4,
+      "cols": 5,
+      "cellW": 14,
+      "cellH": 14,
+      "values": [
+        [
+          0.8,
+          0.3,
+          0.6,
+          0.2,
+          0.7
+        ],
+        [
+          0.5,
+          0.9,
+          0.2,
+          0.7,
+          0.3
+        ],
+        [
+          0.9,
+          0.4,
+          0.8,
+          0.3,
+          0.5
+        ],
+        [
+          0.3,
+          0.7,
+          0.5,
+          0.9,
+          0.2
+        ]
+      ],
+      "label": "Q",
+      "sub": "[B,H,T,hd]"
+    },
+    {
+      "type": "matrix",
+      "id": "K",
+      "at": [
+        290,
+        140
+      ],
+      "rows": 4,
+      "cols": 5,
+      "cellW": 14,
+      "cellH": 14,
+      "values": [
+        [
+          0.6,
+          0.4,
+          0.7,
+          0.3,
+          0.8
+        ],
+        [
+          0.3,
+          0.8,
+          0.5,
+          0.9,
+          0.2
+        ],
+        [
+          0.7,
+          0.5,
+          0.9,
+          0.4,
+          0.6
+        ],
+        [
+          0.2,
+          0.6,
+          0.3,
+          0.7,
+          0.5
+        ]
+      ],
+      "label": "K",
+      "sub": "[B,H,T,hd]"
+    },
+    {
+      "type": "matrix",
+      "id": "V",
+      "at": [
+        290,
+        275
+      ],
+      "rows": 4,
+      "cols": 5,
+      "cellW": 14,
+      "cellH": 14,
+      "values": [
+        [
+          0.5,
+          0.8,
+          0.2,
+          0.6,
+          0.4
+        ],
+        [
+          0.9,
+          0.3,
+          0.7,
+          0.2,
+          0.5
+        ],
+        [
+          0.4,
+          0.6,
+          0.8,
+          0.5,
+          0.3
+        ],
+        [
+          0.7,
+          0.2,
+          0.4,
+          0.9,
+          0.6
+        ]
+      ],
+      "label": "V",
+      "sub": "[B,H,T,hd]"
+    },
+    {
+      "type": "matrix",
+      "id": "S",
+      "at": [
+        400,
+        30
+      ],
+      "rows": 4,
+      "cols": 4,
+      "cellW": 20,
+      "cellH": 20,
+      "values": [
+        [
+          0.4,
+          0.7,
+          0.3,
+          0.2
+        ],
+        [
+          0.8,
+          0.6,
+          0.9,
+          0.4
+        ],
+        [
+          0.2,
+          0.9,
+          1.0,
+          0.8
+        ],
+        [
+          0.5,
+          0.4,
+          0.8,
+          0.3
+        ]
+      ],
+      "mask": "upper",
+      "tone": "bad",
+      "label": "分数 QKᵀ/√hd",
+      "sub": "T × T，上三角遮住"
+    },
+    {
+      "type": "matrix",
+      "id": "P",
+      "at": [
+        510,
+        30
+      ],
+      "rows": 4,
+      "cols": 4,
+      "cellW": 20,
+      "cellH": 20,
+      "values": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.55,
+          0.45,
+          0.0,
+          0.0
+        ],
+        [
+          0.19,
+          0.38,
+          0.43,
+          0.0
+        ],
+        [
+          0.25,
+          0.22,
+          0.33,
+          0.2
+        ]
+      ],
+      "tone": "bad",
+      "label": "softmax 权重",
+      "sub": "每行和为 1"
+    },
+    {
+      "type": "matrix",
+      "id": "O",
+      "at": [
+        600,
+        275
+      ],
+      "rows": 4,
+      "cols": 5,
+      "cellW": 13,
+      "cellH": 14,
+      "values": [
+        [
+          0.6,
+          0.5,
+          0.6,
+          0.4,
+          0.5
+        ],
+        [
+          0.5,
+          0.6,
+          0.4,
+          0.5,
+          0.6
+        ],
+        [
+          0.4,
+          0.5,
+          0.5,
+          0.6,
+          0.4
+        ],
+        [
+          0.5,
+          0.4,
+          0.6,
+          0.5,
+          0.5
+        ]
+      ],
+      "label": "输出",
+      "sub": "[B,T,d]"
+    },
+    {
+      "type": "arrow",
+      "from": "X.right",
+      "to": [
+        155,
+        152
+      ],
+      "head": "none"
+    },
+    {
+      "type": "arrow",
+      "from": [
+        155,
+        50
+      ],
+      "to": [
+        155,
+        303
+      ],
+      "head": "none"
+    },
+    {
+      "type": "arrow",
+      "from": [
+        155,
+        50
+      ],
+      "to": "Wq.left"
+    },
+    {
+      "type": "arrow",
+      "from": [
+        155,
+        168
+      ],
+      "to": "Wk.left"
+    },
+    {
+      "type": "arrow",
+      "from": [
+        155,
+        303
+      ],
+      "to": "Wv.left"
+    },
+    {
+      "type": "arrow",
+      "from": "Wq.right",
+      "to": "Q.left"
+    },
+    {
+      "type": "arrow",
+      "from": "Wk.right",
+      "to": "K.left"
+    },
+    {
+      "type": "arrow",
+      "from": "Wv.right",
+      "to": "V.left"
+    },
+    {
+      "type": "arrow",
+      "from": "Q.right",
+      "to": "S.left:0.25"
+    },
+    {
+      "type": "arrow",
+      "from": "K.right",
+      "to": "S.left:0.75",
+      "via": [
+        [
+          380,
+          168
+        ],
+        [
+          380,
+          90
+        ]
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "S.right",
+      "to": "P.left"
+    },
+    {
+      "type": "arrow",
+      "from": "P.bottom:1.0",
+      "to": [
+        655,
+        275
+      ],
+      "via": [
+        [
+          590,
+          250
+        ],
+        [
+          655,
+          250
+        ]
+      ],
+      "label": "× V",
+      "labelAt": 0.75
+    },
+    {
+      "type": "arrow",
+      "from": "V.right",
+      "to": "O.left"
+    },
+    {
+      "type": "text",
+      "at": [
+        50,
+        372
+      ],
+      "text": "多头时按头切开：Q、K、V 是 [B,H,T,hd]",
+      "size": 11,
+      "anchor": "start"
+    }
   ],
   "steps": [
-    {"note": "x 分别投影出 Q、K、V；QKᵀ 得到 T×T 的分数，softmax 后按行加权 V"}
+    {
+      "note": "X 乘三个投影矩阵得 Q、K、V；QKᵀ 打分后 softmax，再乘 V 得输出"
+    }
   ],
   "static": true
 }

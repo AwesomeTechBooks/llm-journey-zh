@@ -1,34 +1,250 @@
 {
-  "kind": "flow",
-  "title": "logit lens：把任意一层的残差流直接接到输出层",
-  "alt": "不经过后续层，直接对第 l 层残差流施加最终归一化、输出投影和 softmax，读出这一层此刻的候选分布",
-  "grid": [4, 2],
-  "bands": [
-    {"label": "正常前向", "rows": [0, 0]},
-    {"label": "logit lens 读出", "rows": [1, 1]}
-  ],
-  "nodes": [
-    {"id": "emb", "label": "词嵌入", "sub": "残差流起点 h₀", "at": [0, 0], "shape": "store"},
-    {"id": "early", "label": "前 l 层", "sub": "得到隐状态 hₗ", "at": [1, 0]},
-    {"id": "rest", "label": "后续各层", "sub": "继续累加更新", "at": [2, 0]},
-    {"id": "final", "label": "正常输出", "sub": "norm → lm_head", "at": [3, 0], "shape": "store"},
-    {"id": "norm", "label": "最终归一化", "sub": "复用最后层参数", "at": [1, 1]},
-    {"id": "head", "label": "输出投影", "sub": "复用 lm_head", "at": [2, 1]},
-    {"id": "dist", "label": "第 l 层分布", "sub": "softmax 读候选", "at": [3, 1], "shape": "store"}
-  ],
-  "edges": [
-    {"id": "e1", "from": "emb", "to": "early"},
-    {"id": "e2", "from": "early", "to": "rest"},
-    {"id": "e3", "from": "rest", "to": "final"},
-    {"id": "tap", "from": "early", "to": "norm", "label": "旁路", "dashed": true},
-    {"id": "e4", "from": "norm", "to": "head"},
-    {"id": "e5", "from": "head", "to": "dist"}
-  ],
-  "steps": [
-    {
-      "tone": {"early": "hot", "norm": "ok", "head": "ok", "dist": "ok"},
-      "note": "从第 l 层残差流分出旁路，复用最终归一化与输出层，直接读出该层对下一个 token 的猜测"
-    }
-  ],
-  "static": true
+ "kind": "net",
+ "title": "logit lens：任意一层残差流的直接读出（示意）",
+ "alt": "把第 l 层的残差流接到共用的 lm_head，直接读出这一层的分布",
+ "items": [
+  {
+   "type": "text",
+   "at": [
+    100,
+    150
+   ],
+   "text": "残差流",
+   "size": 11,
+   "anchor": "end"
+  },
+  {
+   "type": "matrix",
+   "id": "h0",
+   "at": [
+    130,
+    260
+   ],
+   "rows": 4,
+   "cols": 1,
+   "cell": 12,
+   "color": 1,
+   "skipRows": [
+    2
+   ]
+  },
+  {
+   "type": "text",
+   "at": [
+    115,
+    285
+   ],
+   "text": "h_0",
+   "size": 13,
+   "math": true,
+   "anchor": "end"
+  },
+  {
+   "type": "text",
+   "at": [
+    150,
+    285
+   ],
+   "text": "词嵌入",
+   "size": 11,
+   "anchor": "start"
+  },
+  {
+   "type": "box",
+   "id": "l1",
+   "at": [
+    115,
+    200
+   ],
+   "w": 100,
+   "h": 45,
+   "label": "前 l 层",
+   "sub": "残差累加",
+   "color": 1
+  },
+  {
+   "type": "box",
+   "id": "l2",
+   "at": [
+    115,
+    135
+   ],
+   "w": 100,
+   "h": 45,
+   "label": "后 28−l 层",
+   "sub": "继续累加",
+   "color": 1
+  },
+  {
+   "type": "box",
+   "id": "fn",
+   "at": [
+    115,
+    80
+   ],
+   "w": 100,
+   "h": 35,
+   "label": "final norm",
+   "sub": "最终",
+   "color": 4
+  },
+  {
+   "type": "arrow",
+   "from": "h0.top",
+   "to": "l1.bottom"
+  },
+  {
+   "type": "arrow",
+   "from": "l1.top",
+   "to": "l2.bottom"
+  },
+  {
+   "type": "arrow",
+   "from": "l2.top",
+   "to": "fn.bottom"
+  },
+  {
+   "type": "text",
+   "at": [
+    228,
+    174
+   ],
+   "text": "旁路",
+   "size": 11,
+   "tone": "hot",
+   "anchor": "start"
+  },
+  {
+   "type": "arrow",
+   "from": [
+    215,
+    190
+   ],
+   "to": "nl.left",
+   "via": [
+    [
+     235,
+     190
+    ],
+    [
+     235,
+     215
+    ]
+   ],
+   "dashed": true,
+   "tone": "hot"
+  },
+  {
+   "type": "box",
+   "id": "nl",
+   "at": [
+    260,
+    200
+   ],
+   "w": 80,
+   "h": 30,
+   "label": "Norm",
+   "sub": "同最后一层",
+   "color": 4
+  },
+  {
+   "type": "arrow",
+   "from": "nl.top",
+   "to": "head.bottom:0.5"
+  },
+  {
+   "type": "box",
+   "id": "head",
+   "at": [
+    260,
+    80
+   ],
+   "w": 90,
+   "h": 40,
+   "label": "lm_head",
+   "sub": "两处共用",
+   "color": 3
+  },
+  {
+   "type": "arrow",
+   "from": "fn.right",
+   "to": "head.left"
+  },
+  {
+   "type": "arrow",
+   "from": "head.top:0.75",
+   "to": "df.left"
+  },
+  {
+   "type": "arrow",
+   "from": "head.right:0.75",
+   "to": "dl.left",
+   "via": [
+    [
+     410,
+     110
+    ],
+    [
+     410,
+     210
+    ]
+   ]
+  },
+  {
+   "type": "matrix",
+   "id": "df",
+   "at": [
+    440,
+    40
+   ],
+   "rows": 1,
+   "cols": 6,
+   "cellW": 20,
+   "cellH": 20,
+   "values": [
+    [
+     0.98,
+     0.62,
+     0.41,
+     0.22,
+     0.11,
+     0.05
+    ]
+   ],
+   "tone": "bad",
+   "label": "最终分布",
+   "sub": "1 × V"
+  },
+  {
+   "type": "matrix",
+   "id": "dl",
+   "at": [
+    440,
+    200
+   ],
+   "rows": 1,
+   "cols": 6,
+   "cellW": 20,
+   "cellH": 20,
+   "values": [
+    [
+     0.71,
+     0.34,
+     0.21,
+     0.12,
+     0.07,
+     0.03
+    ]
+   ],
+   "tone": "bad",
+   "label": "第 l 层读出",
+   "sub": "1 × V"
+  }
+ ],
+ "steps": [
+  {
+   "note": "只读第 l 层时也要过 final norm 和同一个 lm_head"
+  }
+ ],
+ "static": true
 }

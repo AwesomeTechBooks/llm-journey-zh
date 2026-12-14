@@ -1,125 +1,321 @@
 {
-  "kind": "flow",
+  "kind": "net",
   "title": "LSTM 的一个细胞：三个门和一条加法通道",
   "alt": "旧细胞状态先乘遗忘门，再和输入门写进来的候选相加，最后乘输出门得到隐状态",
-  "grid": [
-    4,
-    3
-  ],
-  "nodes": [
-    {
-      "id": "f",
-      "label": "遗忘门 f",
-      "sub": "由 x,h 算",
-      "at": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": "i",
-      "label": "输入门 i",
-      "sub": "含候选 g",
-      "at": [
-        0,
-        2
-      ]
-    },
-    {
-      "id": "o",
-      "label": "输出门 o",
-      "sub": "由 x,h 算",
-      "at": [
-        2,
-        2
-      ]
-    },
-    {
-      "id": "cprev",
-      "label": "c(t−1)",
-      "sub": "旧记忆",
-      "at": [
-        0,
-        1
-      ],
-      "shape": "store"
-    },
-    {
-      "id": "mul",
-      "label": "×",
-      "sub": "f·旧 c",
-      "at": [
-        1,
-        0
-      ]
-    },
-    {
-      "id": "c",
-      "label": "c(t)",
-      "sub": "加法",
-      "at": [
-        2,
-        1
-      ],
-      "shape": "store"
-    },
-    {
-      "id": "h",
-      "label": "h(t)",
-      "sub": "o·tanh(c)",
-      "at": [
-        3,
-        1
-      ],
-      "shape": "round"
-    }
-  ],
-  "edges": [
-    {
-      "id": "f_mul",
-      "from": "f",
-      "to": "mul",
-      "label": "f"
-    },
-    {
-      "id": "old_mul",
-      "from": "cprev",
-      "to": "mul",
-      "label": "旧 c"
-    },
-    {
-      "id": "mul_c",
-      "from": "mul",
-      "to": "c"
-    },
-    {
-      "id": "i_c",
-      "from": "i",
-      "to": "c",
-      "label": "i⊙g"
-    },
-    {
-      "id": "c_h",
-      "from": "c",
-      "to": "h",
-      "label": "tanh"
-    },
-    {
-      "id": "o_h",
-      "from": "o",
-      "to": "h",
-      "label": "×o"
-    }
-  ],
+  "static": true,
   "steps": [
     {
-      "hi": [
-        "mul",
-        "c",
-        "h"
-      ],
-      "note": "门由 x、h 算，入线省略；旧 c 先乘 f，再加 i⊙g，最后乘 o 得 h"
+      "note": "门由当前输入和上一步隐状态算出，入线省略；c 先乘遗忘门，再加输入门写进来的候选"
     }
   ],
-  "static": true
+  "items": [
+    {
+      "type": "group",
+      "id": "frame",
+      "at": [
+        15,
+        18
+      ],
+      "w": 650,
+      "h": 262,
+      "label": "LSTM 细胞"
+    },
+    {
+      "type": "text",
+      "id": "cprev",
+      "at": [
+        32,
+        62
+      ],
+      "text": "c_{t-1}",
+      "math": true,
+      "size": 14
+    },
+    {
+      "type": "op",
+      "id": "mul_f",
+      "at": [
+        150,
+        62
+      ],
+      "sym": "×"
+    },
+    {
+      "type": "op",
+      "id": "plus",
+      "at": [
+        370,
+        62
+      ],
+      "sym": "+"
+    },
+    {
+      "type": "text",
+      "id": "ct",
+      "at": [
+        620,
+        62
+      ],
+      "text": "c_t",
+      "math": true,
+      "size": 14
+    },
+    {
+      "type": "arrow",
+      "from": "cprev",
+      "to": "mul_f"
+    },
+    {
+      "type": "arrow",
+      "from": "mul_f",
+      "to": "plus"
+    },
+    {
+      "type": "arrow",
+      "from": "plus",
+      "to": "ct"
+    },
+    {
+      "type": "box",
+      "id": "bf",
+      "at": [
+        80,
+        170
+      ],
+      "w": 74,
+      "h": 42,
+      "label": "σ",
+      "sub": "遗忘 f",
+      "color": 2
+    },
+    {
+      "type": "box",
+      "id": "bi",
+      "at": [
+        200,
+        170
+      ],
+      "w": 74,
+      "h": 42,
+      "label": "σ",
+      "sub": "输入 i",
+      "color": 3
+    },
+    {
+      "type": "box",
+      "id": "bg",
+      "at": [
+        320,
+        170
+      ],
+      "w": 74,
+      "h": 42,
+      "label": "tanh",
+      "sub": "候选 g",
+      "color": 4
+    },
+    {
+      "type": "box",
+      "id": "bo",
+      "at": [
+        440,
+        170
+      ],
+      "w": 74,
+      "h": 42,
+      "label": "σ",
+      "sub": "输出 o",
+      "color": 5
+    },
+    {
+      "type": "op",
+      "id": "mul_ig",
+      "at": [
+        277,
+        120
+      ],
+      "sym": "⊙"
+    },
+    {
+      "type": "op",
+      "id": "tanh_c",
+      "at": [
+        560,
+        115
+      ],
+      "sym": "tanh",
+      "r": 13
+    },
+    {
+      "type": "op",
+      "id": "mul_h",
+      "at": [
+        560,
+        215
+      ],
+      "sym": "×"
+    },
+    {
+      "type": "text",
+      "id": "ht",
+      "at": [
+        625,
+        215
+      ],
+      "text": "h_t",
+      "math": true,
+      "size": 14
+    },
+    {
+      "type": "arrow",
+      "from": "bf.top",
+      "to": "mul_f.bottom",
+      "via": [
+        [
+          117,
+          145
+        ],
+        [
+          150,
+          145
+        ]
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "bi.top",
+      "to": "mul_ig.left",
+      "via": [
+        [
+          237,
+          145
+        ],
+        [
+          266,
+          145
+        ]
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "bg.top",
+      "to": "mul_ig.right",
+      "via": [
+        [
+          357,
+          145
+        ],
+        [
+          288,
+          145
+        ]
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "mul_ig.top",
+      "to": "plus.bottom",
+      "via": [
+        [
+          277,
+          95
+        ],
+        [
+          370,
+          95
+        ]
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": [
+        560,
+        62
+      ],
+      "to": "tanh_c.top"
+    },
+    {
+      "type": "arrow",
+      "from": "tanh_c",
+      "to": "mul_h"
+    },
+    {
+      "type": "arrow",
+      "from": "bo.right",
+      "to": "mul_h.left",
+      "via": [
+        [
+          530,
+          191
+        ],
+        [
+          530,
+          215
+        ]
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "mul_h",
+      "to": "ht"
+    },
+    {
+      "type": "text",
+      "id": "inp",
+      "at": [
+        40,
+        236
+      ],
+      "text": "xₜ, hₜ₋₁",
+      "math": true,
+      "size": 12,
+      "anchor": "start"
+    },
+    {
+      "type": "arrow",
+      "from": "inp.right",
+      "to": [
+        477,
+        236
+      ],
+      "head": "none",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": [
+        117,
+        236
+      ],
+      "to": "bf.bottom",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": [
+        237,
+        236
+      ],
+      "to": "bi.bottom",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": [
+        357,
+        236
+      ],
+      "to": "bg.bottom",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": [
+        477,
+        236
+      ],
+      "to": "bo.bottom",
+      "color": 1
+    }
+  ]
 }

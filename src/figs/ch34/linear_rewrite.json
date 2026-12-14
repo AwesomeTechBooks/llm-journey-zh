@@ -1,35 +1,210 @@
 {
-  "kind": "flow",
-  "title": "乘法结合律改写：(QKᵀ)V 对 φ(Q)(φ(K)ᵀV)",
-  "alt": "标准注意力先算 T×T 矩阵再乘 V；核分解后可先算 d×d 状态再乘 Q，把复杂度从二次降到线性",
-  "grid": [4, 2],
-  "bands": [
-    {"label": "标准注意力", "rows": [0, 0]},
-    {"label": "线性注意力", "rows": [1, 1]}
-  ],
-  "nodes": [
-    {"id": "qkv", "label": "输入 Q, K, V", "sub": "各 [T, d]", "at": [0, 0], "shape": "store"},
-    {"id": "qkt", "label": "先算 QKᵀ", "sub": "T×T 权重表", "at": [1, 0]},
-    {"id": "mul1", "label": "再乘 V", "sub": "算量 O(T²d)", "at": [2, 0]},
-    {"id": "out1", "label": "输出", "sub": "显存 O(T²)", "at": [3, 0], "shape": "store"},
-    {"id": "phi", "label": "核映射 φ", "sub": "φ(Q), φ(K)", "at": [0, 1]},
-    {"id": "ktv", "label": "先算 φ(K)ᵀV", "sub": "d×d 状态 S", "at": [1, 1], "shape": "store"},
-    {"id": "mul2", "label": "再乘 φ(Q)", "sub": "算量 O(Td²)", "at": [2, 1]},
-    {"id": "out2", "label": "输出", "sub": "除以 φ(Q)z", "at": [3, 1], "shape": "store"}
-  ],
-  "edges": [
-    {"id": "e1", "from": "qkv", "to": "qkt"},
-    {"id": "e2", "from": "qkt", "to": "mul1"},
-    {"id": "e3", "from": "mul1", "to": "out1"},
-    {"id": "e4", "from": "phi", "to": "ktv"},
-    {"id": "e5", "from": "ktv", "to": "mul2"},
-    {"id": "e6", "from": "mul2", "to": "out2"}
-  ],
-  "steps": [
-    {
-      "tone": {"qkt": "bad", "out1": "bad", "ktv": "ok", "out2": "ok"},
-      "note": "上：先乘 QKᵀ 会造出 T×T 矩阵；下：换核后先累成 d×d 状态，摆脱 T²"
-    }
-  ],
-  "static": true
+ "kind": "net",
+ "title": "结合律改写：先算 T×T 还是先算 d×d",
+ "alt": "标准注意力先造 T×T 矩阵，换核后先累成 d×d 状态，算量从 O(T²d) 降到 O(Td²)",
+ "items": [
+  {
+   "type": "matrix",
+   "id": "a",
+   "at": [
+    60,
+    45
+   ],
+   "rows": 6,
+   "cols": 6,
+   "cell": 16,
+   "values": [
+    [
+     0.45,
+     0.51,
+     0.57,
+     0.63,
+     0.45,
+     0.51
+    ],
+    [
+     0.51,
+     0.57,
+     0.63,
+     0.45,
+     0.51,
+     0.57
+    ],
+    [
+     0.57,
+     0.63,
+     0.45,
+     0.51,
+     0.57,
+     0.63
+    ],
+    [
+     0.63,
+     0.45,
+     0.51,
+     0.57,
+     0.63,
+     0.45
+    ],
+    [
+     0.45,
+     0.51,
+     0.57,
+     0.63,
+     0.45,
+     0.51
+    ],
+    [
+     0.51,
+     0.57,
+     0.63,
+     0.45,
+     0.51,
+     0.57
+    ]
+   ],
+   "tone": "bad",
+   "label": "QKᵀ 权重",
+   "sub": "T × T"
+  },
+  {
+   "type": "text",
+   "at": [
+    60,
+    170
+   ],
+   "text": "算量 O(T²d)",
+   "size": 12,
+   "anchor": "start"
+  },
+  {
+   "type": "arrow",
+   "from": "a.right",
+   "to": "o1.left",
+   "label": "× V",
+   "math": true
+  },
+  {
+   "type": "matrix",
+   "id": "o1",
+   "at": [
+    250,
+    45
+   ],
+   "rows": 6,
+   "cols": 3,
+   "cell": 16,
+   "color": 1,
+   "label": "输出",
+   "sub": "T × d"
+  },
+  {
+   "type": "text",
+   "at": [
+    400,
+    65
+   ],
+   "text": "先算 T×T，再乘 V",
+   "size": 12,
+   "anchor": "start"
+  },
+  {
+   "type": "text",
+   "at": [
+    400,
+    90
+   ],
+   "text": "显存 O(T²)",
+   "size": 12,
+   "anchor": "start"
+  },
+  {
+   "type": "matrix",
+   "id": "s",
+   "at": [
+    60,
+    215
+   ],
+   "rows": 3,
+   "cols": 3,
+   "cell": 22,
+   "color": 2,
+   "values": [
+    [
+     0.45,
+     0.18,
+     0.1
+    ],
+    [
+     0.2,
+     0.55,
+     0.18
+    ],
+    [
+     0.12,
+     0.22,
+     0.62
+    ]
+   ],
+   "label": "φ(K)ᵀV",
+   "sub": "d × d"
+  },
+  {
+   "type": "text",
+   "at": [
+    60,
+    308
+   ],
+   "text": "算量 O(Td²)",
+   "size": 12,
+   "anchor": "start"
+  },
+  {
+   "type": "arrow",
+   "from": "s.right",
+   "to": "o2.left",
+   "label": "× φ(Q)",
+   "math": true
+  },
+  {
+   "type": "matrix",
+   "id": "o2",
+   "at": [
+    250,
+    195
+   ],
+   "rows": 6,
+   "cols": 3,
+   "cell": 16,
+   "color": 1,
+   "label": "输出",
+   "sub": "T × d"
+  },
+  {
+   "type": "text",
+   "at": [
+    400,
+    215
+   ],
+   "text": "先累成 d×d，再乘 Q",
+   "size": 12,
+   "anchor": "start"
+  },
+  {
+   "type": "text",
+   "at": [
+    400,
+    240
+   ],
+   "text": "不再依赖 T²",
+   "size": 12,
+   "anchor": "start"
+  }
+ ],
+ "steps": [
+  {
+   "note": "中间那块从 T×T 变成 d×d，长序列才不再受 T² 拖累"
+  }
+ ],
+ "static": true
 }

@@ -2010,6 +2010,1055 @@
     }
 
     /* ------------------------------------------------------------------ *
+     * net：按坐标摆放的矩阵、神经元、层和箭头
+     * ------------------------------------------------------------------ */
+
+    function netNum(value, fallback) {
+        return typeof value === "number" && isFinite(value) ? value : fallback;
+    }
+
+    function netPoint(value, ox, oy) {
+        return {
+            x: (Array.isArray(value) ? netNum(value[0], 0) : 0) + (ox || 0),
+            y: (Array.isArray(value) ? netNum(value[1], 0) : 0) + (oy || 0)
+        };
+    }
+
+    function netPaint(item, fallback) {
+        if (item && item.tone) return " ccfig-tone-" + item.tone;
+        var index = item && item.color ? item.color : fallback;
+        return index ? " " + colorClass((index - 1) % 8) : "";
+    }
+
+    function netTextBox(t) {
+        var width = textWidth(t.text, t.fontSize, !!t.mono);
+        var x1 = t.anchor === "end" ? t.x - width :
+            (t.anchor === "start" ? t.x : t.x - width / 2);
+        return { x: x1, y: t.y - t.fontSize * 0.6, w: width, h: t.fontSize * 1.2 };
+    }
+
+    function netAddText(list, text, x, y, fontSize, maxWidth, opts) {
+        opts = opts || {};
+        var lines = splitLines(text);
+        var lineHeight = fontSize * 1.22;
+        var blockH = lines.length * lineHeight;
+        for (var i = 0; i < lines.length; i++) {
+            if (lines[i] === "") continue;
+            var item = {
+                text: lines[i],
+                x: x,
+                y: y + (i - (lines.length - 1) / 2) * lineHeight,
+                fontSize: fontSize,
+                maxWidth: maxWidth === undefined ? 10000 : maxWidth,
+                mono: !!opts.mono,
+                anchor: opts.anchor || "middle",
+                math: !!opts.math,
+                weight: opts.weight || "",
+                cls: opts.cls || "",
+                cellText: !!opts.cellText,
+                onFill: !!opts.onFill,
+                blockH: blockH,
+                blockTop: y - blockH / 2,
+                blockBottom: y + blockH / 2
+            };
+            item.bbox = netTextBox(item);
+            list.push(item);
+        }
+    }
+
+    function netUnion(boxes) {
+        var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+        for (var i = 0; i < boxes.length; i++) {
+            var b = boxes[i];
+            if (!b) continue;
+            x1 = Math.min(x1, b.x);
+            y1 = Math.min(y1, b.y);
+            x2 = Math.max(x2, b.x + b.w);
+            y2 = Math.max(y2, b.y + b.h);
+        }
+        if (!isFinite(x1)) return { x: 0, y: 0, w: 0, h: 0 };
+        return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+    }
+
+    function netTextUnion(texts) {
+        var boxes = [];
+        for (var i = 0; i < texts.length; i++) boxes.push(texts[i].bbox);
+        return boxes;
+    }
+
+    function netRuns(values) {
+        var arr = (values || []).slice().sort(function (a, b) { return a - b; });
+        var runs = [];
+        for (var i = 0; i < arr.length; i++) {
+            var v = Math.trunc(arr[i]);
+            if (runs.length && v === runs[runs.length - 1].end + 1) {
+                runs[runs.length - 1].end = v;
+            } else {
+                runs.push({ start: v, end: v });
+            }
+        }
+        return runs;
+    }
+
+    function netIndexSet(values) {
+        var out = {};
+        for (var i = 0; i < (values || []).length; i++) out[Math.trunc(values[i])] = true;
+        return out;
+    }
+
+    function netMasked(mask, r, c) {
+        if (!mask) return false;
+        if (mask === "upper") return c > r;
+        if (mask === "lower") return c < r;
+        if (Array.isArray(mask)) return !!(mask[r] && mask[r][c]);
+        return false;
+    }
+
+    function layoutNetMatrix(item, ox, oy) {
+        var x = netNum(item.at && item.at[0], 0) + ox;
+        var y = netNum(item.at && item.at[1], 0) + oy;
+        var rows = netNum(item.rows, 1);
+        var cols = netNum(item.cols, 1);
+        var cell = netNum(item.cell, 16);
+        var cw = netNum(item.cellW, cell);
+        var ch = netNum(item.cellH, cell);
+        var w = cols * cw;
+        var h = rows * ch;
+        var grid = item.grid !== false;
+        var texts = [];
+        var boxes = [{ x: x, y: y, w: w, h: h }];
+        var rowSkip = netIndexSet(item.skipRows);
+        var colSkip = netIndexSet(item.skipCols);
+        var paint = netPaint(item, 1);
+
+        var colLabels = item.colLabels || [];
+        var hasColLabels = colLabels.length > 0;
+        for (var c0 = 0; c0 < colLabels.length; c0++) {
+            if (colLabels[c0] === null || colLabels[c0] === undefined || String(colLabels[c0]) === "") continue;
+            netAddText(texts, String(colLabels[c0]), x + c0 * cw + cw / 2, y - 7, 10, 10000,
+                { cls: "ccfig-net-label" });
+        }
+        var rowLabels = item.rowLabels || [];
+        for (var r0 = 0; r0 < rowLabels.length; r0++) {
+            if (rowLabels[r0] === null || rowLabels[r0] === undefined || String(rowLabels[r0]) === "") continue;
+            netAddText(texts, String(rowLabels[r0]), x - 6, y + r0 * ch + ch / 2, 10, 10000,
+                { cls: "ccfig-net-label", anchor: "end" });
+        }
+        if (item.label !== undefined && item.label !== null && String(item.label) !== "") {
+            var labelSize = 12;
+            var labelLines = splitLines(String(item.label)).length;
+            var labelY = y - (hasColLabels ? 22 : 9) - (labelLines - 1) * labelSize * 1.22 / 2;
+            netAddText(texts, String(item.label), x + w / 2, labelY, labelSize, 10000,
+                { cls: "ccfig-net-label ccfig-net-title" });
+        }
+        if (item.sub !== undefined && item.sub !== null && String(item.sub) !== "") {
+            netAddText(texts, String(item.sub), x + w / 2, y + h + 12, 10, 10000,
+                { cls: "ccfig-net-label ccfig-net-sub" });
+        }
+
+        var cells = [];
+        if (grid) {
+            var textGrid = item.text || [];
+            var values = item.values || [];
+            var scale = item.scale === "div" ? "div" : "seq";
+            var negColor = netNum(item.negColor, 2);
+            for (var r = 0; r < rows; r++) {
+                for (var c = 0; c < cols; c++) {
+                    if (rowSkip[r] || colSkip[c]) {
+                        cells.push(null);
+                        continue;
+                    }
+                    var value = values[r] ? values[r][c] : null;
+                    var cellText = textGrid[r] ? textGrid[r][c] : null;
+                    var masked = netMasked(item.mask, r, c);
+                    var one = {
+                        r: r, c: c, x: x + c * cw, y: y + r * ch, w: cw, h: ch,
+                        value: value, text: cellText, masked: masked,
+                        fillClass: "ccfig-net-cell", textSize: 0, onFill: false
+                    };
+                    if (value !== null && value !== undefined && typeof value === "number") {
+                        var negative = scale === "div" && value < 0;
+                        one.fillClass += " ccfig-net-fill" +
+                            (negative ? " " + colorClass((negColor - 1) % 8) : paint);
+                        one.fillOpacity = scale === "div" ? Math.abs(value) : value;
+                        one.onFill = one.fillOpacity > 0.55;
+                        /* 很浅的格子用底色描边会看不见边框，仍用格线色 */
+                        if (one.fillOpacity < 0.2) one.fillClass += " ccfig-net-faint";
+                    }
+                    if (cellText !== null && cellText !== undefined && String(cellText) !== "" &&
+                            !masked) {
+                        var units = Math.max(0.1, textWidth(String(cellText), 1, false));
+                        one.textSize = Math.max(5, Math.min(14, ch * 0.7, cw * 0.9 / units));
+                        netAddText(texts, String(cellText),
+                            one.x + cw / 2, one.y + ch / 2, one.textSize, cw,
+                            { cls: "ccfig-net-cell-text", cellText: true, onFill: one.onFill });
+                    }
+                    cells.push(one);
+                }
+            }
+        } else if (item.inner !== undefined && item.inner !== null && String(item.inner) !== "") {
+            var innerSize = Math.min(16, Math.max(9, ch * 0.8));
+            netAddText(texts, String(item.inner), x + w / 2, y + h / 2, innerSize, 10000,
+                { cls: "ccfig-net-label ccfig-net-inner" });
+        }
+
+        var rowRuns = netRuns(item.skipRows);
+        var colRuns = netRuns(item.skipCols);
+        var ellSize = Math.min(13, Math.max(9, Math.min(cw * 1.1, ch * 0.8)));
+        var midRow = Math.floor(rows / 2);
+        var midCol = Math.floor(cols / 2);
+        function netRunSlots(run, cell) {
+            var count = (run.end - run.start + 1) * cell;
+            var n = Math.min(3, Math.max(1, Math.floor(count / 24)));
+            var slots = [];
+            for (var k = 1; k <= n; k++) {
+                slots.push(run.start + (run.end - run.start + 1) * k / (n + 1));
+            }
+            return slots;
+        }
+        for (var rr = 0; rr < rowRuns.length; rr++) {
+            if (colSkip[midCol]) continue;
+            var rowSlots = netRunSlots(rowRuns[rr], ch);
+            for (var rs = 0; rs < rowSlots.length; rs++) {
+                netAddText(texts, "⋮", x + w / 2, y + rowSlots[rs] * ch, ellSize, 10000,
+                    { cls: "ccfig-net-label ccfig-net-skip" });
+            }
+        }
+        for (var cc = 0; cc < colRuns.length; cc++) {
+            if (rowSkip[midRow]) continue;
+            var colSlots = netRunSlots(colRuns[cc], cw);
+            for (var cs = 0; cs < colSlots.length; cs++) {
+                netAddText(texts, "⋯", x + colSlots[cs] * cw, y + h / 2, ellSize, 10000,
+                    { cls: "ccfig-net-label ccfig-net-skip" });
+            }
+        }
+        for (var ri = 0; ri < rowRuns.length; ri++) {
+            for (var ci = 0; ci < colRuns.length; ci++) {
+                netAddText(texts, "⋱",
+                    x + (colRuns[ci].start + colRuns[ci].end + 1) * cw / 2,
+                    y + (rowRuns[ri].start + rowRuns[ri].end + 1) * ch / 2,
+                    ellSize, 10000,
+                    { cls: "ccfig-net-label ccfig-net-skip" });
+            }
+        }
+
+        for (var ti = 0; ti < texts.length; ti++) boxes.push(texts[ti].bbox);
+        return {
+            type: "matrix", id: item.id, step: netNum(item.step, 0),
+            color: item.color, tone: item.tone,
+            x: x, y: y, w: w, h: h, rows: rows, cols: cols, cw: cw, ch: ch,
+            grid: grid, cells: cells, rowSkip: rowSkip, colSkip: colSkip,
+            fillOpacity: netNum(item.fillOpacity, 0.2), paint: paint,
+            highlight: item.highlight || null, mask: item.mask || null,
+            texts: texts, box: netUnion(boxes),
+            core: { shape: "rect", x: x, y: y, w: w, h: h, cx: x + w / 2, cy: y + h / 2 }
+        };
+    }
+
+    function layoutNetNeurons(item, ox, oy) {
+        var at = netPoint(item.at, ox, oy);
+        var n = netNum(item.n, 1);
+        var r = netNum(item.r, 9);
+        var dir = item.dir === "h" ? "h" : "v";
+        var gap = netNum(item.gap, 2.6 * r);
+        var skip = item.skip === undefined ? -1 : Math.trunc(item.skip);
+        var values = item.values || [];
+        var scale = item.scale === "div" ? "div" : "seq";
+        var negColor = netNum(item.negColor, 2);
+        var paint = netPaint(item, 1);
+        var centers = [];
+        var gapPoint = null;
+        for (var i = 0; i < n; i++) {
+            var slot = (skip >= 0 && i >= skip) ? i + 1 : i;
+            var cx = dir === "h" ? at.x + slot * gap : at.x;
+            var cy = dir === "v" ? at.y + slot * gap : at.y;
+            centers.push({ x: cx, y: cy, value: values[i] });
+        }
+        if (skip >= 0) {
+            gapPoint = dir === "h" ? { x: at.x + skip * gap, y: at.y } :
+                { x: at.x, y: at.y + skip * gap };
+        }
+        var texts = [];
+        var boxes = [];
+        for (var ci = 0; ci < centers.length; ci++) {
+            boxes.push({
+                x: centers[ci].x - r, y: centers[ci].y - r, w: r * 2, h: r * 2
+            });
+        }
+        var labelLines = splitLines(item.label || "").length;
+        if (item.label !== undefined && item.label !== null && String(item.label) !== "") {
+            if (dir === "v") {
+                var ly = centers.length ? at.y - r - 9 - (labelLines - 1) * 12 * 1.22 / 2 : at.y;
+                netAddText(texts, String(item.label), at.x, ly, 12, 10000,
+                    { cls: "ccfig-net-label ccfig-net-title" });
+            } else {
+                netAddText(texts, String(item.label), at.x - r - 9, at.y, 12, 10000,
+                    { cls: "ccfig-net-label ccfig-net-title", anchor: "end" });
+            }
+        }
+        var subLines = splitLines(item.sub || "").length;
+        if (item.sub !== undefined && item.sub !== null && String(item.sub) !== "") {
+            var last = centers.length ? centers[centers.length - 1] : { x: at.x, y: at.y };
+            if (dir === "v") {
+                netAddText(texts, String(item.sub), at.x,
+                    last.y + r + 9 + (subLines - 1) * 10 * 1.22 / 2, 10, 10000,
+                    { cls: "ccfig-net-label ccfig-net-sub" });
+            } else {
+                netAddText(texts, String(item.sub), last.x + r + 9, at.y, 10, 10000,
+                    { cls: "ccfig-net-label ccfig-net-sub", anchor: "start" });
+            }
+        }
+        if (gapPoint) {
+            netAddText(texts, dir === "v" ? "⋮" : "⋯", gapPoint.x, gapPoint.y, 12, 10000,
+                { cls: "ccfig-net-label ccfig-net-skip" });
+        }
+        for (var ti = 0; ti < texts.length; ti++) boxes.push(texts[ti].bbox);
+        var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+        for (var bi = 0; bi < centers.length; bi++) {
+            x1 = Math.min(x1, centers[bi].x - r);
+            y1 = Math.min(y1, centers[bi].y - r);
+            x2 = Math.max(x2, centers[bi].x + r);
+            y2 = Math.max(y2, centers[bi].y + r);
+        }
+        if (!isFinite(x1)) {
+            x1 = at.x; y1 = at.y; x2 = at.x; y2 = at.y;
+        }
+        return {
+            type: "neurons", id: item.id, step: netNum(item.step, 0),
+            color: item.color, tone: item.tone,
+            centers: centers, r: r, dir: dir, gap: gap, skip: skip,
+            scale: scale, negColor: negColor, paint: paint,
+            hasValues: values.length > 0, texts: texts, box: netUnion(boxes),
+            core: {
+                shape: "rect", x: x1, y: y1, w: x2 - x1, h: y2 - y1,
+                cx: (x1 + x2) / 2, cy: (y1 + y2) / 2
+            }
+        };
+    }
+
+    function layoutNetBox(item, ox, oy) {
+        var x = netNum(item.at && item.at[0], 0) + ox;
+        var y = netNum(item.at && item.at[1], 0) + oy;
+        var w = netNum(item.w, 80);
+        var h = netNum(item.h, 40);
+        var label = item.label === undefined || item.label === null ? "" : String(item.label);
+        var sub = item.sub === undefined || item.sub === null ? "" : String(item.sub);
+        var labelLines = splitLines(label).length;
+        var labelFont = 13;
+        var subFont = 10;
+        var labelH = labelLines * labelFont * 1.22;
+        var subH = sub ? subFont * 1.22 : 0;
+        var contentH = labelH + (sub ? 4 + subH : 0);
+        var top = y + (h - contentH) / 2;
+        var texts = [];
+        if (label) {
+            netAddText(texts, label, x + w / 2, top + labelH / 2, labelFont, w - 8,
+                { cls: "ccfig-net-box-label" });
+        }
+        if (sub) {
+            netAddText(texts, sub, x + w / 2, top + labelH + 4 + subH / 2, subFont, w - 8,
+                { cls: "ccfig-net-box-sub" });
+        }
+        var boxes = [{ x: x, y: y, w: w, h: h }].concat(netTextUnion(texts));
+        return {
+            type: "box", id: item.id, step: netNum(item.step, 0),
+            color: item.color, tone: item.tone,
+            x: x, y: y, w: w, h: h, shape: item.shape || "rect",
+            dashed: !!item.dashed, paint: netPaint(item, 1),
+            texts: texts, box: netUnion(boxes),
+            core: { shape: "rect", x: x, y: y, w: w, h: h, cx: x + w / 2, cy: y + h / 2 }
+        };
+    }
+
+    function layoutNetOp(item, ox, oy) {
+        var at = netPoint(item.at, ox, oy);
+        var r = netNum(item.r, 11);
+        var sym = item.sym === undefined ? "" : String(item.sym);
+        var units = Math.max(0.1, textWidth(sym, 1, false));
+        var size = Math.max(7, Math.min(16, r * 1.7 / units));
+        var texts = [];
+        netAddText(texts, sym, at.x, at.y, size, r * 1.9, { cls: "ccfig-net-op-text" });
+        var boxes = [{
+            x: at.x - r, y: at.y - r, w: r * 2, h: r * 2
+        }].concat(netTextUnion(texts));
+        return {
+            type: "op", id: item.id, step: netNum(item.step, 0),
+            color: item.color, tone: item.tone,
+            cx: at.x, cy: at.y, r: r, paint: netPaint(item, 1),
+            texts: texts, box: netUnion(boxes),
+            core: { shape: "circle", cx: at.x, cy: at.y, r: r }
+        };
+    }
+
+    function layoutNetText(item, ox, oy) {
+        var at = netPoint(item.at, ox, oy);
+        var size = netNum(item.size, 13);
+        var texts = [];
+        netAddText(texts, String(item.text === undefined || item.text === null ? "" : item.text),
+            at.x, at.y, size, 10000, {
+                anchor: item.anchor || "middle",
+                weight: item.weight === "bold" ? "bold" : "",
+                math: !!item.math,
+                cls: "ccfig-net-text"
+            });
+        var paint = netPaint(item, null);
+        for (var pi = 0; pi < texts.length; pi++) texts[pi].paint = paint;
+        var boxes = netTextUnion(texts);
+        var u = netUnion(boxes);
+        return {
+            type: "text", id: item.id, step: netNum(item.step, 0),
+            color: item.color, tone: item.tone, paint: paint,
+            texts: texts, box: u,
+            core: { shape: "rect", x: u.x, y: u.y, w: u.w, h: u.h, cx: at.x, cy: at.y }
+        };
+    }
+
+    function layoutNetGroup(item, ox, oy) {
+        var x = netNum(item.at && item.at[0], 0) + ox;
+        var y = netNum(item.at && item.at[1], 0) + oy;
+        var w = netNum(item.w, 100);
+        var h = netNum(item.h, 80);
+        var texts = [];
+        if (item.label !== undefined && item.label !== null && String(item.label) !== "") {
+            netAddText(texts, String(item.label), x + 10, y + 15, 12, 10000,
+                { cls: "ccfig-net-group-label", anchor: "start" });
+        }
+        if (item.note !== undefined && item.note !== null && String(item.note) !== "") {
+            netAddText(texts, String(item.note), x + w + 8, y + h / 2, 14, 10000,
+                { cls: "ccfig-net-group-note", anchor: "start" });
+        }
+        var boxes = [{ x: x, y: y, w: w, h: h }].concat(netTextUnion(texts));
+        return {
+            type: "group", id: item.id, step: netNum(item.step, 0),
+            color: item.color, tone: item.tone, paint: netPaint(item, null),
+            x: x, y: y, w: w, h: h, texts: texts, box: netUnion(boxes),
+            core: { shape: "rect", x: x, y: y, w: w, h: h, cx: x + w / 2, cy: y + h / 2 }
+        };
+    }
+
+    function layoutNetBrace(item, ox, oy) {
+        var a = netPoint(item.from, ox, oy);
+        var b = netPoint(item.to, ox, oy);
+        var depth = 8;
+        var horizontal = Math.abs(a.y - b.y) < 1e-6;
+        var side = item.side || (horizontal ? "top" : "left");
+        var texts = [];
+        var path;
+        var bbox;
+        var labelX;
+        var labelY;
+        var labelAnchor = "middle";
+        if (horizontal) {
+            var x1 = Math.min(a.x, b.x);
+            var x2 = Math.max(a.x, b.x);
+            var yy = a.y;
+            var ym = (x1 + x2) / 2;
+            var up = side !== "bottom";
+            var d = up ? -depth : depth;
+            path = "M " + r2(x1) + " " + r2(yy) +
+                " Q " + r2(x1) + " " + r2(yy + d / 2) + " " + r2(x1 + depth / 2) + " " + r2(yy + d / 2) +
+                " L " + r2(ym - depth / 2) + " " + r2(yy + d / 2) +
+                " Q " + r2(ym) + " " + r2(yy + d / 2) + " " + r2(ym) + " " + r2(yy + d) +
+                " Q " + r2(ym) + " " + r2(yy + d / 2) + " " + r2(ym + depth / 2) + " " + r2(yy + d / 2) +
+                " L " + r2(x2 - depth / 2) + " " + r2(yy + d / 2) +
+                " Q " + r2(x2) + " " + r2(yy + d / 2) + " " + r2(x2) + " " + r2(yy);
+            bbox = { x: x1, y: up ? yy - depth : yy, w: x2 - x1, h: depth };
+            labelX = ym;
+            labelY = up ? yy - depth - 7 : yy + depth + 7;
+        } else {
+            var y1 = Math.min(a.y, b.y);
+            var y2 = Math.max(a.y, b.y);
+            var xx = a.x;
+            var xm = (y1 + y2) / 2;
+            var left = side !== "right";
+            var dd = left ? -depth : depth;
+            path = "M " + r2(xx) + " " + r2(y1) +
+                " Q " + r2(xx + dd / 2) + " " + r2(y1) + " " + r2(xx + dd / 2) + " " + r2(y1 + depth / 2) +
+                " L " + r2(xx + dd / 2) + " " + r2(xm - depth / 2) +
+                " Q " + r2(xx + dd / 2) + " " + r2(xm) + " " + r2(xx + dd) + " " + r2(xm) +
+                " Q " + r2(xx + dd / 2) + " " + r2(xm) + " " + r2(xx + dd / 2) + " " + r2(xm + depth / 2) +
+                " L " + r2(xx + dd / 2) + " " + r2(y2 - depth / 2) +
+                " Q " + r2(xx + dd / 2) + " " + r2(y2) + " " + r2(xx) + " " + r2(y2);
+            bbox = { x: left ? xx - depth : xx, y: y1, w: depth, h: y2 - y1 };
+            labelX = left ? xx - depth - 7 : xx + depth + 7;
+            labelY = xm;
+            labelAnchor = left ? "end" : "start";
+        }
+        if (item.label !== undefined && item.label !== null && String(item.label) !== "") {
+            netAddText(texts, String(item.label), labelX, labelY, 11, 10000,
+                { cls: "ccfig-net-label ccfig-net-brace-label", anchor: labelAnchor });
+        }
+        var boxes = [bbox].concat(netTextUnion(texts));
+        return {
+            type: "brace", id: item.id, step: netNum(item.step, 0),
+            color: item.color, tone: item.tone, paint: netPaint(item, null),
+            path: path, texts: texts, box: netUnion(boxes),
+            core: { shape: "rect", x: bbox.x, y: bbox.y, w: bbox.w, h: bbox.h,
+                cx: bbox.x + bbox.w / 2, cy: bbox.y + bbox.h / 2 }
+        };
+    }
+
+    function layoutNetCircle(item, ox, oy) {
+        var at = netPoint(item.at, ox, oy);
+        var r = netNum(item.r, 10);
+        return {
+            type: "circle", id: item.id, step: netNum(item.step, 0),
+            color: item.color, tone: item.tone, dashed: !!item.dashed,
+            cx: at.x, cy: at.y, r: r, paint: netPaint(item, null),
+            texts: [], box: { x: at.x - r, y: at.y - r, w: r * 2, h: r * 2 },
+            core: { shape: "circle", cx: at.x, cy: at.y, r: r }
+        };
+    }
+
+    function netCenter(core) {
+        if (!core) return { x: 0, y: 0 };
+        return core.shape === "circle" ? { x: core.cx, y: core.cy } :
+            { x: core.x + core.w / 2, y: core.y + core.h / 2 };
+    }
+
+    function netBoundary(core, toward) {
+        if (!core) return { x: toward.x, y: toward.y };
+        if (core.shape === "circle") {
+            var dx0 = toward.x - core.cx;
+            var dy0 = toward.y - core.cy;
+            var len0 = Math.sqrt(dx0 * dx0 + dy0 * dy0);
+            if (!len0) return { x: core.cx, y: core.cy };
+            return { x: core.cx + dx0 / len0 * core.r, y: core.cy + dy0 / len0 * core.r };
+        }
+        var cx = core.x + core.w / 2;
+        var cy = core.y + core.h / 2;
+        var dx = toward.x - cx;
+        var dy = toward.y - cy;
+        if (!dx && !dy) return { x: cx, y: cy };
+        var tx = dx ? (core.w / 2) / Math.abs(dx) : Infinity;
+        var ty = dy ? (core.h / 2) / Math.abs(dy) : Infinity;
+        var t = Math.min(tx, ty);
+        return { x: cx + dx * t, y: cy + dy * t };
+    }
+
+    function netParseRef(ref, byId, ox, oy) {
+        if (Array.isArray(ref)) return { kind: "point", point: netPoint(ref, ox, oy) };
+        if (typeof ref !== "string") return { kind: "point", point: { x: 0, y: 0 } };
+        var m = /^(.*)\.(top|bottom|left|right)(?::([0-9]*\.?[0-9]+))?$/.exec(ref);
+        if (m) {
+            var sideItem = byId[m[1]];
+            if (!sideItem) return { kind: "point", point: { x: 0, y: 0 } };
+            var frac = m[3] === undefined ? 0.5 : parseFloat(m[3]);
+            var c = sideItem.core;
+            var p;
+            if (c.shape === "circle") {
+                if (m[2] === "top") p = { x: c.cx - c.r + 2 * c.r * frac, y: c.cy - c.r };
+                else if (m[2] === "bottom") p = { x: c.cx - c.r + 2 * c.r * frac, y: c.cy + c.r };
+                else if (m[2] === "left") p = { x: c.cx - c.r, y: c.cy - c.r + 2 * c.r * frac };
+                else p = { x: c.cx + c.r, y: c.cy - c.r + 2 * c.r * frac };
+            } else if (m[2] === "top") p = { x: c.x + c.w * frac, y: c.y };
+            else if (m[2] === "bottom") p = { x: c.x + c.w * frac, y: c.y + c.h };
+            else if (m[2] === "left") p = { x: c.x, y: c.y + c.h * frac };
+            else p = { x: c.x + c.w, y: c.y + c.h * frac };
+            return { kind: "side", point: p, item: sideItem };
+        }
+        var found = byId[ref];
+        if (!found) return { kind: "point", point: { x: 0, y: 0 } };
+        return { kind: "id", item: found, point: netCenter(found.core) };
+    }
+
+    function netDensePoints(group, other) {
+        if (!group) return [];
+        if (group.type === "neurons") {
+            var out = [];
+            for (var i = 0; i < group.centers.length; i++) {
+                out.push({ x: group.centers[i].x, y: group.centers[i].y, circle: true, r: group.r });
+            }
+            return out;
+        }
+        if (group.type === "matrix") {
+            var dx = other ? other.core.cx - group.core.cx : 0;
+            var dy = other ? other.core.cy - group.core.cy : 0;
+            var row = group.rows === 1 && group.cols > 1;
+            var col = group.cols === 1 && group.rows > 1;
+            var side;
+            if (row) side = dy >= 0 ? "bottom" : "top";
+            else if (col) side = dx >= 0 ? "right" : "left";
+            else side = Math.abs(dx) >= Math.abs(dy) ?
+                (dx >= 0 ? "right" : "left") : (dy >= 0 ? "bottom" : "top");
+            var pts = [];
+            for (var r = 0; r < group.rows; r++) {
+                for (var c = 0; c < group.cols; c++) {
+                    if (group.rowSkip[r] || group.colSkip[c]) continue;
+                    var x = group.x + c * group.cw + group.cw / 2;
+                    var y = group.y + r * group.ch + group.ch / 2;
+                    if (side === "top") y = group.y;
+                    else if (side === "bottom") y = group.y + group.h;
+                    else if (side === "left") x = group.x;
+                    else x = group.x + group.w;
+                    pts.push({ x: x, y: y });
+                }
+            }
+            return pts;
+        }
+        return [{ x: netCenter(group.core).x, y: netCenter(group.core).y }];
+    }
+
+    function layoutNetDense(item, byId, ox, oy) {
+        var from = byId[item.from];
+        var to = byId[item.to];
+        var a = netDensePoints(from, to);
+        var b = netDensePoints(to, from);
+        var pairs = [];
+        var boxes = [];
+        for (var i = 0; i < a.length; i++) {
+            for (var j = 0; j < b.length; j++) {
+                var p = { x: a[i].x, y: a[i].y };
+                var q = { x: b[j].x, y: b[j].y };
+                var dx = q.x - p.x;
+                var dy = q.y - p.y;
+                var len = Math.sqrt(dx * dx + dy * dy) || 1;
+                if (a[i].circle) {
+                    p = { x: p.x + dx / len * a[i].r, y: p.y + dy / len * a[i].r };
+                }
+                if (b[j].circle) {
+                    q = { x: q.x - dx / len * b[j].r, y: q.y - dy / len * b[j].r };
+                }
+                pairs.push([p, q]);
+                boxes.push({ x: Math.min(p.x, q.x), y: Math.min(p.y, q.y),
+                    w: Math.abs(q.x - p.x), h: Math.abs(q.y - p.y) });
+            }
+        }
+        return {
+            type: "dense", id: item.id, step: netNum(item.step, 0),
+            color: item.color, tone: item.tone, paint: netPaint(item, null),
+            pairs: pairs, count: pairs.length,
+            texts: [], box: netUnion(boxes),
+            core: { shape: "rect", x: 0, y: 0, w: 0, h: 0, cx: 0, cy: 0 }
+        };
+    }
+
+    function netArrowPoint(arrow, t) {
+        if (arrow.curve) {
+            var p0 = arrow.points[0], p1 = arrow.points[arrow.points.length - 1], cc = arrow.control;
+            var mt = 1 - t;
+            return {
+                x: mt * mt * p0.x + 2 * mt * t * cc.x + t * t * p1.x,
+                y: mt * mt * p0.y + 2 * mt * t * cc.y + t * t * p1.y,
+                dx: 2 * mt * (cc.x - p0.x) + 2 * t * (p1.x - cc.x),
+                dy: 2 * mt * (cc.y - p0.y) + 2 * t * (p1.y - cc.y)
+            };
+        }
+        var pts = arrow.points;
+        var total = 0;
+        var lengths = [];
+        for (var i = 1; i < pts.length; i++) {
+            var dx = pts[i].x - pts[i - 1].x;
+            var dy = pts[i].y - pts[i - 1].y;
+            var len = Math.sqrt(dx * dx + dy * dy);
+            lengths.push(len);
+            total += len;
+        }
+        var want = clamp(t, 0, 1) * total;
+        var walked = 0;
+        for (var j = 1; j < pts.length; j++) {
+            var seg = lengths[j - 1];
+            if (want <= walked + seg || j === pts.length - 1) {
+                var f = seg ? (want - walked) / seg : 0;
+                f = clamp(f, 0, 1);
+                return {
+                    x: pts[j - 1].x + (pts[j].x - pts[j - 1].x) * f,
+                    y: pts[j - 1].y + (pts[j].y - pts[j - 1].y) * f,
+                    dx: pts[j].x - pts[j - 1].x,
+                    dy: pts[j].y - pts[j - 1].y
+                };
+            }
+            walked += seg;
+        }
+        return { x: pts[0].x, y: pts[0].y, dx: 1, dy: 0 };
+    }
+
+    function layoutNetArrow(item, byId, ox, oy) {
+        var A = netParseRef(item.from, byId, ox, oy);
+        var B = netParseRef(item.to, byId, ox, oy);
+        var pa = A.point;
+        var pb = B.point;
+        if (A.kind === "id" && B.kind === "id") {
+            pa = netBoundary(A.item.core, netCenter(B.item.core));
+            pb = netBoundary(B.item.core, netCenter(A.item.core));
+        } else if (A.kind === "id") {
+            pa = netBoundary(A.item.core, pb);
+        } else if (B.kind === "id") {
+            pb = netBoundary(B.item.core, pa);
+        }
+        var arrow = { points: [pa, pb], curve: false, control: null };
+        if (Array.isArray(item.via) && item.via.length) {
+            for (var vi = 0; vi < item.via.length; vi++) {
+                arrow.points.splice(arrow.points.length - 1, 0, netPoint(item.via[vi], ox, oy));
+            }
+        } else if (typeof item.bend === "number" && item.bend !== 0) {
+            var dx = pb.x - pa.x;
+            var dy = pb.y - pa.y;
+            var len = Math.sqrt(dx * dx + dy * dy) || 1;
+            arrow.curve = true;
+            arrow.control = {
+                x: (pa.x + pb.x) / 2 + dy / len * item.bend,
+                y: (pa.y + pb.y) / 2 - dx / len * item.bend
+            };
+        }
+        var texts = [];
+        var boxes = [];
+        if (arrow.curve) {
+            var cx1 = Math.min(pa.x, pb.x, arrow.control.x);
+            var cy1 = Math.min(pa.y, pb.y, arrow.control.y);
+            var cx2 = Math.max(pa.x, pb.x, arrow.control.x);
+            var cy2 = Math.max(pa.y, pb.y, arrow.control.y);
+            boxes.push({ x: cx1, y: cy1, w: cx2 - cx1, h: cy2 - cy1 });
+        } else {
+            var pathBox = netUnion(arrow.points.map(function (p) {
+                return { x: p.x, y: p.y, w: 0, h: 0 };
+            }));
+            boxes.push(pathBox);
+        }
+        var labelBox = null;
+        if (item.label !== undefined && item.label !== null && String(item.label) !== "") {
+            var t = clamp(netNum(item.labelAt, 0.5), 0, 1);
+            var at = netArrowPoint(arrow, t);
+            var nlen = Math.sqrt(at.dx * at.dx + at.dy * at.dy) || 1;
+            var side = item.labelSide === "right" ? -1 : 1;
+            var lx = at.x + at.dy / nlen * 8 * side;
+            var ly = at.y - at.dx / nlen * 8 * side;
+            netAddText(texts, String(item.label), lx, ly, 11, 10000,
+                { cls: "ccfig-net-label ccfig-net-arrow-label", math: !!item.math });
+            var tb = texts[0].bbox;
+            labelBox = { x: tb.x - 3, y: tb.y - 2, w: tb.w + 6, h: tb.h + 4 };
+            boxes.push(labelBox);
+        }
+        var boxes2 = boxes.concat(netTextUnion(texts));
+        return {
+            type: "arrow", id: item.id, step: netNum(item.step, 0),
+            color: item.color, tone: item.tone,
+            points: arrow.points, curve: arrow.curve, control: arrow.control,
+            head: item.head || "end", dashed: !!item.dashed,
+            width: netNum(item.width, 1.2), paint: netPaint(item, null),
+            labelBox: labelBox, texts: texts, box: netUnion(boxes2),
+            core: { shape: "rect", x: 0, y: 0, w: 0, h: 0, cx: 0, cy: 0 }
+        };
+    }
+
+    function buildNetItems(spec, ox, oy) {
+        var input = spec.items || [];
+        var groups = [];
+        var rest = [];
+        for (var i = 0; i < input.length; i++) {
+            if (input[i] && input[i].type === "group") groups.push(input[i]);
+            else rest.push(input[i]);
+        }
+        var items = [];
+        var byId = {};
+        function add(item) {
+            if (!item) return;
+            items.push(item);
+            if (item.id !== undefined) byId[item.id] = item;
+        }
+        for (var gi = 0; gi < groups.length; gi++) add(layoutNetGroup(groups[gi], ox, oy));
+
+        /* 先把所有形状算出来，箭头和 dense 才能引用后面的元素；但仍按 items 的顺序画。 */
+        var prepared = [];
+        for (var ri = 0; ri < rest.length; ri++) {
+            var one = rest[ri];
+            var g = null;
+            if (one) {
+                if (one.type === "matrix") g = layoutNetMatrix(one, ox, oy);
+                else if (one.type === "neurons") g = layoutNetNeurons(one, ox, oy);
+                else if (one.type === "box") g = layoutNetBox(one, ox, oy);
+                else if (one.type === "op") g = layoutNetOp(one, ox, oy);
+                else if (one.type === "text") g = layoutNetText(one, ox, oy);
+                else if (one.type === "brace") g = layoutNetBrace(one, ox, oy);
+                else if (one.type === "circle") g = layoutNetCircle(one, ox, oy);
+            }
+            prepared.push(g);
+            if (g && g.id !== undefined) byId[g.id] = g;
+        }
+        var denseResults = [];
+        for (var di = 0; di < rest.length; di++) {
+            var d = rest[di] && rest[di].type === "dense" ?
+                layoutNetDense(rest[di], byId, ox, oy) : null;
+            denseResults.push(d);
+            if (d && d.id !== undefined) byId[d.id] = d;
+        }
+        var arrowResults = [];
+        for (var ai = 0; ai < rest.length; ai++) {
+            var a = rest[ai] && rest[ai].type === "arrow" ?
+                layoutNetArrow(rest[ai], byId, ox, oy) : null;
+            arrowResults.push(a);
+            if (a && a.id !== undefined) byId[a.id] = a;
+        }
+        for (var oi = 0; oi < rest.length; oi++) {
+            if (prepared[oi]) add(prepared[oi]);
+            else if (denseResults[oi]) add(denseResults[oi]);
+            else if (arrowResults[oi]) add(arrowResults[oi]);
+        }
+        return { items: items, byId: byId };
+    }
+
+    function layoutNet(spec) {
+        var first = buildNetItems(spec, 0, 0);
+        var boxes = [];
+        for (var i = 0; i < first.items.length; i++) boxes.push(first.items[i].box);
+        var bbox = netUnion(boxes);
+        var width;
+        var height;
+        var ox = 0;
+        var oy = 0;
+        if (Array.isArray(spec.size) && spec.size.length === 2) {
+            width = spec.size[0];
+            height = spec.size[1];
+        } else {
+            ox = 12 - bbox.x;
+            oy = 12 - bbox.y;
+            width = Math.ceil(bbox.w + 24);
+            height = Math.ceil(bbox.h + 24);
+        }
+        var built = (ox || oy) ? buildNetItems(spec, ox, oy) : first;
+        var texts = [];
+        var itemBoxes = [];
+        for (var j = 0; j < built.items.length; j++) {
+            var item = built.items[j];
+            for (var ti = 0; ti < item.texts.length; ti++) texts.push(item.texts[ti]);
+            itemBoxes.push({
+                id: item.id === undefined ? null : item.id,
+                type: item.type,
+                x: item.box.x, y: item.box.y, w: item.box.w, h: item.box.h
+            });
+        }
+        return {
+            kind: "net", width: width, height: height, ox: ox, oy: oy,
+            items: built.items, texts: texts, itemBoxes: itemBoxes,
+            bbox: bbox
+        };
+    }
+
+    function netMathRun(text) {
+        var s = String(text);
+        var out = "";
+        var i = 0;
+        while (i < s.length) {
+            var ch = s[i];
+            if ((ch === "_" || ch === "^") && i + 1 < s.length) {
+                var script = ch === "_" ? "sub" : "super";
+                i += 1;
+                var body = "";
+                if (s[i] === "{") {
+                    var close = s.indexOf("}", i + 1);
+                    if (close < 0) {
+                        body = s.slice(i + 1);
+                        i = s.length;
+                    } else {
+                        body = s.slice(i + 1, close);
+                        i = close + 1;
+                    }
+                } else {
+                    body = s[i];
+                    i += 1;
+                }
+                out += '<tspan baseline-shift="' + script + '" font-size="0.72em">' +
+                    netMathRun(body) + "</tspan>";
+            } else if (/[A-Za-z]/.test(ch)) {
+                var start = i;
+                while (i < s.length && /[A-Za-z]/.test(s[i])) i += 1;
+                out += '<tspan font-style="italic">' + esc(s.slice(start, i)) + "</tspan>";
+            } else {
+                var s0 = i;
+                while (i < s.length && !/[A-Za-z_^]/.test(s[i])) i += 1;
+                if (i === s0) {
+                    out += esc(s[i]);
+                    i += 1;
+                } else {
+                    out += esc(s.slice(s0, i));
+                }
+            }
+        }
+        return out;
+    }
+
+    function netTextSVG(t) {
+        var cls = "ccfig-label ccfig-net-text" + (t.cls ? " " + t.cls : "") +
+            (t.math ? " ccfig-net-math" : "") +
+            (t.weight === "bold" ? " ccfig-net-bold" : "") +
+            (t.onFill ? " ccfig-net-on-fill" : "") +
+            (t.paint ? " ccfig-net-colored" + t.paint : "");
+        var inner = t.math ? netMathRun(t.text) : inlineSVG(t.text);
+        return '<text class="' + cls + '" x="' + r2(t.x) + '" y="' + r2(t.y) +
+            '" font-size="' + r2(t.fontSize) + '" text-anchor="' + (t.anchor || "middle") +
+            '" dominant-baseline="central">' +
+            '<tspan x="' + r2(t.x) + '" y="' + r2(t.y) + '">' + inner + "</tspan></text>";
+    }
+
+    function netItemClass(item, focus) {
+        var cls = "ccfig-net-item ccfig-net-item-" + item.type + (item.paint || "");
+        if (focus && (!item.id || focus.indexOf(item.id) < 0)) cls += " ccfig-net-dim";
+        return cls;
+    }
+
+    function renderNetMatrix(item, out) {
+        if (!item.grid) {
+            out.push(rectSVG(item.x, item.y, item.w, item.h,
+                "ccfig-net-block" + item.paint, ' rx="2" fill-opacity="' +
+                r2(item.fillOpacity) + '"'));
+            return;
+        }
+        for (var i = 0; i < item.cells.length; i++) {
+            var cell = item.cells[i];
+            if (!cell) continue;
+            var extra = cell.fillOpacity !== undefined ?
+                ' fill-opacity="' + r2(cell.fillOpacity) + '"' : "";
+            out.push(rectSVG(cell.x, cell.y, cell.w, cell.h, cell.fillClass, extra));
+            if (cell.masked) {
+                out.push(rectSVG(cell.x, cell.y, cell.w, cell.h, "ccfig-net-mask"));
+                out.push('<line class="ccfig-net-mask-line" x1="' + r2(cell.x) +
+                    '" y1="' + r2(cell.y) + '" x2="' + r2(cell.x + cell.w) +
+                    '" y2="' + r2(cell.y + cell.h) + '"/>');
+            }
+        }
+        var hl = item.highlight;
+        if (hl) {
+            var rows = hl.rows || [];
+            var cols = hl.cols || [];
+            var cells = hl.cells || [];
+            for (var ri = 0; ri < rows.length; ri++) {
+                out.push(rectSVG(item.x, item.y + rows[ri] * item.ch, item.w, item.ch,
+                    "ccfig-net-highlight ccfig-tone-hot"));
+            }
+            for (var ci = 0; ci < cols.length; ci++) {
+                out.push(rectSVG(item.x + cols[ci] * item.cw, item.y, item.cw, item.h,
+                    "ccfig-net-highlight ccfig-tone-hot"));
+            }
+            for (var ei = 0; ei < cells.length; ei++) {
+                var pair = cells[ei];
+                if (!Array.isArray(pair) || pair.length < 2) continue;
+                out.push(rectSVG(item.x + pair[1] * item.cw, item.y + pair[0] * item.ch,
+                    item.cw, item.ch, "ccfig-net-highlight ccfig-tone-hot"));
+            }
+        }
+    }
+
+    function renderNetNeurons(item, out) {
+        for (var i = 0; i < item.centers.length; i++) {
+            var c = item.centers[i];
+            var opacity;
+            var paint = item.paint;
+            if (item.hasValues) {
+                var v = c.value;
+                opacity = v === null || v === undefined ? 0 : (item.scale === "div" ? Math.abs(v) : v);
+                if (item.scale === "div" && typeof v === "number" && v < 0) {
+                    paint = " " + colorClass((item.negColor - 1) % 8);
+                }
+            } else {
+                opacity = 0.12;
+            }
+            out.push('<circle class="ccfig-net-neuron' + paint + '" cx="' + r2(c.x) +
+                '" cy="' + r2(c.y) + '" r="' + r2(item.r) + '" fill-opacity="' +
+                r2(opacity || 0) + '"/>');
+        }
+    }
+
+    function renderNetBox(item, out) {
+        var cls = "ccfig-net-box" + item.paint + (item.dashed ? " ccfig-dashed" : "");
+        if (item.shape === "trap-up") {
+            out.push('<polygon class="' + cls + '" points="' +
+                r2(item.x + item.w * 0.25) + "," + r2(item.y) + " " +
+                r2(item.x + item.w * 0.75) + "," + r2(item.y) + " " +
+                r2(item.x + item.w) + "," + r2(item.y + item.h) + " " +
+                r2(item.x) + "," + r2(item.y + item.h) + '"/>');
+        } else if (item.shape === "trap-down") {
+            out.push('<polygon class="' + cls + '" points="' +
+                r2(item.x) + "," + r2(item.y) + " " +
+                r2(item.x + item.w) + "," + r2(item.y) + " " +
+                r2(item.x + item.w * 0.75) + "," + r2(item.y + item.h) + " " +
+                r2(item.x + item.w * 0.25) + "," + r2(item.y + item.h) + '"/>');
+        } else {
+            out.push(rectSVG(item.x, item.y, item.w, item.h, cls,
+                ' rx="' + (item.shape === "round" ? 10 : 3) + '"'));
+        }
+    }
+
+    function renderNetArrow(item, out) {
+        var d;
+        if (item.curve) {
+            var p0 = item.points[0];
+            var p1 = item.points[item.points.length - 1];
+            d = "M " + r2(p0.x) + " " + r2(p0.y) + " Q " + r2(item.control.x) + " " +
+                r2(item.control.y) + " " + r2(p1.x) + " " + r2(p1.y);
+        } else {
+            d = item.points.map(function (p, i) {
+                return (i ? " L " : "M ") + r2(p.x) + " " + r2(p.y);
+            }).join("");
+        }
+        out.push('<path class="ccfig-net-arrow' + item.paint +
+            (item.dashed ? " ccfig-dashed" : "") + '" d="' + d +
+            '" stroke-width="' + r2(item.width) + '"/>');
+        var headCls = "ccfig-net-arrowhead" + item.paint;
+        var n = item.points.length;
+        if (item.head === "end" || item.head === "both") {
+            var end = item.points[n - 1];
+            var prev = item.curve ? item.control : item.points[n - 2];
+            out.push(arrowHead(end.x, end.y, end.x - prev.x, end.y - prev.y, headCls));
+        }
+        if (item.head === "both") {
+            var start = item.points[0];
+            var next = item.curve ? item.control : item.points[1];
+            out.push(arrowHead(start.x, start.y, start.x - next.x, start.y - next.y, headCls));
+        }
+        if (item.labelBox) {
+            out.push(rectSVG(item.labelBox.x, item.labelBox.y, item.labelBox.w,
+                item.labelBox.h, "ccfig-net-arrow-label-bg", ' rx="3"'));
+        }
+    }
+
+    function renderNet(spec, step, L) {
+        var out = [svgOpen(L.width, L.height, spec)];
+        var focus = null;
+        var steps = spec.steps || [];
+        var source = spec.static ? steps[0] : steps[step];
+        if (source && Array.isArray(source.focus)) focus = source.focus;
+        for (var i = 0; i < L.items.length; i++) {
+            var item = L.items[i];
+            if (item.step > step) continue;
+            var cls = netItemClass(item, focus);
+            out.push('<g class="' + cls + '"' +
+                (item.id !== undefined ? ' data-id="' + attr(item.id) + '"' : "") +
+                (item.step === step ? ' data-step="' + step + '"' : "") + ">");
+            if (item.type === "matrix") renderNetMatrix(item, out);
+            else if (item.type === "neurons") renderNetNeurons(item, out);
+            else if (item.type === "box") renderNetBox(item, out);
+            else if (item.type === "op") {
+                out.push('<circle class="ccfig-net-op' + item.paint + '" cx="' + r2(item.cx) +
+                    '" cy="' + r2(item.cy) + '" r="' + r2(item.r) + '"/>');
+            } else if (item.type === "arrow") renderNetArrow(item, out);
+            else if (item.type === "dense") {
+                for (var di = 0; di < item.pairs.length; di++) {
+                    out.push('<line class="ccfig-net-dense" x1="' + r2(item.pairs[di][0].x) +
+                        '" y1="' + r2(item.pairs[di][0].y) + '" x2="' + r2(item.pairs[di][1].x) +
+                        '" y2="' + r2(item.pairs[di][1].y) + '"/>');
+                }
+            } else if (item.type === "group") {
+                out.push(rectSVG(item.x, item.y, item.w, item.h,
+                    "ccfig-net-group" + (item.paint || ""), ' rx="6"'));
+            } else if (item.type === "brace") {
+                out.push('<path class="ccfig-net-brace' + (item.paint || "") +
+                    '" d="' + item.path + '"/>');
+            } else if (item.type === "circle") {
+                out.push('<circle class="ccfig-net-circle' + item.paint +
+                    (item.dashed ? " ccfig-dashed" : "") + '" cx="' + r2(item.cx) +
+                    '" cy="' + r2(item.cy) + '" r="' + r2(item.r) + '"/>');
+            }
+            for (var ti = 0; ti < item.texts.length; ti++) {
+                out.push(netTextSVG(item.texts[ti]));
+            }
+            out.push("</g>");
+        }
+        out.push("</svg>");
+        return out.join("");
+    }
+
+
+    /* ------------------------------------------------------------------ *
      * layout
      * ------------------------------------------------------------------ */
 
@@ -2019,6 +3068,7 @@
         if (spec.kind === "grid") return layoutGrid(spec);
         if (spec.kind === "flow") return layoutFlow(spec);
         if (spec.kind === "chart") return layoutChart(spec);
+        if (spec.kind === "net") return layoutNet(spec);
         throw new Error("unknown figure kind: " + spec.kind);
     }
 
@@ -2519,6 +3569,7 @@
         if (spec.kind === "seq") return renderSeq(spec, s, L, focus);
         if (spec.kind === "grid") return renderGrid(spec, s, L);
         if (spec.kind === "flow") return renderFlow(spec, s, L);
+        if (spec.kind === "net") return renderNet(spec, s, L);
         return renderChart(spec, s, L);
     }
 

@@ -1,33 +1,362 @@
 {
-  "kind": "flow",
-  "title": "矩阵乘的形状：内维相等并消掉",
-  "alt": "左矩阵取行、右矩阵取列，内维逐项相乘求和后消掉；带批维时前面的维度保持不变",
-  "grid": [3, 3],
-  "bands": [
-    {"label": "二维矩阵乘", "rows": [0, 1]},
-    {"label": "带批维", "rows": [2, 2]}
-  ],
-  "nodes": [
-    {"id": "a", "label": "左矩阵 A", "sub": "[2, 3] 取第 i 行", "at": [0, 0], "shape": "store"},
-    {"id": "b", "label": "右矩阵 B", "sub": "[3, 2] 取第 j 列", "at": [0, 1], "shape": "store"},
-    {"id": "sum", "label": "内维求和", "sub": "内维 3 相等并消掉", "at": [1, 0], "span": [1, 2], "shape": "box"},
-    {"id": "c", "label": "输出 C", "sub": "[2, 2]", "at": [2, 0], "span": [1, 2], "shape": "store"},
-    {"id": "x", "label": "输入 X", "sub": "[B, T, d]", "at": [0, 2], "shape": "store"},
-    {"id": "w", "label": "右乘 W [d, d]", "sub": "每个 (b,t) 复用", "at": [1, 2], "shape": "box"},
-    {"id": "y", "label": "输出 Y", "sub": "[B, T, d]", "at": [2, 2], "shape": "store"}
-  ],
-  "edges": [
-    {"id": "e1", "from": "a", "to": "sum", "label": "第 i 行"},
-    {"id": "e2", "from": "b", "to": "sum", "label": "第 j 列"},
-    {"id": "e3", "from": "sum", "to": "c", "label": "C[i,j]"},
-    {"id": "e4", "from": "x", "to": "w", "label": "批维不动"},
-    {"id": "e5", "from": "w", "to": "y", "label": "内维 d"}
-  ],
-  "steps": [
-    {
-      "tone": {"sum": "hot", "c": "ok", "y": "ok"},
-      "note": "内维相等才能逐项相乘求和，结果去掉内维；高维张量只在最后两维做矩阵乘，批维照留"
-    }
-  ],
-  "static": true
+ "kind": "net",
+ "title": "矩阵乘的形状：内维相等并消掉",
+ "alt": "A 的行乘 B 的列求和得到 C 的一格，内维 3 从结果形状里消失",
+ "items": [
+  {
+   "type": "matrix",
+   "id": "a",
+   "at": [
+    45,
+    70
+   ],
+   "rows": 2,
+   "cols": 3,
+   "cell": 30,
+   "text": [
+    [
+     "1",
+     "2",
+     "3"
+    ],
+    [
+     "4",
+     "5",
+     "6"
+    ]
+   ],
+   "highlight": {
+    "rows": [
+     1
+    ]
+   },
+   "label": "A",
+   "sub": "[2, 3]"
+  },
+  {
+   "type": "text",
+   "at": [
+    155,
+    100
+   ],
+   "text": "×",
+   "size": 18
+  },
+  {
+   "type": "matrix",
+   "id": "b",
+   "at": [
+    185,
+    55
+   ],
+   "rows": 3,
+   "cols": 2,
+   "cell": 30,
+   "text": [
+    [
+     "7",
+     "8"
+    ],
+    [
+     "9",
+     "10"
+    ],
+    [
+     "11",
+     "12"
+    ]
+   ],
+   "highlight": {
+    "cols": [
+     0
+    ]
+   },
+   "label": "B",
+   "sub": "[3, 2]"
+  },
+  {
+   "type": "text",
+   "at": [
+    270,
+    100
+   ],
+   "text": "=",
+   "size": 18
+  },
+  {
+   "type": "matrix",
+   "id": "c",
+   "at": [
+    300,
+    70
+   ],
+   "rows": 2,
+   "cols": 2,
+   "cell": 30,
+   "text": [
+    [
+     "58",
+     "64"
+    ],
+    [
+     "139",
+     "154"
+    ]
+   ],
+   "highlight": {
+    "cells": [
+     [
+      1,
+      0
+     ]
+    ]
+   },
+   "label": "C",
+   "sub": "[2, 2]"
+  },
+  {
+   "type": "arrow",
+   "from": "c.right:0.75",
+   "to": "calc.left"
+  },
+  {
+   "type": "text",
+   "at": [
+    380,
+    115
+   ],
+   "text": "C_{2,1} = 4×7 + 5×9 + 6×11 = 139",
+   "size": 12,
+   "math": true,
+   "anchor": "start",
+   "id": "calc"
+  },
+  {
+   "type": "matrix",
+   "id": null,
+   "at": [
+    50,
+    215
+   ],
+   "rows": 3,
+   "cols": 3,
+   "cell": 14,
+   "color": null,
+   "tone": "muted"
+  },
+  {
+   "type": "matrix",
+   "id": null,
+   "at": [
+    57,
+    222
+   ],
+   "rows": 3,
+   "cols": 3,
+   "cell": 14,
+   "color": null,
+   "tone": "muted"
+  },
+  {
+   "type": "matrix",
+   "id": "x",
+   "at": [
+    64,
+    229
+   ],
+   "rows": 3,
+   "cols": 3,
+   "cell": 14,
+   "color": 1,
+   "values": [
+    [
+     0.2,
+     0.4,
+     0.6
+    ],
+    [
+     0.3,
+     0.5,
+     0.7
+    ],
+    [
+     0.4,
+     0.6,
+     0.8
+    ]
+   ]
+  },
+  {
+   "type": "text",
+   "at": [
+    45,
+    240
+   ],
+   "text": "X",
+   "size": 14,
+   "math": true,
+   "anchor": "end"
+  },
+  {
+   "type": "text",
+   "at": [
+    64,
+    285
+   ],
+   "text": "[B, T, d]",
+   "size": 11,
+   "anchor": "start"
+  },
+  {
+   "type": "text",
+   "at": [
+    125,
+    245
+   ],
+   "text": "×",
+   "size": 16
+  },
+  {
+   "type": "matrix",
+   "id": "w",
+   "at": [
+    150,
+    229
+   ],
+   "rows": 3,
+   "cols": 3,
+   "cell": 14,
+   "values": [
+    [
+     0.5,
+     0.1,
+     0.2
+    ],
+    [
+     0.2,
+     0.6,
+     0.1
+    ],
+    [
+     0.1,
+     0.2,
+     0.7
+    ]
+   ],
+   "color": 2,
+   "label": "W",
+   "sub": "[d, d]"
+  },
+  {
+   "type": "text",
+   "at": [
+    210,
+    245
+   ],
+   "text": "=",
+   "size": 16
+  },
+  {
+   "type": "matrix",
+   "id": null,
+   "at": [
+    235,
+    215
+   ],
+   "rows": 3,
+   "cols": 3,
+   "cell": 14,
+   "color": null,
+   "tone": "muted"
+  },
+  {
+   "type": "matrix",
+   "id": null,
+   "at": [
+    242,
+    222
+   ],
+   "rows": 3,
+   "cols": 3,
+   "cell": 14,
+   "color": null,
+   "tone": "muted"
+  },
+  {
+   "type": "matrix",
+   "id": "y",
+   "at": [
+    249,
+    229
+   ],
+   "rows": 3,
+   "cols": 3,
+   "cell": 14,
+   "color": 1,
+   "values": [
+    [
+     0.4,
+     0.6,
+     0.8
+    ],
+    [
+     0.5,
+     0.7,
+     0.9
+    ],
+    [
+     0.6,
+     0.8,
+     1.0
+    ]
+   ]
+  },
+  {
+   "type": "text",
+   "at": [
+    230,
+    240
+   ],
+   "text": "Y",
+   "size": 14,
+   "math": true,
+   "anchor": "end"
+  },
+  {
+   "type": "text",
+   "at": [
+    249,
+    285
+   ],
+   "text": "[B, T, d]",
+   "size": 11,
+   "anchor": "start"
+  },
+  {
+   "type": "text",
+   "at": [
+    320,
+    225
+   ],
+   "text": "每个 (b,t) 右乘同一个 W",
+   "size": 12,
+   "anchor": "start"
+  },
+  {
+   "type": "text",
+   "at": [
+    320,
+    250
+   ],
+   "text": "批维 B 和 T 原样保留",
+   "size": 12,
+   "anchor": "start"
+  }
+ ],
+ "steps": [
+  {
+   "note": "上排数字来自示例 0_1；下排只示形状"
+  }
+ ],
+ "static": true
 }

@@ -1,22 +1,256 @@
 {
-  "kind": "flow",
+  "kind": "net",
   "title": "梯度回传的两条路径（示意）",
-  "alt": "残差给梯度一条不经过子层的直通路；经过子层的路要乘雅可比，两条路相加",
-  "grid": [3, 3],
-  "nodes": [
-    {"id": "loss", "label": "损失", "at": [0, 1], "shape": "store"},
-    {"id": "sub", "label": "子层", "sub": "乘雅可比", "at": [1, 0]},
-    {"id": "skip", "label": "残差", "sub": "恒等直通", "at": [1, 2]},
-    {"id": "prev", "label": "前面的层", "at": [2, 1]}
-  ],
-  "edges": [
-    {"id": "to_sub", "from": "loss", "to": "sub", "label": "穿过子层"},
-    {"id": "sub_prev", "from": "sub", "to": "prev"},
-    {"id": "to_skip", "from": "loss", "to": "skip", "label": "直通"},
-    {"id": "skip_prev", "from": "skip", "to": "prev"}
+  "alt": "残差给梯度一条恒等直通路，穿过子层的路要乘雅可比，两条路相加",
+  "items": [
+    {
+      "type": "group",
+      "id": "g",
+      "at": [
+        80,
+        50
+      ],
+      "w": 300,
+      "h": 300,
+      "label": "Pre-LN 块",
+      "note": "× N"
+    },
+    {
+      "type": "text",
+      "id": "x",
+      "at": [
+        190,
+        368
+      ],
+      "text": "x",
+      "math": true,
+      "size": 15
+    },
+    {
+      "type": "text",
+      "at": [
+        230,
+        385
+      ],
+      "text": "[B,T,d]",
+      "size": 11,
+      "anchor": "start"
+    },
+    {
+      "type": "box",
+      "id": "n1",
+      "at": [
+        140,
+        310
+      ],
+      "w": 100,
+      "h": 30,
+      "label": "Norm",
+      "color": 4
+    },
+    {
+      "type": "box",
+      "id": "attn",
+      "at": [
+        115,
+        250
+      ],
+      "w": 150,
+      "h": 40,
+      "label": "掩码自注意力",
+      "color": 2
+    },
+    {
+      "type": "op",
+      "id": "add1",
+      "at": [
+        190,
+        220
+      ],
+      "sym": "+"
+    },
+    {
+      "type": "box",
+      "id": "n2",
+      "at": [
+        140,
+        160
+      ],
+      "w": 100,
+      "h": 30,
+      "label": "Norm",
+      "color": 4
+    },
+    {
+      "type": "box",
+      "id": "ffn",
+      "at": [
+        140,
+        100
+      ],
+      "w": 100,
+      "h": 40,
+      "label": "前馈",
+      "color": 3
+    },
+    {
+      "type": "op",
+      "id": "add2",
+      "at": [
+        190,
+        65
+      ],
+      "sym": "+"
+    },
+    {
+      "type": "text",
+      "id": "xp",
+      "at": [
+        190,
+        22
+      ],
+      "text": "x′",
+      "math": true,
+      "size": 15
+    },
+    {
+      "type": "text",
+      "at": [
+        230,
+        39
+      ],
+      "text": "[B,T,d]",
+      "size": 11,
+      "anchor": "start"
+    },
+    {
+      "type": "arrow",
+      "from": "xp",
+      "to": "add2.top",
+      "dashed": true,
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "add2.bottom",
+      "to": "ffn.top",
+      "dashed": true,
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "ffn.bottom",
+      "to": "n2.top",
+      "dashed": true,
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "n2.bottom",
+      "to": "add1.top",
+      "dashed": true,
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "add1.bottom",
+      "to": "attn.top",
+      "dashed": true,
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "attn.bottom",
+      "to": "n1.top",
+      "dashed": true,
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "n1.bottom",
+      "to": "x.top",
+      "dashed": true,
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "add2.right",
+      "to": [
+        190,
+        199
+      ],
+      "via": [
+        [
+          310,
+          65
+        ],
+        [
+          310,
+          199
+        ]
+      ],
+      "dashed": true,
+      "tone": "hot",
+      "width": 2.4
+    },
+    {
+      "type": "arrow",
+      "from": "add1.right",
+      "to": "x.right",
+      "via": [
+        [
+          330,
+          220
+        ],
+        [
+          330,
+          368
+        ]
+      ],
+      "dashed": true,
+      "tone": "hot",
+      "width": 2.4
+    },
+    {
+      "type": "text",
+      "id": "jac",
+      "at": [
+        205,
+        242
+      ],
+      "text": "子层 × 雅可比",
+      "size": 11,
+      "anchor": "start"
+    },
+    {
+      "type": "text",
+      "id": "ident1",
+      "at": [
+        338,
+        290
+      ],
+      "text": "残差 1",
+      "size": 11,
+      "anchor": "start",
+      "tone": "hot"
+    },
+    {
+      "type": "text",
+      "id": "ident2",
+      "at": [
+        318,
+        140
+      ],
+      "text": "残差 2",
+      "size": 11,
+      "anchor": "start",
+      "tone": "hot"
+    }
   ],
   "steps": [
-    {"note": "有残差时多一条不经过子层的微分通路；两条路的梯度相加，大小由各层雅可比决定", "tone": {"skip": "ok", "sub": "hot"}}
+    {
+      "note": "虚线是反向；粗线走残差旁路，只做恒等，细线穿过子层要乘雅可比"
+    }
   ],
   "static": true
 }

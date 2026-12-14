@@ -1,21 +1,753 @@
 {
-  "kind": "grid",
+  "kind": "net",
   "title": "解码一步里的注意力：打分、softmax、加权（示意）",
-  "alt": "写第 1 个字时“白”的分数最高，softmax 后它拿走大部分权重；写第 2 个字时状态变了，权重移到“日”",
-  "rows": [{"label": "上句"}, {"label": "分数 e"}, {"label": "权重 a"}],
-  "cols": 5,
-  "cells": [["白", "日", "依", "山", "尽"], [null, null, null, null, null], [null, null, null, null, null]],
-  "legend": [
-    {"key": "hi", "label": "权重大"},
-    {"key": "mid", "label": "权重中"},
-    {"key": "lo", "label": "权重小"}
-  ],
+  "alt": "“白”的分数最高，softmax 后拿走大部分权重，加权得到上下文 c",
   "steps": [
-    {"mark": [{"r": 0, "c": "*"}], "note": "编码器给上句的每个字都留了一个向量 h₁…h₅，这里用字代表"},
-    {"paint": [{"r": 1, "c": 0, "key": "hi", "text": "2.4"}, {"r": 1, "c": 1, "key": "mid", "text": "0.9"}, {"r": 1, "c": 2, "key": "lo", "text": "0.1"}, {"r": 1, "c": 3, "key": "lo", "text": "-0.3"}, {"r": 1, "c": 4, "key": "lo", "text": "0.2"}], "mark": [{"r": 1, "c": "*"}], "note": "要写下句第 1 个字：拿解码器当前的状态 s 和每个 h 打一个分"},
-    {"paint": [{"r": 2, "c": 0, "key": "hi", "text": ".67"}, {"r": 2, "c": 1, "key": "mid", "text": ".15"}, {"r": 2, "c": 2, "key": "lo", "text": ".07"}, {"r": 2, "c": 3, "key": "lo", "text": ".04"}, {"r": 2, "c": 4, "key": "lo", "text": ".07"}], "mark": [{"r": 2, "c": "*"}], "note": "softmax 把分数变成加起来等于 1 的权重"},
-    {"mark": [{"r": 2, "c": 0, "tone": "ok"}, {"r": 0, "c": 0, "tone": "ok"}], "note": "上下文 = Σ aⱼhⱼ，大部分来自“白”的向量；解码器据此写出“黄”"},
-    {"paint": [{"r": 1, "c": 0, "key": "lo", "text": "0.2"}, {"r": 1, "c": 1, "key": "hi", "text": "2.1"}, {"r": 1, "c": 2, "key": "mid", "text": "0.8"}, {"r": 1, "c": 3, "key": "lo", "text": "0.0"}, {"r": 1, "c": 4, "key": "lo", "text": "-0.5"}, {"r": 2, "c": "*", "key": null, "text": ""}], "mark": [{"r": 1, "c": "*"}], "note": "写第 2 个字：解码器的状态变了，重新打分，这次“日”最高"},
-    {"paint": [{"r": 2, "c": 0, "key": "lo", "text": ".09"}, {"r": 2, "c": 1, "key": "hi", "text": ".62"}, {"r": 2, "c": 2, "key": "mid", "text": ".17"}, {"r": 2, "c": 3, "key": "lo", "text": ".08"}, {"r": 2, "c": 4, "key": "lo", "text": ".05"}], "mark": [{"r": 2, "c": 1, "tone": "ok"}, {"r": 0, "c": 1, "tone": "ok"}], "note": "权重移到“日”上，解码器写出“河”。每写一个字，这三行都重算一遍"}
+    {
+      "note": "编码器给上句每个字留一个状态 h",
+      "focus": [
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "hlabel"
+      ]
+    },
+    {
+      "note": "拿解码状态 s 和每个 h 打分，得到 e",
+      "focus": [
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "hlabel",
+        "s",
+        "slabel",
+        "e1",
+        "e2",
+        "e3",
+        "e4",
+        "e5",
+        "he1",
+        "he2",
+        "he3",
+        "he4",
+        "he5",
+        "elabel",
+        "se1"
+      ]
+    },
+    {
+      "note": "softmax 把分数变成加起来等于 1 的权重 a；越红越大",
+      "focus": [
+        "e1",
+        "e2",
+        "e3",
+        "e4",
+        "e5",
+        "a1",
+        "a2",
+        "a3",
+        "a4",
+        "a5",
+        "ea1",
+        "ea2",
+        "ea3",
+        "ea4",
+        "ea5",
+        "alabel"
+      ]
+    },
+    {
+      "note": "按权重把每个 h 加起来，得到上下文 c",
+      "focus": [
+        "a1",
+        "a2",
+        "a3",
+        "a4",
+        "a5",
+        "cvec",
+        "clabel",
+        "ac",
+        "wsum",
+        "wlabel"
+      ]
+    },
+    {
+      "note": "解码器用 c 写出下句第一个字“黄”",
+      "focus": [
+        "a1",
+        "a2",
+        "a3",
+        "a4",
+        "a5",
+        "ac",
+        "cvec",
+        "clabel",
+        "out",
+        "co",
+        "wsum",
+        "wlabel"
+      ]
+    },
+    {
+      "note": "换一个解码状态，e、a、c 就全部重算；这里只演一步"
+    }
+  ],
+  "items": [
+    {
+      "type": "text",
+      "id": "hlabel",
+      "at": [
+        20,
+        80
+      ],
+      "text": "编码器状态",
+      "size": 11,
+      "anchor": "start"
+    },
+    {
+      "type": "matrix",
+      "id": "h1",
+      "at": [
+        83,
+        90
+      ],
+      "rows": 4,
+      "cols": 1,
+      "cellW": 14,
+      "cellH": 10,
+      "values": [
+        [
+          0.35
+        ],
+        [
+          0.35
+        ],
+        [
+          0.35
+        ],
+        [
+          0.35
+        ]
+      ],
+      "color": 1
+    },
+    {
+      "type": "matrix",
+      "id": "h2",
+      "at": [
+        153,
+        90
+      ],
+      "rows": 4,
+      "cols": 1,
+      "cellW": 14,
+      "cellH": 10,
+      "values": [
+        [
+          0.35
+        ],
+        [
+          0.35
+        ],
+        [
+          0.35
+        ],
+        [
+          0.35
+        ]
+      ],
+      "color": 1
+    },
+    {
+      "type": "matrix",
+      "id": "h3",
+      "at": [
+        223,
+        90
+      ],
+      "rows": 4,
+      "cols": 1,
+      "cellW": 14,
+      "cellH": 10,
+      "values": [
+        [
+          0.35
+        ],
+        [
+          0.35
+        ],
+        [
+          0.35
+        ],
+        [
+          0.35
+        ]
+      ],
+      "color": 1
+    },
+    {
+      "type": "matrix",
+      "id": "h4",
+      "at": [
+        293,
+        90
+      ],
+      "rows": 4,
+      "cols": 1,
+      "cellW": 14,
+      "cellH": 10,
+      "values": [
+        [
+          0.35
+        ],
+        [
+          0.35
+        ],
+        [
+          0.35
+        ],
+        [
+          0.35
+        ]
+      ],
+      "color": 1
+    },
+    {
+      "type": "matrix",
+      "id": "h5",
+      "at": [
+        363,
+        90
+      ],
+      "rows": 4,
+      "cols": 1,
+      "cellW": 14,
+      "cellH": 10,
+      "values": [
+        [
+          0.35
+        ],
+        [
+          0.35
+        ],
+        [
+          0.35
+        ],
+        [
+          0.35
+        ]
+      ],
+      "color": 1
+    },
+    {
+      "type": "text",
+      "id": "c1",
+      "at": [
+        90,
+        68
+      ],
+      "text": "白",
+      "size": 12
+    },
+    {
+      "type": "text",
+      "id": "c2",
+      "at": [
+        160,
+        68
+      ],
+      "text": "日",
+      "size": 12
+    },
+    {
+      "type": "text",
+      "id": "c3",
+      "at": [
+        230,
+        68
+      ],
+      "text": "依",
+      "size": 12
+    },
+    {
+      "type": "text",
+      "id": "c4",
+      "at": [
+        300,
+        68
+      ],
+      "text": "山",
+      "size": 12
+    },
+    {
+      "type": "text",
+      "id": "c5",
+      "at": [
+        370,
+        68
+      ],
+      "text": "尽",
+      "size": 12
+    },
+    {
+      "type": "matrix",
+      "id": "s",
+      "at": [
+        20,
+        155
+      ],
+      "rows": 4,
+      "cols": 1,
+      "cellW": 14,
+      "cellH": 10,
+      "values": [
+        [
+          0.35
+        ],
+        [
+          0.35
+        ],
+        [
+          0.35
+        ],
+        [
+          0.35
+        ]
+      ],
+      "color": 1,
+      "step": 1
+    },
+    {
+      "type": "text",
+      "id": "slabel",
+      "at": [
+        20,
+        140
+      ],
+      "text": "解码状态 sₜ",
+      "size": 11,
+      "anchor": "start",
+      "step": 1
+    },
+    {
+      "type": "matrix",
+      "id": "e1",
+      "at": [
+        70,
+        162
+      ],
+      "rows": 1,
+      "cols": 1,
+      "cellW": 40,
+      "cellH": 26,
+      "text": [
+        [
+          "2.4"
+        ]
+      ],
+      "color": 1,
+      "step": 1
+    },
+    {
+      "type": "matrix",
+      "id": "e2",
+      "at": [
+        140,
+        162
+      ],
+      "rows": 1,
+      "cols": 1,
+      "cellW": 40,
+      "cellH": 26,
+      "text": [
+        [
+          "0.9"
+        ]
+      ],
+      "color": 1,
+      "step": 1
+    },
+    {
+      "type": "matrix",
+      "id": "e3",
+      "at": [
+        210,
+        162
+      ],
+      "rows": 1,
+      "cols": 1,
+      "cellW": 40,
+      "cellH": 26,
+      "text": [
+        [
+          "0.1"
+        ]
+      ],
+      "color": 1,
+      "step": 1
+    },
+    {
+      "type": "matrix",
+      "id": "e4",
+      "at": [
+        280,
+        162
+      ],
+      "rows": 1,
+      "cols": 1,
+      "cellW": 40,
+      "cellH": 26,
+      "text": [
+        [
+          "−0.3"
+        ]
+      ],
+      "color": 1,
+      "step": 1
+    },
+    {
+      "type": "matrix",
+      "id": "e5",
+      "at": [
+        350,
+        162
+      ],
+      "rows": 1,
+      "cols": 1,
+      "cellW": 40,
+      "cellH": 26,
+      "text": [
+        [
+          "0.2"
+        ]
+      ],
+      "color": 1,
+      "step": 1
+    },
+    {
+      "type": "text",
+      "id": "elabel",
+      "at": [
+        410,
+        175
+      ],
+      "text": "分数 e",
+      "size": 11,
+      "anchor": "start",
+      "step": 1
+    },
+    {
+      "type": "arrow",
+      "id": "he1",
+      "from": "h1.bottom",
+      "to": "e1.top",
+      "color": 1,
+      "step": 1
+    },
+    {
+      "type": "arrow",
+      "id": "he2",
+      "from": "h2.bottom",
+      "to": "e2.top",
+      "color": 1,
+      "step": 1
+    },
+    {
+      "type": "arrow",
+      "id": "he3",
+      "from": "h3.bottom",
+      "to": "e3.top",
+      "color": 1,
+      "step": 1
+    },
+    {
+      "type": "arrow",
+      "id": "he4",
+      "from": "h4.bottom",
+      "to": "e4.top",
+      "color": 1,
+      "step": 1
+    },
+    {
+      "type": "arrow",
+      "id": "he5",
+      "from": "h5.bottom",
+      "to": "e5.top",
+      "color": 1,
+      "step": 1
+    },
+    {
+      "type": "arrow",
+      "id": "se1",
+      "from": "s.right",
+      "to": "e1.left",
+      "step": 1
+    },
+    {
+      "type": "matrix",
+      "id": "a1",
+      "at": [
+        70,
+        228
+      ],
+      "rows": 1,
+      "cols": 1,
+      "cellW": 40,
+      "cellH": 26,
+      "values": [
+        [
+          0.67
+        ]
+      ],
+      "tone": "bad",
+      "step": 2
+    },
+    {
+      "type": "matrix",
+      "id": "a2",
+      "at": [
+        140,
+        228
+      ],
+      "rows": 1,
+      "cols": 1,
+      "cellW": 40,
+      "cellH": 26,
+      "values": [
+        [
+          0.15
+        ]
+      ],
+      "tone": "bad",
+      "step": 2
+    },
+    {
+      "type": "matrix",
+      "id": "a3",
+      "at": [
+        210,
+        228
+      ],
+      "rows": 1,
+      "cols": 1,
+      "cellW": 40,
+      "cellH": 26,
+      "values": [
+        [
+          0.07
+        ]
+      ],
+      "tone": "bad",
+      "step": 2
+    },
+    {
+      "type": "matrix",
+      "id": "a4",
+      "at": [
+        280,
+        228
+      ],
+      "rows": 1,
+      "cols": 1,
+      "cellW": 40,
+      "cellH": 26,
+      "values": [
+        [
+          0.04
+        ]
+      ],
+      "tone": "bad",
+      "step": 2
+    },
+    {
+      "type": "matrix",
+      "id": "a5",
+      "at": [
+        350,
+        228
+      ],
+      "rows": 1,
+      "cols": 1,
+      "cellW": 40,
+      "cellH": 26,
+      "values": [
+        [
+          0.07
+        ]
+      ],
+      "tone": "bad",
+      "step": 2
+    },
+    {
+      "type": "text",
+      "id": "alabel",
+      "at": [
+        410,
+        241
+      ],
+      "text": "权重 a",
+      "size": 11,
+      "anchor": "start",
+      "step": 2
+    },
+    {
+      "type": "brace",
+      "id": "wsum",
+      "from": [
+        70,
+        258
+      ],
+      "to": [
+        390,
+        258
+      ],
+      "side": "bottom"
+    },
+    {
+      "type": "text",
+      "id": "wlabel",
+      "at": [
+        230,
+        284
+      ],
+      "text": "加权求和",
+      "size": 11
+    },
+    {
+      "type": "arrow",
+      "id": "ea1",
+      "from": "e1.bottom",
+      "to": "a1.top",
+      "step": 2
+    },
+    {
+      "type": "arrow",
+      "id": "ea2",
+      "from": "e2.bottom",
+      "to": "a2.top",
+      "step": 2
+    },
+    {
+      "type": "arrow",
+      "id": "ea3",
+      "from": "e3.bottom",
+      "to": "a3.top",
+      "step": 2
+    },
+    {
+      "type": "arrow",
+      "id": "ea4",
+      "from": "e4.bottom",
+      "to": "a4.top",
+      "step": 2
+    },
+    {
+      "type": "arrow",
+      "id": "ea5",
+      "from": "e5.bottom",
+      "to": "a5.top",
+      "step": 2
+    },
+    {
+      "type": "matrix",
+      "id": "cvec",
+      "at": [
+        470,
+        210
+      ],
+      "rows": 4,
+      "cols": 1,
+      "cellW": 14,
+      "cellH": 10,
+      "values": [
+        [
+          0.45
+        ],
+        [
+          0.45
+        ],
+        [
+          0.45
+        ],
+        [
+          0.45
+        ]
+      ],
+      "color": 1,
+      "step": 3
+    },
+    {
+      "type": "text",
+      "id": "clabel",
+      "at": [
+        477,
+        198
+      ],
+      "text": "上下文 c",
+      "size": 11,
+      "anchor": "start",
+      "step": 3
+    },
+    {
+      "type": "arrow",
+      "id": "ac",
+      "from": [
+        230,
+        266
+      ],
+      "to": "cvec.bottom",
+      "via": [
+        [
+          477.0,
+          266
+        ]
+      ],
+      "step": 3
+    },
+    {
+      "type": "text",
+      "id": "out",
+      "at": [
+        580,
+        230
+      ],
+      "text": "黄",
+      "size": 18,
+      "weight": "bold",
+      "step": 4
+    },
+    {
+      "type": "arrow",
+      "id": "co",
+      "from": "cvec.right",
+      "to": "out",
+      "step": 4
+    },
+    {
+      "type": "text",
+      "id": "foot",
+      "at": [
+        20,
+        296
+      ],
+      "text": "每写一个字，e、a、c 都重算",
+      "size": 11,
+      "anchor": "start",
+      "step": 5
+    }
   ]
 }

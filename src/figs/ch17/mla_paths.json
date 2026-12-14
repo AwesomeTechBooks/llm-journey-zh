@@ -1,158 +1,398 @@
 {
-  "kind": "flow",
-  "title": "MLA：只缓存潜向量，以及朴素还原与矩阵吸收两条路径",
-  "alt": "MLA 只缓存潜向量 c；朴素路径每步还原全部 K、V，吸收路径把投影移到新步一侧",
-  "static": true,
-  "grid": [
-    4,
-    3
-  ],
-  "bands": [
-    {
-      "label": "朴素路径",
-      "rows": [
-        0,
-        0
-      ]
-    },
-    {
-      "label": "共享缓存",
-      "rows": [
-        1,
-        1
-      ]
-    },
-    {
-      "label": "吸收路径",
-      "rows": [
-        2,
-        2
-      ]
-    }
-  ],
-  "nodes": [
-    {
-      "id": "kv",
-      "label": "还原全部 K、V",
-      "sub": "S 步都乘上投影",
-      "at": [
-        2,
-        0
-      ]
-    },
-    {
-      "id": "att_n",
-      "label": "标准注意力",
-      "sub": "q·Kᵀ 再乘 V",
-      "at": [
-        3,
-        0
-      ]
-    },
-    {
-      "id": "x",
-      "label": "新步输入 x",
-      "sub": "维度 d",
-      "at": [
-        0,
-        1
-      ]
-    },
-    {
-      "id": "cache",
-      "label": "潜向量缓存",
-      "sub": "只存 c₁…cₛ (d_c)",
-      "at": [
-        1,
-        1
-      ],
-      "shape": "box"
-    },
-    {
-      "id": "q_abs",
-      "label": "查询吸收",
-      "sub": "q̃ = W_UKᵀ W_Q x",
-      "at": [
-        0,
-        2
-      ]
-    },
-    {
-      "id": "lat_att",
-      "label": "潜空间注意力",
-      "sub": "q̃·cᵀ 再对 c 加权",
-      "at": [
-        2,
-        2
-      ]
-    },
-    {
-      "id": "out_abs",
-      "label": "输出还原",
-      "sub": "乘 W_O W_UV（预合并）",
-      "at": [
-        3,
-        2
-      ]
-    }
-  ],
-  "edges": [
-    {
-      "id": "down",
-      "from": "x",
-      "to": "cache",
-      "label": "降维存 c"
-    },
-    {
-      "id": "up_all",
-      "from": "cache",
-      "to": "kv",
-      "label": "全段还原",
-      "route": "hv",
-      "fromSide": "top",
-      "toSide": "left"
-    },
-    {
-      "id": "std_att",
-      "from": "kv",
-      "to": "att_n",
-      "label": "打分加权"
-    },
-    {
-      "id": "q_proj",
-      "from": "x",
-      "to": "q_abs",
-      "label": "吸收 W_UK"
-    },
-    {
-      "id": "q_send",
-      "from": "q_abs",
-      "to": "lat_att",
-      "label": "新步 q̃"
-    },
-    {
-      "id": "read_c",
-      "from": "cache",
-      "to": "lat_att",
-      "label": "直读 c",
-      "route": "vh",
-      "fromSide": "right",
-      "toSide": "top"
-    },
-    {
-      "id": "uv_out",
-      "from": "lat_att",
-      "to": "out_abs",
-      "label": "加权后的 c"
-    }
-  ],
-  "steps": [
-    {
-      "tone": {
-        "cache": "ok",
-        "lat_att": "ok"
-      },
-      "note": "两条路径数学等价：朴素版每步还原 S 个 K、V；吸收版只在潜空间算，只投影当前 1 步"
-    }
-  ]
+ "kind": "net",
+ "title": "MLA：只缓存 c，朴素还原与吸收两条路径",
+ "alt": "x 下投影成 c 并只缓存它；朴素路径把 c 还原成 K、V，吸收路径让 q̃ 直接与 c 算注意力",
+ "static": true,
+ "items": [
+  {
+   "type": "matrix",
+   "id": "x",
+   "at": [
+    25,
+    240
+   ],
+   "rows": 4,
+   "cols": 1,
+   "cellW": 18,
+   "cellH": 14,
+   "values": [
+    [
+     0.5
+    ],
+    [
+     0.5
+    ],
+    [
+     0.5
+    ],
+    [
+     0.5
+    ]
+   ],
+   "color": 1,
+   "label": "x",
+   "sub": "d"
+  },
+  {
+   "type": "box",
+   "id": "wdown",
+   "at": [
+    85,
+    210
+   ],
+   "w": 60,
+   "h": 40,
+   "label": "W_DKV",
+   "sub": "降维",
+   "color": 3
+  },
+  {
+   "type": "arrow",
+   "from": "x.right",
+   "to": "wdown.left"
+  },
+  {
+   "type": "matrix",
+   "id": "c",
+   "at": [
+    150,
+    60
+   ],
+   "rows": 6,
+   "cols": 1,
+   "cellW": 22,
+   "cellH": 22,
+   "values": [
+    [
+     0.5
+    ],
+    [
+     0.5
+    ],
+    [
+     0.5
+    ],
+    [
+     0.5
+    ],
+    [
+     0.5
+    ],
+    [
+     0.5
+    ]
+   ],
+   "color": 2,
+   "label": "c（只缓存它）",
+   "highlight": {
+    "rows": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "at": [
+    140,
+    170
+   ],
+   "text": "d_c=64",
+   "size": 11,
+   "anchor": "end"
+  },
+  {
+   "type": "arrow",
+   "from": "wdown.top",
+   "to": "c.bottom",
+   "via": [
+    [
+     115,
+     180
+    ],
+    [
+     161,
+     180
+    ]
+   ]
+  },
+  {
+   "type": "matrix",
+   "id": "wuk",
+   "at": [
+    230,
+    25
+   ],
+   "grid": false,
+   "inner": "W_UK",
+   "color": 3,
+   "rows": 1,
+   "cols": 1,
+   "cellW": 70,
+   "cellH": 24
+  },
+  {
+   "type": "arrow",
+   "from": "c.top",
+   "to": "wuk.left",
+   "via": [
+    [
+     200,
+     60
+    ],
+    [
+     200,
+     37
+    ]
+   ]
+  },
+  {
+   "type": "matrix",
+   "id": "k",
+   "at": [
+    340,
+    15
+   ],
+   "rows": 4,
+   "cols": 1,
+   "cellW": 18,
+   "cellH": 16,
+   "values": [
+    [
+     0.5
+    ],
+    [
+     0.5
+    ],
+    [
+     0.5
+    ],
+    [
+     0.5
+    ]
+   ],
+   "color": 1,
+   "label": "K"
+  },
+  {
+   "type": "arrow",
+   "from": "wuk.right",
+   "to": "k.left"
+  },
+  {
+   "type": "matrix",
+   "id": "wuv",
+   "at": [
+    230,
+    100
+   ],
+   "grid": false,
+   "inner": "W_UV",
+   "color": 3,
+   "rows": 1,
+   "cols": 1,
+   "cellW": 70,
+   "cellH": 24
+  },
+  {
+   "type": "arrow",
+   "from": "c.right:0.2",
+   "to": "wuv.left"
+  },
+  {
+   "type": "matrix",
+   "id": "v",
+   "at": [
+    340,
+    95
+   ],
+   "rows": 4,
+   "cols": 1,
+   "cellW": 18,
+   "cellH": 16,
+   "values": [
+    [
+     0.5
+    ],
+    [
+     0.5
+    ],
+    [
+     0.5
+    ],
+    [
+     0.5
+    ]
+   ],
+   "color": 1,
+   "label": "V"
+  },
+  {
+   "type": "arrow",
+   "from": "wuv.right",
+   "to": "v.left"
+  },
+  {
+   "type": "box",
+   "id": "att",
+   "at": [
+    440,
+    55
+   ],
+   "w": 95,
+   "h": 42,
+   "label": "标准注意力",
+   "sub": "softmax(qKᵀ)V",
+   "color": 4
+  },
+  {
+   "type": "arrow",
+   "from": "k.right",
+   "to": "att.left:0.3"
+  },
+  {
+   "type": "arrow",
+   "from": "v.right",
+   "to": "att.left:0.8",
+   "via": [
+    [
+     410,
+     127
+    ],
+    [
+     410,
+     88.6
+    ]
+   ]
+  },
+  {
+   "type": "text",
+   "id": "ytop",
+   "at": [
+    565,
+    76
+   ],
+   "text": "y",
+   "math": true,
+   "size": 15,
+   "color": 1
+  },
+  {
+   "type": "arrow",
+   "from": "att.right",
+   "to": "ytop"
+  },
+  {
+   "type": "box",
+   "id": "wproj",
+   "at": [
+    85,
+    275
+   ],
+   "w": 80,
+   "h": 32,
+   "label": "吸收投影",
+   "sub": "W_UKᵀW_Q",
+   "color": 3
+  },
+  {
+   "type": "arrow",
+   "from": "x.right",
+   "to": "wproj.left"
+  },
+  {
+   "type": "text",
+   "id": "qabs",
+   "at": [
+    215,
+    291
+   ],
+   "text": "q̃",
+   "math": true,
+   "size": 15,
+   "color": 1
+  },
+  {
+   "type": "arrow",
+   "from": "wproj.right",
+   "to": "qabs"
+  },
+  {
+   "type": "box",
+   "id": "absatt",
+   "at": [
+    300,
+    190
+   ],
+   "w": 110,
+   "h": 40,
+   "label": "潜空间注意力",
+   "sub": "q̃·cᵀ",
+   "color": 4
+  },
+  {
+   "type": "arrow",
+   "from": "c.right:0.85",
+   "to": "absatt.left"
+  },
+  {
+   "type": "arrow",
+   "from": "qabs.top",
+   "to": "absatt.bottom",
+   "via": [
+    [
+     215,
+     245
+    ],
+    [
+     355,
+     245
+    ]
+   ]
+  },
+  {
+   "type": "box",
+   "id": "outproj",
+   "at": [
+    455,
+    190
+   ],
+   "w": 100,
+   "h": 40,
+   "label": "输出投影",
+   "sub": "W_O W_UV",
+   "color": 3
+  },
+  {
+   "type": "arrow",
+   "from": "absatt.right",
+   "to": "outproj.left"
+  },
+  {
+   "type": "text",
+   "id": "ybot",
+   "at": [
+    585,
+    210
+   ],
+   "text": "y",
+   "math": true,
+   "size": 15,
+   "color": 1
+  },
+  {
+   "type": "arrow",
+   "from": "outproj.right",
+   "to": "ybot"
+  }
+ ],
+ "steps": [
+  {
+   "note": "上：每步把 S 个 c 还原成 K、V；下：q̃ 直接和 c 算，只缓存 c"
+  }
+ ]
 }

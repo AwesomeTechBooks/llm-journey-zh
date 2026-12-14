@@ -1,36 +1,183 @@
 {
-  "kind": "flow",
-  "title": "前向算输出、反向按链式法则传梯度",
-  "alt": "前向把 x=1.5 经基本运算算出 y=6.375，反向从 1 出发沿计算图乘局部导数得到梯度 8.75",
-  "grid": [4, 2],
-  "bands": [
-    {"label": "前向计算", "rows": [0, 0]},
-    {"label": "反向传播", "rows": [1, 1]}
-  ],
-  "nodes": [
-    {"id": "x", "label": "输入 x", "sub": "x = 1.5", "at": [0, 0], "shape": "store"},
-    {"id": "ops", "label": "基本运算", "sub": "x³ 与 2x", "at": [1, 0], "shape": "box"},
-    {"id": "add", "label": "相加", "sub": "y = x³ + 2x", "at": [2, 0], "shape": "box"},
-    {"id": "y", "label": "标量输出", "sub": "y = 6.375", "at": [3, 0], "shape": "store"},
-    {"id": "gx", "label": "梯度 x.grad", "sub": "3x² + 2 = 8.75", "at": [0, 1], "shape": "store"},
-    {"id": "gops", "label": "乘局部导数", "sub": "3x² 与 2", "at": [1, 1], "shape": "box"},
-    {"id": "gadd", "label": "加法分流", "sub": "两路各传 1", "at": [2, 1], "shape": "box"},
-    {"id": "seed", "label": "反向起点", "sub": "dy/dy = 1", "at": [3, 1], "shape": "store"}
-  ],
-  "edges": [
-    {"id": "f1", "from": "x", "to": "ops", "label": "x"},
-    {"id": "f2", "from": "ops", "to": "add", "label": "两项"},
-    {"id": "f3", "from": "add", "to": "y", "label": "结果"},
-    {"id": "turn", "from": "y", "to": "seed", "fromSide": "bottom", "toSide": "top", "label": "反向"},
-    {"id": "b1", "from": "seed", "to": "gadd", "label": "1"},
-    {"id": "b2", "from": "gadd", "to": "gops", "label": "各 1"},
-    {"id": "b3", "from": "gops", "to": "gx", "label": "相加"}
-  ],
-  "steps": [
-    {
-      "tone": {"y": "hot", "gx": "ok"},
-      "note": "前向算出 y=6.375 并存中间值；反向从 1 倒推，按链式法则精确算出 x.grad=8.75"
-    }
-  ],
-  "static": true
+ "kind": "net",
+ "title": "前向算输出、反向按链式法则传梯度",
+ "alt": "x=1.5 前向得 y=6.375；反向每步乘局部导数，x.grad=8.75",
+ "items": [
+  {
+   "type": "op",
+   "id": "x",
+   "at": [
+    60,
+    160
+   ],
+   "sym": "x",
+   "r": 18,
+   "color": 1
+  },
+  {
+   "type": "op",
+   "id": "x3",
+   "at": [
+    200,
+    80
+   ],
+   "sym": "x³",
+   "r": 20,
+   "color": 2
+  },
+  {
+   "type": "op",
+   "id": "x2",
+   "at": [
+    200,
+    240
+   ],
+   "sym": "2x",
+   "r": 18,
+   "color": 3
+  },
+  {
+   "type": "op",
+   "id": "add",
+   "at": [
+    330,
+    160
+   ],
+   "sym": "+",
+   "r": 16,
+   "color": 4
+  },
+  {
+   "type": "op",
+   "id": "y",
+   "at": [
+    450,
+    160
+   ],
+   "sym": "y",
+   "r": 18,
+   "color": 1
+  },
+  {
+   "type": "arrow",
+   "from": "x",
+   "to": "x3",
+   "bend": 25,
+   "label": "1.5",
+   "labelAt": 0.5
+  },
+  {
+   "type": "arrow",
+   "from": "x",
+   "to": "x2",
+   "bend": -25,
+   "label": "1.5",
+   "labelAt": 0.5,
+   "labelSide": "right"
+  },
+  {
+   "type": "arrow",
+   "from": "x3",
+   "to": "add",
+   "bend": 25,
+   "label": "3.375",
+   "labelAt": 0.5
+  },
+  {
+   "type": "arrow",
+   "from": "x2",
+   "to": "add",
+   "bend": -25,
+   "label": "3.0",
+   "labelAt": 0.5,
+   "labelSide": "right"
+  },
+  {
+   "type": "arrow",
+   "from": "add",
+   "to": "y",
+   "bend": 20,
+   "label": "6.375",
+   "labelAt": 0.5
+  },
+  {
+   "type": "arrow",
+   "from": "y",
+   "to": "add",
+   "bend": 20,
+   "dashed": true,
+   "color": 2,
+   "label": "1",
+   "labelAt": 0.5
+  },
+  {
+   "type": "arrow",
+   "from": "add",
+   "to": "x3",
+   "bend": 25,
+   "dashed": true,
+   "color": 2,
+   "label": "1",
+   "labelAt": 0.5
+  },
+  {
+   "type": "arrow",
+   "from": "add",
+   "to": "x2",
+   "bend": -25,
+   "dashed": true,
+   "color": 2,
+   "label": "1",
+   "labelAt": 0.5,
+   "labelSide": "right"
+  },
+  {
+   "type": "arrow",
+   "from": "x3",
+   "to": "x",
+   "bend": 25,
+   "dashed": true,
+   "color": 2,
+   "label": "3x² = 6.75",
+   "labelAt": 0.5
+  },
+  {
+   "type": "arrow",
+   "from": "x2",
+   "to": "x",
+   "bend": -25,
+   "dashed": true,
+   "color": 2,
+   "label": "2",
+   "labelAt": 0.5,
+   "labelSide": "right"
+  },
+  {
+   "type": "text",
+   "at": [
+    40,
+    300
+   ],
+   "text": "x.grad = 3x² + 2 = 8.75",
+   "size": 12,
+   "math": true,
+   "anchor": "start"
+  },
+  {
+   "type": "text",
+   "at": [
+    420,
+    285
+   ],
+   "text": "实线：前向　虚线：反向",
+   "size": 11,
+   "anchor": "start"
+  }
+ ],
+ "steps": [
+  {
+   "note": "前向存下中间值，反向从 1 出发乘局部导数"
+  }
+ ],
+ "static": true
 }

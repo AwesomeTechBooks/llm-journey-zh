@@ -1,58 +1,415 @@
 {
-  "kind": "flow",
-  "title": "RoPE 旋转与相对位置不变性（示意）",
-  "alt": "把同一对字从位置 2、1 挪到位置 5、4，q 和 k 的绝对转角变了，但夹角差都是 30°，点积不变",
-  "grid": [3, 2],
-  "nodes": [
-    {"id": "q", "label": "查询 q", "sub": "未旋转 0°", "at": [0, 0], "shape": "store"},
-    {"id": "rot_q", "label": "旋转 R(mθ)", "sub": "等待位置 m", "at": [1, 0]},
-    {"id": "k", "label": "键 k", "sub": "未旋转 0°", "at": [0, 1], "shape": "store"},
-    {"id": "rot_k", "label": "旋转 R(nθ)", "sub": "等待位置 n", "at": [1, 1]},
-    {"id": "dot", "label": "点积 q′·k′", "sub": "等待计算", "at": [2, 0], "span": [1, 2], "shape": "round"}
-  ],
-  "edges": [
-    {"id": "eq", "from": "q", "to": "rot_q", "label": "m"},
-    {"id": "ek", "from": "k", "to": "rot_k", "label": "n"},
-    {"id": "eqd", "from": "rot_q", "to": "dot", "label": "q′"},
-    {"id": "ekd", "from": "rot_k", "to": "dot", "label": "k′"}
+  "kind": "net",
+  "title": "RoPE 旋转：点积只看角度差（示意）",
+  "alt": "q 转 mθ、k 转 nθ，从 (2,1) 挪到 (5,4)，夹角一直是 30°，点积不变",
+  "speed": 1600,
+  "items": [
+    {
+      "type": "circle",
+      "id": "circle",
+      "at": [
+        225,
+        170
+      ],
+      "r": 105
+    },
+    {
+      "type": "arrow",
+      "id": "xaxis",
+      "from": [
+        110,
+        170
+      ],
+      "to": [
+        350,
+        170
+      ],
+      "width": 1
+    },
+    {
+      "type": "arrow",
+      "id": "yaxis",
+      "from": [
+        225,
+        285
+      ],
+      "to": [
+        225,
+        50
+      ],
+      "width": 1
+    },
+    {
+      "type": "text",
+      "id": "xlab",
+      "at": [
+        355,
+        162
+      ],
+      "text": "x",
+      "size": 11,
+      "anchor": "start"
+    },
+    {
+      "type": "text",
+      "id": "ylab",
+      "at": [
+        225,
+        42
+      ],
+      "text": "y",
+      "size": 11
+    },
+    {
+      "type": "text",
+      "id": "theta",
+      "at": [
+        30,
+        30
+      ],
+      "text": "q、k 是单位向量，θ = 30°/格",
+      "size": 12,
+      "anchor": "start"
+    },
+    {
+      "type": "arrow",
+      "id": "q0",
+      "from": [
+        225,
+        170
+      ],
+      "to": [
+        325,
+        170
+      ],
+      "color": 1,
+      "width": 2,
+      "step": 0
+    },
+    {
+      "type": "arrow",
+      "id": "q1",
+      "from": [
+        225,
+        170
+      ],
+      "to": [
+        275,
+        83
+      ],
+      "color": 1,
+      "width": 2,
+      "step": 1
+    },
+    {
+      "type": "arrow",
+      "id": "k0",
+      "from": [
+        225,
+        170
+      ],
+      "to": [
+        325,
+        170
+      ],
+      "color": 2,
+      "width": 2,
+      "step": 1
+    },
+    {
+      "type": "text",
+      "id": "q1lab",
+      "at": [
+        288,
+        66
+      ],
+      "text": "q 60°",
+      "size": 11,
+      "anchor": "start",
+      "step": 1
+    },
+    {
+      "type": "arrow",
+      "id": "k1",
+      "from": [
+        225,
+        170
+      ],
+      "to": [
+        312,
+        120
+      ],
+      "color": 2,
+      "width": 2,
+      "step": 2
+    },
+    {
+      "type": "text",
+      "id": "k1lab",
+      "at": [
+        320,
+        150
+      ],
+      "text": "k 30°",
+      "size": 11,
+      "anchor": "start",
+      "step": 2
+    },
+    {
+      "type": "arrow",
+      "id": "arc1",
+      "from": [
+        275,
+        83
+      ],
+      "to": [
+        312,
+        120
+      ],
+      "bend": 40,
+      "head": "none",
+      "dashed": true,
+      "color": 4,
+      "width": 1,
+      "step": 2
+    },
+    {
+      "type": "text",
+      "id": "arc1lab",
+      "at": [
+        322,
+        92
+      ],
+      "text": "30°",
+      "size": 11,
+      "anchor": "start",
+      "step": 2,
+      "tone": "muted"
+    },
+    {
+      "type": "text",
+      "id": "dottitle",
+      "at": [
+        370,
+        95
+      ],
+      "text": "点积只看夹角",
+      "size": 13,
+      "weight": "bold",
+      "anchor": "start",
+      "step": 0
+    },
+    {
+      "type": "text",
+      "id": "dot1",
+      "at": [
+        370,
+        130
+      ],
+      "text": "m=2，n=1：cos 30° = 0.866",
+      "size": 12,
+      "anchor": "start",
+      "step": 3
+    },
+    {
+      "type": "arrow",
+      "id": "q2",
+      "from": [
+        225,
+        170
+      ],
+      "to": [
+        138,
+        120
+      ],
+      "color": 1,
+      "width": 2,
+      "step": 4
+    },
+    {
+      "type": "text",
+      "id": "q2lab",
+      "at": [
+        122,
+        104
+      ],
+      "text": "q 150°",
+      "size": 11,
+      "anchor": "end",
+      "step": 4
+    },
+    {
+      "type": "arrow",
+      "id": "k2",
+      "from": [
+        225,
+        170
+      ],
+      "to": [
+        175,
+        83
+      ],
+      "color": 2,
+      "width": 2,
+      "step": 5
+    },
+    {
+      "type": "text",
+      "id": "k2lab",
+      "at": [
+        185,
+        80
+      ],
+      "text": "k 120°",
+      "size": 11,
+      "anchor": "start",
+      "step": 5
+    },
+    {
+      "type": "arrow",
+      "id": "arc2",
+      "from": [
+        138,
+        120
+      ],
+      "to": [
+        175,
+        83
+      ],
+      "bend": 35,
+      "head": "none",
+      "dashed": true,
+      "color": 4,
+      "width": 1,
+      "step": 5
+    },
+    {
+      "type": "text",
+      "id": "arc2lab",
+      "at": [
+        140,
+        64
+      ],
+      "text": "30°",
+      "size": 11,
+      "anchor": "start",
+      "step": 5,
+      "tone": "muted"
+    },
+    {
+      "type": "text",
+      "id": "dot2",
+      "at": [
+        370,
+        165
+      ],
+      "text": "m=5，n=4：cos 30° = 0.866",
+      "size": 12,
+      "anchor": "start",
+      "step": 5
+    }
   ],
   "steps": [
     {
-      "hi": ["q", "k"],
-      "set": {"rot_q": "θ = 30°/格", "rot_k": "θ = 30°/格", "dot": "看夹角差"},
-      "note": "先看一对单位向量 q、k（初始都在 0°），设每走一格旋转 θ = 30°"
+      "note": "单位圆上，q 从 0° 出发；位置每加一格，转 θ = 30°",
+      "focus": [
+        "circle",
+        "xaxis",
+        "yaxis",
+        "xlab",
+        "ylab",
+        "theta",
+        "q0",
+        "dottitle"
+      ]
     },
     {
-      "token": [{"edge": "eq", "label": "m=2"}, {"edge": "ek", "label": "n=1"}],
-      "set": {"rot_q": "转 2θ = 60°", "rot_k": "转 1θ = 30°"},
-      "hi": ["rot_q", "rot_k"],
-      "note": "放在位置 m=2、n=1（相距 1 格）：q 转 60°，k 转 30°"
+      "note": "q 放到 m=2：转 2θ = 60°；k 还停在 0°",
+      "focus": [
+        "circle",
+        "xaxis",
+        "yaxis",
+        "xlab",
+        "ylab",
+        "theta",
+        "q1",
+        "q0",
+        "k0",
+        "q1lab",
+        "dottitle"
+      ]
     },
     {
-      "token": [{"edge": "eqd", "label": "60°"}, {"edge": "ekd", "label": "30°"}],
-      "set": {"dot": "差 30° → 0.866"},
-      "hi": ["dot"],
-      "tone": {"dot": "ok"},
-      "note": "两者夹角差 60°−30° = 30°，点积 cos 30° = 0.866"
+      "note": "k 放到 n=1：转 θ = 30°；两针夹角 30°",
+      "focus": [
+        "circle",
+        "xaxis",
+        "yaxis",
+        "xlab",
+        "ylab",
+        "theta",
+        "q1",
+        "k1",
+        "q1lab",
+        "k1lab",
+        "arc1",
+        "arc1lab",
+        "dottitle"
+      ]
     },
     {
-      "hi": ["q", "k"],
-      "set": {"rot_q": "挪到 m=5", "rot_k": "挪到 n=4", "dot": "重新计算"},
-      "tone": {"dot": "muted"},
-      "note": "把这对字整体往后挪 3 格到 m=5、n=4，相对距离仍是 1 格"
+      "note": "点积只看夹角：cos 30° = 0.866，与绝对角度无关",
+      "focus": [
+        "circle",
+        "xaxis",
+        "yaxis",
+        "xlab",
+        "ylab",
+        "theta",
+        "q1",
+        "k1",
+        "q1lab",
+        "k1lab",
+        "arc1",
+        "arc1lab",
+        "dot1",
+        "dottitle"
+      ]
     },
     {
-      "token": [{"edge": "eq", "label": "m=5"}, {"edge": "ek", "label": "n=4"}],
-      "set": {"rot_q": "转 5θ = 150°", "rot_k": "转 4θ = 120°"},
-      "hi": ["rot_q", "rot_k"],
-      "note": "q 转到 150°，k 转到 120°：绝对角度都变了"
+      "note": "整体后移 3 格：q 到 m=5，转 150°",
+      "focus": [
+        "circle",
+        "xaxis",
+        "yaxis",
+        "xlab",
+        "ylab",
+        "theta",
+        "q2",
+        "k1",
+        "q2lab",
+        "k1lab",
+        "dottitle"
+      ]
     },
     {
-      "token": [{"edge": "eqd", "label": "150°"}, {"edge": "ekd", "label": "120°"}],
-      "set": {"dot": "差 30° → 0.866"},
-      "hi": ["dot"],
-      "tone": {"dot": "ok"},
-      "note": "夹角差仍是 150°−120° = 30°，点积仍是 0.866：绝对位置抵消"
+      "note": "k 到 n=4，转 120°；夹角仍是 30°，点积不变",
+      "focus": [
+        "circle",
+        "xaxis",
+        "yaxis",
+        "xlab",
+        "ylab",
+        "theta",
+        "q2",
+        "k2",
+        "q2lab",
+        "k2lab",
+        "arc2",
+        "arc2lab",
+        "dot2",
+        "dottitle"
+      ]
     }
   ]
 }

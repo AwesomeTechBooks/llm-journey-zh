@@ -1,163 +1,264 @@
 {
-  "kind": "flow",
-  "title": "Pre-LN 与 Post-LN：归一化放在残差内外",
-  "alt": "Pre-LN 把归一化放在子层支路内，残差主路全程恒等直通；Post-LN 把归一化放在相加之后，每层都截断主路",
-  "grid": [
-    4,
-    4
-  ],
-  "bands": [
+  "kind": "net",
+  "title": "Pre-LN 与 Post-LN：Norm 在相加前后",
+  "alt": "Pre-LN 先 Norm 再进子层，主路恒等；Post-LN 先相加再 Norm，主路每层被归一化",
+  "items": [
     {
-      "label": "Pre-LN（GPT-2）",
-      "rows": [
-        0,
-        1
-      ]
-    },
-    {
-      "label": "Post-LN（原版）",
-      "rows": [
-        2,
-        3
-      ]
-    }
-  ],
-  "nodes": [
-    {
-      "id": "pre_x",
-      "label": "输入 x",
-      "sub": "残差主路",
+      "type": "text",
+      "id": "pretitle",
       "at": [
-        0,
-        0
+        170,
+        40
       ],
-      "shape": "store"
+      "text": "Pre-LN（GPT-2、Qwen3）",
+      "size": 13,
+      "weight": "bold"
     },
     {
-      "id": "pre_n",
+      "type": "text",
+      "id": "prex",
+      "at": [
+        170,
+        315
+      ],
+      "text": "x",
+      "math": true,
+      "size": 15
+    },
+    {
+      "type": "box",
+      "id": "pren",
+      "at": [
+        140,
+        270
+      ],
+      "w": 60,
+      "h": 28,
       "label": "Norm",
-      "sub": "支路先归一化",
-      "at": [
-        1,
-        1
-      ]
+      "color": 4
     },
     {
-      "id": "pre_f",
+      "type": "box",
+      "id": "pref",
+      "at": [
+        125,
+        205
+      ],
+      "w": 90,
+      "h": 38,
       "label": "子层",
-      "sub": "注意力 / 前馈",
+      "color": 2
+    },
+    {
+      "type": "op",
+      "id": "preadd",
       "at": [
-        2,
-        1
+        170,
+        165
+      ],
+      "sym": "+"
+    },
+    {
+      "type": "text",
+      "id": "prexp",
+      "at": [
+        170,
+        105
+      ],
+      "text": "x′",
+      "math": true,
+      "size": 15
+    },
+    {
+      "type": "arrow",
+      "from": "prex.top",
+      "to": "pren.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "pren.top",
+      "to": "pref.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "pref.top",
+      "to": "preadd.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "preadd.top",
+      "to": "prexp"
+    },
+    {
+      "type": "arrow",
+      "id": "preskip",
+      "from": "prex.right",
+      "to": "preadd.right",
+      "via": [
+        [
+          270,
+          315
+        ],
+        [
+          270,
+          165
+        ]
       ]
     },
     {
-      "id": "pre_add",
-      "label": "＋",
-      "sub": "主路直通",
+      "type": "text",
+      "id": "prenote",
       "at": [
-        3,
-        0
+        130,
+        284
       ],
-      "shape": "round"
+      "text": "Norm 在支路里",
+      "size": 11,
+      "anchor": "end",
+      "tone": "hot"
     },
     {
-      "id": "post_x",
-      "label": "输入 x",
-      "sub": "残差起点",
+      "type": "text",
+      "id": "preres",
       "at": [
-        0,
-        2
+        278,
+        240
       ],
-      "shape": "store"
+      "text": "残差",
+      "size": 11,
+      "anchor": "start",
+      "tone": "muted"
     },
     {
-      "id": "post_f",
+      "type": "text",
+      "id": "posttitle",
+      "at": [
+        470,
+        40
+      ],
+      "text": "Post-LN（原版）",
+      "size": 13,
+      "weight": "bold"
+    },
+    {
+      "type": "text",
+      "id": "postx",
+      "at": [
+        470,
+        315
+      ],
+      "text": "x",
+      "math": true,
+      "size": 15
+    },
+    {
+      "type": "box",
+      "id": "postf",
+      "at": [
+        425,
+        255
+      ],
+      "w": 90,
+      "h": 38,
       "label": "子层",
-      "sub": "直接进子层",
-      "at": [
-        1,
-        3
-      ]
+      "color": 2
     },
     {
-      "id": "post_add",
-      "label": "＋",
-      "sub": "先相加",
+      "type": "op",
+      "id": "postadd",
       "at": [
-        2,
-        2
+        470,
+        215
       ],
-      "shape": "round"
+      "sym": "+"
     },
     {
-      "id": "post_n",
+      "type": "box",
+      "id": "postn",
+      "at": [
+        440,
+        155
+      ],
+      "w": 60,
+      "h": 28,
       "label": "Norm",
-      "sub": "主路再归一化",
+      "color": 4
+    },
+    {
+      "type": "text",
+      "id": "postxp",
       "at": [
-        3,
-        2
+        470,
+        95
+      ],
+      "text": "x′",
+      "math": true,
+      "size": 15
+    },
+    {
+      "type": "arrow",
+      "from": "postx.top",
+      "to": "postf.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "postf.top",
+      "to": "postadd.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "postadd.top",
+      "to": "postn.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "postn.top",
+      "to": "postxp"
+    },
+    {
+      "type": "arrow",
+      "id": "postskip",
+      "from": "postx.right",
+      "to": "postadd.right",
+      "via": [
+        [
+          570,
+          315
+        ],
+        [
+          570,
+          215
+        ]
       ]
-    }
-  ],
-  "edges": [
-    {
-      "id": "pre_skip",
-      "from": "pre_x",
-      "to": "pre_add",
-      "label": "恒等残差",
-      "route": "straight"
     },
     {
-      "id": "pre_b1",
-      "from": "pre_x",
-      "to": "pre_n",
-      "route": "vh"
+      "type": "text",
+      "id": "postnote",
+      "at": [
+        430,
+        169
+      ],
+      "text": "Norm 在相加之后",
+      "size": 11,
+      "anchor": "end",
+      "tone": "hot"
     },
     {
-      "id": "pre_b2",
-      "from": "pre_n",
-      "to": "pre_f"
-    },
-    {
-      "id": "pre_b3",
-      "from": "pre_f",
-      "to": "pre_add",
-      "route": "hv"
-    },
-    {
-      "id": "post_skip",
-      "from": "post_x",
-      "to": "post_add",
-      "label": "残差",
-      "route": "straight"
-    },
-    {
-      "id": "post_b1",
-      "from": "post_x",
-      "to": "post_f",
-      "route": "vh"
-    },
-    {
-      "id": "post_b2",
-      "from": "post_f",
-      "to": "post_add",
-      "route": "hv"
-    },
-    {
-      "id": "post_b3",
-      "from": "post_add",
-      "to": "post_n"
+      "type": "text",
+      "id": "postres",
+      "at": [
+        578,
+        260
+      ],
+      "text": "残差",
+      "size": 11,
+      "anchor": "start",
+      "tone": "muted"
     }
   ],
   "steps": [
     {
-      "tone": {
-        "pre_n": "ok",
-        "pre_add": "ok",
-        "post_n": "hot"
-      },
-      "note": "Pre-LN 的残差主路不过 Norm；Post-LN 每层主路都要归一化一次"
+      "note": "两边输入输出一样，只差 Norm 的位置：Pre-LN 在支路里，Post-LN 在相加之后"
     }
   ],
   "static": true

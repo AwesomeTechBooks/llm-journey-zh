@@ -16,7 +16,7 @@ import sys
 FIG_RE = re.compile(r"\{\{#fig\s+([^\s{}]+)\s*\}\}")
 FIGREF_RE = re.compile(r"\{\{#figref\s+([^\s{}]+)\s*\}\}")
 
-KINDS = {"seq", "grid", "flow", "chart"}
+KINDS = {"seq", "grid", "flow", "chart", "net"}
 
 
 class FigError(Exception):

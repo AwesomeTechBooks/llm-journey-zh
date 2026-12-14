@@ -1,147 +1,533 @@
 {
-  "kind": "grid",
-  "title": "Q 头共享 K、V 的四种方式",
-  "alt": "MHA 每个 Q 头独占一份 K、V；GQA 把 Q 头分组共用 K、V；MQA 所有 Q 头共用同一份 K、V",
-  "static": true,
-  "rows": [
-    {
-      "label": "MHA (8份)"
-    },
-    {
-      "label": "GQA-4 (4份)"
-    },
-    {
-      "label": "GQA-2 (2份)"
-    },
-    {
-      "label": "MQA (1份)"
-    }
-  ],
-  "cols": 8,
-  "colLabels": [
-    "Q0",
-    "Q1",
-    "Q2",
-    "Q3",
-    "Q4",
-    "Q5",
-    "Q6",
-    "Q7"
-  ],
-  "legend": [
-    {
-      "key": "KV0",
-      "label": "KV 0"
-    },
-    {
-      "key": "KV1",
-      "label": "KV 1"
-    },
-    {
-      "key": "KV2",
-      "label": "KV 2"
-    },
-    {
-      "key": "KV3",
-      "label": "KV 3"
-    },
-    {
-      "key": "KV4",
-      "label": "KV 4"
-    },
-    {
-      "key": "KV5",
-      "label": "KV 5"
-    },
-    {
-      "key": "KV6",
-      "label": "KV 6"
-    },
-    {
-      "key": "KV7",
-      "label": "KV 7"
-    }
-  ],
-  "steps": [
-    {
-      "paint": [
-        {
-          "r": 0,
-          "c": 0,
-          "key": "KV0"
-        },
-        {
-          "r": 0,
-          "c": 1,
-          "key": "KV1"
-        },
-        {
-          "r": 0,
-          "c": 2,
-          "key": "KV2"
-        },
-        {
-          "r": 0,
-          "c": 3,
-          "key": "KV3"
-        },
-        {
-          "r": 0,
-          "c": 4,
-          "key": "KV4"
-        },
-        {
-          "r": 0,
-          "c": 5,
-          "key": "KV5"
-        },
-        {
-          "r": 0,
-          "c": 6,
-          "key": "KV6"
-        },
-        {
-          "r": 0,
-          "c": 7,
-          "key": "KV7"
-        },
-        {
-          "r": 1,
-          "c": "0-1",
-          "key": "KV0"
-        },
-        {
-          "r": 1,
-          "c": "2-3",
-          "key": "KV1"
-        },
-        {
-          "r": 1,
-          "c": "4-5",
-          "key": "KV2"
-        },
-        {
-          "r": 1,
-          "c": "6-7",
-          "key": "KV3"
-        },
-        {
-          "r": 2,
-          "c": "0-3",
-          "key": "KV0"
-        },
-        {
-          "r": 2,
-          "c": "4-7",
-          "key": "KV1"
-        },
-        {
-          "r": 3,
-          "c": "0-7",
-          "key": "KV0"
-        }
-      ],
-      "note": "同色格子共用一份 K、V：Q 头数不变，缓存按 KV 份数缩小"
-    }
-  ]
+ "kind": "net",
+ "title": "Q 头共享 K、V 的四种方式",
+ "alt": "8 个 Q 头在 MHA、GQA-4、GQA-2、MQA 下分别对应 8、4、2、1 份 K、V",
+ "static": true,
+ "items": [
+  {
+   "type": "text",
+   "at": [
+    20,
+    12
+   ],
+   "text": "上排：8 个 Q 头；下排：K/V",
+   "size": 11,
+   "anchor": "start"
+  },
+  {
+   "type": "group",
+   "at": [
+    20,
+    30
+   ],
+   "w": 144,
+   "h": 130,
+   "label": "MHA（8 份）"
+  },
+  {
+   "type": "group",
+   "at": [
+    170,
+    30
+   ],
+   "w": 144,
+   "h": 130,
+   "label": "GQA-4（4 份）"
+  },
+  {
+   "type": "group",
+   "at": [
+    320,
+    30
+   ],
+   "w": 144,
+   "h": 130,
+   "label": "GQA-2（2 份）"
+  },
+  {
+   "type": "group",
+   "at": [
+    470,
+    30
+   ],
+   "w": 144,
+   "h": 130,
+   "label": "MQA（1 份）"
+  },
+  {
+   "type": "matrix",
+   "id": "q_mha",
+   "at": [
+    28,
+    62
+   ],
+   "rows": 1,
+   "cols": 8,
+   "cell": 16,
+   "values": [
+    [
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ]
+   ],
+   "color": 1
+  },
+  {
+   "type": "matrix",
+   "id": "q_g4",
+   "at": [
+    178,
+    62
+   ],
+   "rows": 1,
+   "cols": 8,
+   "cell": 16,
+   "values": [
+    [
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ]
+   ],
+   "color": 1
+  },
+  {
+   "type": "matrix",
+   "id": "q_g2",
+   "at": [
+    328,
+    62
+   ],
+   "rows": 1,
+   "cols": 8,
+   "cell": 16,
+   "values": [
+    [
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ]
+   ],
+   "color": 1
+  },
+  {
+   "type": "matrix",
+   "id": "q_mqa",
+   "at": [
+    478,
+    62
+   ],
+   "rows": 1,
+   "cols": 8,
+   "cell": 16,
+   "values": [
+    [
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ]
+   ],
+   "color": 1
+  },
+  {
+   "type": "matrix",
+   "id": "kv_mha",
+   "at": [
+    28,
+    112
+   ],
+   "rows": 1,
+   "cols": 8,
+   "cellW": 16,
+   "cellH": 16,
+   "values": [
+    [
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ]
+   ],
+   "color": 2,
+   "text": [
+    [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ]
+   ]
+  },
+  {
+   "type": "matrix",
+   "id": "kv_g4",
+   "at": [
+    178,
+    112
+   ],
+   "rows": 1,
+   "cols": 4,
+   "cellW": 32,
+   "cellH": 16,
+   "values": [
+    [
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ]
+   ],
+   "color": 2,
+   "text": [
+    [
+     "0",
+     "1",
+     "2",
+     "3"
+    ]
+   ]
+  },
+  {
+   "type": "matrix",
+   "id": "kv_g2",
+   "at": [
+    328,
+    112
+   ],
+   "rows": 1,
+   "cols": 2,
+   "cellW": 64,
+   "cellH": 16,
+   "values": [
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "color": 2,
+   "text": [
+    [
+     "0",
+     "1"
+    ]
+   ]
+  },
+  {
+   "type": "matrix",
+   "id": "kv_mqa",
+   "at": [
+    478,
+    112
+   ],
+   "rows": 1,
+   "cols": 1,
+   "cellW": 128,
+   "cellH": 16,
+   "values": [
+    [
+     0.5
+    ]
+   ],
+   "color": 2,
+   "text": [
+    [
+     "0"
+    ]
+   ]
+  },
+  {
+   "type": "text",
+   "at": [
+    92,
+    144
+   ],
+   "text": "8 份 K/V",
+   "size": 11
+  },
+  {
+   "type": "text",
+   "at": [
+    242,
+    144
+   ],
+   "text": "4 份 K/V",
+   "size": 11
+  },
+  {
+   "type": "text",
+   "at": [
+    392,
+    144
+   ],
+   "text": "2 份 K/V",
+   "size": 11
+  },
+  {
+   "type": "text",
+   "at": [
+    542,
+    144
+   ],
+   "text": "1 份 K/V",
+   "size": 11
+  },
+  {
+   "type": "arrow",
+   "from": "q_mha.bottom:0.0625",
+   "to": "kv_mha.top:0.0625",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_mha.bottom:0.1875",
+   "to": "kv_mha.top:0.1875",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_mha.bottom:0.3125",
+   "to": "kv_mha.top:0.3125",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_mha.bottom:0.4375",
+   "to": "kv_mha.top:0.4375",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_mha.bottom:0.5625",
+   "to": "kv_mha.top:0.5625",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_mha.bottom:0.6875",
+   "to": "kv_mha.top:0.6875",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_mha.bottom:0.8125",
+   "to": "kv_mha.top:0.8125",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_mha.bottom:0.9375",
+   "to": "kv_mha.top:0.9375",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_g4.bottom:0.0625",
+   "to": "kv_g4.top:0.125",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_g4.bottom:0.1875",
+   "to": "kv_g4.top:0.125",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_g4.bottom:0.3125",
+   "to": "kv_g4.top:0.375",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_g4.bottom:0.4375",
+   "to": "kv_g4.top:0.375",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_g4.bottom:0.5625",
+   "to": "kv_g4.top:0.625",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_g4.bottom:0.6875",
+   "to": "kv_g4.top:0.625",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_g4.bottom:0.8125",
+   "to": "kv_g4.top:0.875",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_g4.bottom:0.9375",
+   "to": "kv_g4.top:0.875",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_g2.bottom:0.0625",
+   "to": "kv_g2.top:0.25",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_g2.bottom:0.1875",
+   "to": "kv_g2.top:0.25",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_g2.bottom:0.3125",
+   "to": "kv_g2.top:0.25",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_g2.bottom:0.4375",
+   "to": "kv_g2.top:0.25",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_g2.bottom:0.5625",
+   "to": "kv_g2.top:0.75",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_g2.bottom:0.6875",
+   "to": "kv_g2.top:0.75",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_g2.bottom:0.8125",
+   "to": "kv_g2.top:0.75",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_g2.bottom:0.9375",
+   "to": "kv_g2.top:0.75",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_mqa.bottom:0.0625",
+   "to": "kv_mqa.top:0.5",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_mqa.bottom:0.1875",
+   "to": "kv_mqa.top:0.5",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_mqa.bottom:0.3125",
+   "to": "kv_mqa.top:0.5",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_mqa.bottom:0.4375",
+   "to": "kv_mqa.top:0.5",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_mqa.bottom:0.5625",
+   "to": "kv_mqa.top:0.5",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_mqa.bottom:0.6875",
+   "to": "kv_mqa.top:0.5",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_mqa.bottom:0.8125",
+   "to": "kv_mqa.top:0.5",
+   "head": "none",
+   "width": 1
+  },
+  {
+   "type": "arrow",
+   "from": "q_mqa.bottom:0.9375",
+   "to": "kv_mqa.top:0.5",
+   "head": "none",
+   "width": 1
+  }
+ ],
+ "steps": [
+  {
+   "note": "8 个 Q 头不变；K/V 份数 8→4→2→1，缓存同比例缩小"
+  }
+ ]
 }

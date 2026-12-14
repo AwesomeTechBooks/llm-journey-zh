@@ -1,110 +1,274 @@
 {
-  "kind": "flow",
+  "kind": "net",
   "title": "一层里的开关：从 GPT-2 到 Qwen3",
-  "alt": "词嵌入进自注意力，残差相加后归一化，再进前馈；第二个残差后整块重复 L 次，最后到输出头",
-  "grid": [
-    2,
-    5
-  ],
-  "nodes": [
+  "alt": "嵌入、注意力、Norm、前馈四处换了实现：RoPE、GQA、RMSNorm、SwiGLU",
+  "items": [
     {
+      "type": "group",
+      "id": "g",
+      "at": [
+        165,
+        84
+      ],
+      "w": 190,
+      "h": 262,
+      "label": "块",
+      "note": "× N"
+    },
+    {
+      "type": "text",
+      "id": "x",
+      "at": [
+        240,
+        418
+      ],
+      "text": "x  [B,T,d]",
+      "size": 12
+    },
+    {
+      "type": "box",
       "id": "emb",
+      "at": [
+        185,
+        360
+      ],
+      "w": 110,
+      "h": 34,
       "label": "词嵌入",
-      "sub": "词表查表\n与输出共享 tie",
-      "at": [
-        0,
-        0
-      ],
-      "shape": "store"
+      "sub": "查表",
+      "color": 1
     },
     {
+      "type": "box",
+      "id": "n1",
+      "at": [
+        185,
+        312
+      ],
+      "w": 110,
+      "h": 26,
+      "label": "Norm",
+      "color": 4
+    },
+    {
+      "type": "box",
       "id": "attn",
+      "at": [
+        175,
+        262
+      ],
+      "w": 130,
+      "h": 36,
       "label": "自注意力",
-      "sub": "GQA · QK-Norm\nRoPE · 去偏置",
-      "at": [
-        0,
-        1
-      ]
+      "color": 2
     },
     {
+      "type": "op",
       "id": "add1",
-      "label": "＋ 归一化",
-      "sub": "Pre-LN：支路内\nPost-LN：相加后",
       "at": [
-        0,
-        2
+        240,
+        235
       ],
-      "shape": "round"
+      "sym": "+"
     },
     {
-      "id": "mlp",
-      "label": "前馈网络",
-      "sub": "GELU→SwiGLU",
+      "type": "box",
+      "id": "n2",
       "at": [
-        0,
-        3
+        185,
+        178
+      ],
+      "w": 110,
+      "h": 26,
+      "label": "Norm",
+      "color": 4
+    },
+    {
+      "type": "box",
+      "id": "ffn",
+      "at": [
+        175,
+        128
+      ],
+      "w": 130,
+      "h": 36,
+      "label": "前馈",
+      "color": 3
+    },
+    {
+      "type": "op",
+      "id": "add2",
+      "at": [
+        240,
+        94
+      ],
+      "sym": "+"
+    },
+    {
+      "type": "box",
+      "id": "head",
+      "at": [
+        185,
+        46
+      ],
+      "w": 110,
+      "h": 32,
+      "label": "输出头",
+      "sub": "投影到词表",
+      "color": 4
+    },
+    {
+      "type": "text",
+      "id": "outtxt",
+      "at": [
+        240,
+        22
+      ],
+      "text": "下一个字的概率",
+      "size": 12
+    },
+    {
+      "type": "arrow",
+      "from": "x",
+      "to": "emb.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "emb.top",
+      "to": "n1.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "n1.top",
+      "to": "attn.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "attn.top",
+      "to": "add1.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "add1.top",
+      "to": "n2.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "n2.top",
+      "to": "ffn.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "ffn.top",
+      "to": "add2.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "add2.top",
+      "to": "head.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "head.top",
+      "to": "outtxt"
+    },
+    {
+      "type": "arrow",
+      "id": "skip1",
+      "from": [
+        240,
+        353
+      ],
+      "to": "add1.right",
+      "via": [
+        [
+          340,
+          353
+        ],
+        [
+          340,
+          235
+        ]
       ]
     },
     {
-      "id": "add2",
-      "label": "＋",
-      "sub": "第二子层残差",
-      "at": [
-        0,
-        4
+      "type": "arrow",
+      "id": "skip2",
+      "from": [
+        240,
+        214
       ],
-      "shape": "round"
+      "to": "add2.right",
+      "via": [
+        [
+          315,
+          214
+        ],
+        [
+          315,
+          94
+        ]
+      ]
     },
     {
-      "id": "out",
-      "label": "输出头",
-      "sub": "最终归一化\n共享词嵌入",
+      "type": "text",
+      "id": "aemb",
       "at": [
-        1,
-        4
+        390,
+        377
       ],
-      "shape": "store"
-    }
-  ],
-  "edges": [
-    {
-      "id": "e1",
-      "from": "emb",
-      "to": "attn",
-      "label": "进块"
+      "text": "GPT-2 → Qwen3\nlearned → RoPE\n5,984 → 151,936",
+      "size": 11,
+      "anchor": "start"
     },
     {
-      "id": "e2",
-      "from": "attn",
-      "to": "add1",
-      "label": "残差"
+      "type": "text",
+      "id": "anorm",
+      "at": [
+        390,
+        325
+      ],
+      "text": "GPT-2 → Qwen3\n两边都 Pre-LN\nLayerNorm → RMSNorm",
+      "size": 11,
+      "anchor": "start"
     },
     {
-      "id": "e3",
-      "from": "add1",
-      "to": "mlp",
-      "label": "第二子层"
+      "type": "text",
+      "id": "aattn",
+      "at": [
+        390,
+        280
+      ],
+      "text": "GPT-2 → Qwen3\nMHA → GQA，加 QK-Norm\nhead_dim 64 → 128",
+      "size": 11,
+      "anchor": "start"
     },
     {
-      "id": "e4",
-      "from": "mlp",
-      "to": "add2",
-      "label": "残差"
+      "type": "text",
+      "id": "affn",
+      "at": [
+        390,
+        146
+      ],
+      "text": "GPT-2 → Qwen3\nGELU → SwiGLU",
+      "size": 11,
+      "anchor": "start"
     },
     {
-      "id": "e5",
-      "from": "add2",
-      "to": "out",
-      "label": "×L 次"
+      "type": "text",
+      "id": "ahead",
+      "at": [
+        390,
+        62
+      ],
+      "text": "GPT-2 → Qwen3\ntie：仍与嵌入共享",
+      "size": 11,
+      "anchor": "start"
     }
   ],
   "steps": [
     {
-      "tone": {
-        "attn": "hot",
-        "mlp": "hot"
-      },
-      "note": "归一化都用 RMSNorm；块内两个子层各一条残差"
+      "note": "骨架不变：嵌入、注意力、前馈；四处替换都在块内，输出头仍与嵌入共享"
     }
   ],
   "static": true

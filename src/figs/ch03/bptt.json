@@ -1,60 +1,292 @@
 {
-  "kind": "seq",
+  "kind": "net",
   "title": "沿时间反传：前向逐字，反向逐字（示意）",
-  "alt": "损失在每一步都有；梯度从 h₃ 乘着 Jacobian 一路回到 h₁",
-  "lanes": [
-    {
-      "id": "fwd",
-      "label": "前向"
-    },
-    {
-      "id": "loss",
-      "label": "损失"
-    },
-    {
-      "id": "back",
-      "label": "反向"
-    }
-  ],
+  "alt": "每一步都有损失；前向实线从左到右，梯度虚线从右往左逐字回传",
   "static": true,
-  "roomy": true,
   "steps": [
     {
-      "at": "fwd",
-      "text": "读 x₁，算 h₁",
-      "note": "前向第 1 步：h₁ = tanh(Wₓ x₁ + Wₕ h₀ + b)"
-    },
-    {
-      "at": "fwd",
-      "text": "读 x₂，算 h₂",
-      "note": "前向第 2 步；h₂ 里带着 h₁"
-    },
-    {
-      "at": "fwd",
-      "text": "读 x₃，算 h₃",
-      "note": "前向第 3 步；h₃ 里带着前两步"
-    },
-    {
-      "at": "loss",
-      "text": "L₁ + L₂ + L₃",
-      "note": "每一步都给出一个损失，加起来（或平均）"
-    },
-    {
-      "from": "loss",
-      "to": "back",
-      "text": "∂L/∂h₃",
-      "note": "反向从最后一步开始"
-    },
-    {
-      "at": "back",
-      "text": "× ∂h₃/∂h₂",
-      "note": "梯度乘一个 Jacobian，回到 h₂"
-    },
-    {
-      "at": "back",
-      "text": "× ∂h₂/∂h₁",
-      "note": "再乘一个回到 h₁；链越长，乘积越难控制"
+      "note": "实线从左到右是前向，虚线从右到左是梯度；每一步都有自己的损失"
     }
   ],
-  "static": true
+  "items": [
+    {
+      "type": "text",
+      "id": "l1",
+      "at": [
+        152,
+        70
+      ],
+      "text": "L_1",
+      "math": true,
+      "size": 13,
+      "color": 4
+    },
+    {
+      "type": "text",
+      "id": "l2",
+      "at": [
+        302,
+        70
+      ],
+      "text": "L_2",
+      "math": true,
+      "size": 13,
+      "color": 4
+    },
+    {
+      "type": "text",
+      "id": "l3",
+      "at": [
+        452,
+        70
+      ],
+      "text": "L_3",
+      "math": true,
+      "size": 13,
+      "color": 4
+    },
+    {
+      "type": "text",
+      "id": "l4",
+      "at": [
+        602,
+        70
+      ],
+      "text": "L_4",
+      "math": true,
+      "size": 13,
+      "color": 4
+    },
+    {
+      "type": "box",
+      "id": "c1",
+      "at": [
+        120,
+        150
+      ],
+      "w": 64,
+      "h": 42,
+      "label": "RNN",
+      "color": 1
+    },
+    {
+      "type": "box",
+      "id": "c2",
+      "at": [
+        270,
+        150
+      ],
+      "w": 64,
+      "h": 42,
+      "label": "RNN",
+      "color": 1
+    },
+    {
+      "type": "box",
+      "id": "c3",
+      "at": [
+        420,
+        150
+      ],
+      "w": 64,
+      "h": 42,
+      "label": "RNN",
+      "color": 1
+    },
+    {
+      "type": "box",
+      "id": "c4",
+      "at": [
+        570,
+        150
+      ],
+      "w": 64,
+      "h": 42,
+      "label": "RNN",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "c1.top",
+      "to": "l1",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "c2.top",
+      "to": "l2",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "c3.top",
+      "to": "l3",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "c4.top",
+      "to": "l4",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "c1.right",
+      "to": "c2.left",
+      "label": "h_1",
+      "math": true,
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "c2.right",
+      "to": "c3.left",
+      "label": "h_2",
+      "math": true,
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "c3.right",
+      "to": "c4.left",
+      "label": "h_3",
+      "math": true,
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "c2.left:0.82",
+      "to": "c1.right:0.82",
+      "label": "∂L/∂h",
+      "math": true,
+      "color": 2,
+      "dashed": true
+    },
+    {
+      "type": "arrow",
+      "from": "c3.left:0.82",
+      "to": "c2.right:0.82",
+      "label": "∂L/∂h",
+      "math": true,
+      "color": 2,
+      "dashed": true
+    },
+    {
+      "type": "arrow",
+      "from": "c4.left:0.82",
+      "to": "c3.right:0.82",
+      "label": "∂L/∂h",
+      "math": true,
+      "color": 2,
+      "dashed": true
+    },
+    {
+      "type": "text",
+      "id": "x1",
+      "at": [
+        152,
+        224
+      ],
+      "text": "x_1",
+      "math": true,
+      "size": 13
+    },
+    {
+      "type": "text",
+      "id": "x2",
+      "at": [
+        302,
+        224
+      ],
+      "text": "x_2",
+      "math": true,
+      "size": 13
+    },
+    {
+      "type": "text",
+      "id": "x3",
+      "at": [
+        452,
+        224
+      ],
+      "text": "x_3",
+      "math": true,
+      "size": 13
+    },
+    {
+      "type": "text",
+      "id": "x4",
+      "at": [
+        602,
+        224
+      ],
+      "text": "x_4",
+      "math": true,
+      "size": 13
+    },
+    {
+      "type": "arrow",
+      "from": "x1",
+      "to": "c1.bottom",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "x2",
+      "to": "c2.bottom",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "x3",
+      "to": "c3.bottom",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": "x4",
+      "to": "c4.bottom",
+      "color": 1
+    },
+    {
+      "type": "text",
+      "at": [
+        40,
+        258
+      ],
+      "text": "前向：实线，逐字算",
+      "size": 12,
+      "anchor": "start",
+      "color": 1
+    },
+    {
+      "type": "text",
+      "at": [
+        235,
+        258
+      ],
+      "text": "反向：虚线，梯度乘 ∂h_t/∂h_{t−1} 往回走",
+      "size": 12,
+      "anchor": "start",
+      "color": 2,
+      "math": true
+    },
+    {
+      "type": "arrow",
+      "from": "c4.right",
+      "to": "dots",
+      "color": 1
+    },
+    {
+      "type": "text",
+      "at": [
+        650,
+        171
+      ],
+      "text": "…",
+      "size": 16,
+      "anchor": "middle",
+      "id": "dots"
+    }
+  ]
 }

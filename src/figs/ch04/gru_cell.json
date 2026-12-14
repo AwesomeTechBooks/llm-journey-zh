@@ -1,137 +1,269 @@
 {
-  "kind": "flow",
+  "kind": "net",
   "title": "GRU 的两个门：更新门和重置门",
   "alt": "旧状态先经重置门算候选；候选乘 1−z，旧状态乘 z，两路相加得到新状态",
-  "grid": [
-    4,
-    3
-  ],
-  "nodes": [
-    {
-      "id": "hprev",
-      "label": "h(t−1)",
-      "sub": "旧状态",
-      "at": [
-        0,
-        1
-      ],
-      "shape": "round"
-    },
-    {
-      "id": "r",
-      "label": "重置门 r",
-      "sub": "由 x,h 算",
-      "at": [
-        1,
-        0
-      ]
-    },
-    {
-      "id": "n",
-      "label": "候选 n",
-      "sub": "含 r⊙旧 h",
-      "at": [
-        2,
-        0
-      ]
-    },
-    {
-      "id": "z",
-      "label": "更新门 z",
-      "sub": "z 与 1−z",
-      "at": [
-        1,
-        2
-      ]
-    },
-    {
-      "id": "mul_z",
-      "label": "×",
-      "sub": "z·旧 h",
-      "at": [
-        2,
-        1
-      ]
-    },
-    {
-      "id": "mul_1z",
-      "label": "×",
-      "sub": "(1−z)·n",
-      "at": [
-        3,
-        2
-      ]
-    },
-    {
-      "id": "h",
-      "label": "h(t)",
-      "sub": "两路相加",
-      "at": [
-        3,
-        1
-      ],
-      "shape": "round"
-    }
-  ],
-  "edges": [
-    {
-      "id": "old_n",
-      "from": "hprev",
-      "to": "n",
-      "label": "×r"
-    },
-    {
-      "id": "r_n",
-      "from": "r",
-      "to": "n",
-      "label": "重置"
-    },
-    {
-      "id": "old_z",
-      "from": "hprev",
-      "to": "mul_z",
-      "label": "旧 h"
-    },
-    {
-      "id": "z_z",
-      "from": "z",
-      "to": "mul_z",
-      "label": "z"
-    },
-    {
-      "id": "mz_h",
-      "from": "mul_z",
-      "to": "h"
-    },
-    {
-      "id": "n_1z",
-      "from": "n",
-      "to": "mul_1z",
-      "label": "n"
-    },
-    {
-      "id": "z_1z",
-      "from": "z",
-      "to": "mul_1z",
-      "label": "1−z"
-    },
-    {
-      "id": "m1_h",
-      "from": "mul_1z",
-      "to": "h"
-    }
-  ],
+  "static": true,
   "steps": [
     {
-      "hi": [
-        "r",
-        "n",
-        "z",
-        "mul_z",
-        "mul_1z"
-      ],
-      "note": "门由 x、h 算，入线省略；旧 h 先经重置门算候选，候选乘 1−z，旧 h 乘 z，两路相加"
+      "note": "r 先乘旧状态再算候选，z 在旧状态和新候选之间插值"
     }
   ],
-  "static": true
+  "items": [
+    {
+      "type": "group",
+      "id": "frame",
+      "at": [
+        10,
+        15
+      ],
+      "w": 680,
+      "h": 275,
+      "label": "GRU 细胞"
+    },
+    {
+      "type": "text",
+      "id": "hprev",
+      "at": [
+        28,
+        60
+      ],
+      "text": "h_{t-1}",
+      "math": true,
+      "size": 14,
+      "anchor": "start"
+    },
+    {
+      "type": "op",
+      "id": "xr",
+      "at": [
+        150,
+        105
+      ],
+      "sym": "×"
+    },
+    {
+      "type": "op",
+      "id": "xz",
+      "at": [
+        520,
+        60
+      ],
+      "sym": "×"
+    },
+    {
+      "type": "op",
+      "id": "plus",
+      "at": [
+        600,
+        60
+      ],
+      "sym": "+"
+    },
+    {
+      "type": "box",
+      "id": "br",
+      "at": [
+        113,
+        170
+      ],
+      "w": 74,
+      "h": 42,
+      "label": "σ",
+      "sub": "重置 r",
+      "color": 2
+    },
+    {
+      "type": "box",
+      "id": "bn",
+      "at": [
+        271,
+        170
+      ],
+      "w": 78,
+      "h": 42,
+      "label": "tanh",
+      "sub": "候选 n",
+      "color": 4
+    },
+    {
+      "type": "box",
+      "id": "bz",
+      "at": [
+        483,
+        170
+      ],
+      "w": 74,
+      "h": 42,
+      "label": "σ",
+      "sub": "更新 z",
+      "color": 3
+    },
+    {
+      "type": "op",
+      "id": "omz",
+      "at": [
+        460,
+        150
+      ],
+      "sym": "1−z",
+      "r": 14
+    },
+    {
+      "type": "op",
+      "id": "xnz",
+      "at": [
+        400,
+        150
+      ],
+      "sym": "×"
+    },
+    {
+      "type": "text",
+      "id": "ht",
+      "at": [
+        650,
+        60
+      ],
+      "text": "h_t",
+      "math": true,
+      "size": 14,
+      "anchor": "start"
+    },
+    {
+      "type": "arrow",
+      "from": "hprev.right",
+      "to": "xz.left"
+    },
+    {
+      "type": "arrow",
+      "from": [
+        150,
+        60
+      ],
+      "to": "xr.top"
+    },
+    {
+      "type": "arrow",
+      "from": "br.top",
+      "to": "xr.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": "xr.right",
+      "to": "bn.top",
+      "via": [
+        [
+          310,
+          105
+        ]
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "bn.right",
+      "to": "xnz.left",
+      "via": [
+        [
+          370,
+          191
+        ],
+        [
+          370,
+          150
+        ]
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "bz.top",
+      "to": "xz.bottom"
+    },
+    {
+      "type": "arrow",
+      "from": [
+        520,
+        150
+      ],
+      "to": "omz.right"
+    },
+    {
+      "type": "arrow",
+      "from": "omz.left",
+      "to": "xnz.right"
+    },
+    {
+      "type": "arrow",
+      "from": "xnz.top",
+      "to": "plus.bottom",
+      "via": [
+        [
+          400,
+          95
+        ],
+        [
+          600,
+          95
+        ]
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": "xz.right",
+      "to": "plus.left"
+    },
+    {
+      "type": "arrow",
+      "from": "plus",
+      "to": "ht"
+    },
+    {
+      "type": "text",
+      "id": "inp",
+      "at": [
+        24,
+        250
+      ],
+      "text": "x_t",
+      "math": true,
+      "size": 12,
+      "anchor": "start"
+    },
+    {
+      "type": "arrow",
+      "from": "inp.right",
+      "to": [
+        520,
+        250
+      ],
+      "head": "none",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": [
+        150,
+        250
+      ],
+      "to": "br.bottom",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": [
+        310,
+        250
+      ],
+      "to": "bn.bottom",
+      "color": 1
+    },
+    {
+      "type": "arrow",
+      "from": [
+        520,
+        250
+      ],
+      "to": "bz.bottom",
+      "color": 1
+    }
+  ]
 }
