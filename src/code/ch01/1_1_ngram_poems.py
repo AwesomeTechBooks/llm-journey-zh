@@ -1,5 +1,5 @@
 # timeout: 300
-"""统计 1–5 元字 n-gram，按后缀回退采样写诗，并量它和训练集重合了多少。"""
+"""统计 1-gram 到 5-gram（按字），按后缀回退采样写诗，并量它和训练集重合了多少。"""
 import random
 
 from common.fmt import table
@@ -17,7 +17,7 @@ def is_han(ch):
 
 
 def make_index(counter):
-    """把 {n 元组: 次数} 变成 {前 n−1 个字: {下一个字: 次数}}。"""
+    """把 {n-gram: 次数} 变成 {前 n−1 个字: {下一个字: 次数}}。"""
     idx = {}
     for gram, k in counter.items():
         ctx = gram[:-1]
@@ -43,7 +43,7 @@ def top_han(d, k=5):
 
 
 def sample_poem(n, seed, uni, bi, idx_n):
-    """从 n 元表采样；上下文没见过就退回二元、一元。"""
+    """从 n-gram 表采样；上下文没见过就退回 2-gram、1-gram。"""
     rng = random.Random(seed)
     ctx = "^" * (n - 1)
     out, trace = [], []
@@ -109,7 +109,7 @@ print(f"训练集 {train_chars / 1e4:.0f} 万字（{train_chars:,} 个字位）�
 uni = make_index(char_ngram_counts("train", 1))
 bi = make_index(char_ngram_counts("train", 2))
 
-# 统计 5、4 元时一次只留一份索引，省内存；3 元的索引后面录 bar 和 gen 还要用。
+# 统计 5-gram、4-gram 时一次只留一份索引，省内存；3-gram 的索引后面录 bar 和 gen 还要用。
 samples, traces, tops = {}, {}, {}
 for n in (5, 4, 3, 2, 1):
     if n >= 3:
@@ -148,7 +148,7 @@ if total:
     cand = "  ".join(f"{ch} {p:.1%}" for ch, p in top_han(extra5, 3))
 else:
     cand = "（训练集里没有这个上下文）"
-print(f"“疑是地上”之后（5 元，训练集 {total} 次）：{cand}")
+print(f"“疑是地上”之后（5-gram，训练集 {total} 次）：{cand}")
 
 # 整句、最长公共子串：量“像不像在抄训练集”，不靠肉眼说。
 train_text = "\n".join(p["text"] for p in train)
@@ -157,7 +157,7 @@ print(f"\n训练集里“床前明月”出现 {train_text.count('床前明月')
 print("\n用同一对种子 0 和 1，从各 n 采样（长度上限 48 个字，至少写 8 个字）")
 lcs_rows = []
 for n in range(1, NMAX + 1):
-    print(f"\n{n} 元")
+    print(f"\n{n}-gram")
     stats = []
     for j, s in enumerate(samples[n]):
         L, sub = longest_common(s, train_text)
@@ -170,8 +170,8 @@ for n in range(1, NMAX + 1):
                      f"{stats[0][1]}/{stats[0][2]} / {stats[1][1]}/{stats[1][2]}"])
 
 space = len(v) ** 3
-print(f"\n三元组的组合空间：{len(v):,}^3 = {space:.2e}")
-print(f"全唐诗 {all_chars / 1e4:.0f} 万个字位，即使每个位置都不同，也只覆盖 {all_chars / space:.4%} 的三元组")
+print(f"\n3-gram 的组合空间：{len(v):,}^3 = {space:.2e}")
+print(f"全唐诗 {all_chars / 1e4:.0f} 万个字位，即使每个位置都不同，也只覆盖 {all_chars / space:.4%} 的 3-gram")
 
 rec = Rec(__file__)
 cats = []
@@ -182,10 +182,10 @@ for n in (3, 2, 1):
 series = []
 for n in (1, 2, 3):
     p = han_probs(tops[n][0])
-    series.append({"name": f"{n} 元", "values": [p.get(ch, 0.0) for ch in cats]})
+    series.append({"name": f"{n}-gram", "values": [p.get(ch, 0.0) for ch in cats]})
 rec.bar("next_char", "“床前明月”之后的下一个汉字", cats, series,
         y={"label": "概率", "unit": "%", "percent": True, "min": 0},
-        note="训练集计数；只列汉字，标点另计并重新归一化；n 元只看最后 n−1 个字")
+        note="训练集计数；只列汉字，标点另计并重新归一化；n-gram 只看最后 n−1 个字")
 
 prompt = list(samples[3][0][:2])
 steps = []
@@ -200,9 +200,9 @@ for st in traces[3][2:14]:
         cands.append([st["chosen"], d[st["chosen"]] / total])
     step = {"cands": cands, "chosen": st["chosen"]}
     if st["used"] < 3:
-        step["info"] = f"回退到 {st['used']} 元"
+        step["info"] = f"回退到 {st['used']}-gram"
     steps.append(step)
-rec.gen("gen", "三元表逐字写诗", prompt, steps,
+rec.gen("gen", "3-gram 表逐字写诗", prompt, steps,
         note="种子 0 的一次采样；回放 12 步，每步列前 8 个候选，选中的字不在其中时补上")
 rec.table("lcs", "生成结果和训练集的重合",
           ["n", "最长公共子串（种子 0 / 1）", "整句命中（种子 0 / 1）"],

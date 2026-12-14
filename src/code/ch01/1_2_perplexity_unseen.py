@@ -1,5 +1,5 @@
 # timeout: 300
-"""全量训练和 1% 训练各建一份 1–6 元表：验证集困惑度、没见过的比例，以及 1% 表写的诗。"""
+"""全量训练和 1% 训练各建一份 1-gram 到 6-gram 表：验证集困惑度、没见过的比例，以及 1% 表写的诗。"""
 import collections
 import math
 import random
@@ -22,7 +22,7 @@ sub = sample(train, frac, seed=1)
 
 
 def counts_for(poems, n):
-    """任意一组诗上的 n 元计数（和 common.poems.char_ngram_counts 同样的补位规则）。"""
+    """任意一组诗上的 n-gram 计数（和 common.poems.char_ngram_counts 同样的补位规则）。"""
     c = collections.Counter()
     for p in poems:
         s = "^" * (n - 1) + p["text"] + "$"
@@ -31,7 +31,7 @@ def counts_for(poems, n):
 
 
 def evaluate(counter, n):
-    """验证集上的加 α 平滑困惑度、没见过的比例；按字（n 元组）平均。"""
+    """验证集上的加 α 平滑困惑度、没见过的比例；按字（n-gram）平均。"""
     # ANCHOR: ppl
     ctx_total = {}
     for gram, k in counter.items():
@@ -139,13 +139,13 @@ for n in range(1, NMAX + 1):
 
 print("\n验证集上，全量训练和 1% 训练各建一份表")
 print(table(["n", "全量表", "未见过", "困惑度", "1% 表", "未见过", "困惑度"], rows))
-print(f"全量 5 元表：{size5:,} 条记录，其中 {one5:.2%} 只出现一次")
+print(f"全量 5-gram 表：{size5:,} 条记录，其中 {one5:.2%} 只出现一次")
 
 sub_text = "\n".join(p["text"] for p in sub)
 uni = make_index(counts_for(sub, 1))
 bi = make_index(counts_for(sub, 2))
 idx5 = make_index(c5_sub)
-print("\n1% 表的 5 元采样（种子 0、1，长度上限 48 个字）")
+print("\n1% 表的 5-gram 采样（种子 0、1，长度上限 48 个字）")
 for seed in (0, 1):
     s = sample_poem(5, seed, uni, bi, idx5)
     L, sub_s = longest_common(s, sub_text)
@@ -165,7 +165,7 @@ rec.bar("unseen", "验证集里没见过的 n-gram 比例", [str(n) for n in ns[
         [{"name": "全量训练", "values": full_unseen[1:]},
          {"name": "1% 训练", "values": sub_unseen[1:]}],
         y={"label": "没见过的比例", "percent": True, "min": 0, "max": 1},
-        note="按验证集的 n-gram 出现次数加权；n 元含诗首、诗尾标记；全量 n=1 只有 0.04%（1% 为 3.37%），图中从 n=2 开始")
+        note="按验证集的 n-gram 出现次数加权；n-gram 含诗首、诗尾标记；全量 n=1 只有 0.04%（1% 为 3.37%），图中从 n=2 开始")
 rec.table("ppl_table", "验证集困惑度",
           ["n", "全量训练", "1% 训练"],
           [[n, f"{full_ppl[n - 1]:.1f}", f"{sub_ppl[n - 1]:.1f}"] for n in ns],

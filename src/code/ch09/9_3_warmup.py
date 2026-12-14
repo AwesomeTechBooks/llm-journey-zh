@@ -27,7 +27,7 @@ GROUPS = [
 ]
 
 def unigram_val_loss(train_data, val_data, vocab_size, alpha=1.0):
-    """在训练集下句上统计一元字频（加 alpha 平滑），在验证集下句上算平均交叉熵。"""
+    """在训练集下句上统计 1-gram 字频（加 alpha 平滑），在验证集下句上算平均交叉熵。"""
     cnt = Counter(tok for _, tgt in train_data for tok in tgt)
     denom = sum(cnt.values()) + alpha * vocab_size
     nll, n = 0.0, 0
@@ -68,7 +68,7 @@ with Timer() as total_t:
 print(f"Post-LN {N_LAYER}+{N_LAYER} 层（d={D}，{N_HEAD} 头）：参数 {fmt_count(n_params)}，"
       f"4 组各 {STEPS} 步，合计用 {total_t.seconds:.1f} 秒")
 print(f"优化器：Adam(lr={LR}, beta2=0.98, eps=1e-9)，不裁剪梯度；验证损失均为无平滑交叉熵")
-print(f"验证集一元字频基线（加 1 平滑）：交叉熵 {unigram_nll:.3f} nat\n")
+print(f"验证集 1-gram 字频基线（加 1 平滑）：交叉熵 {unigram_nll:.3f} nat\n")
 cols = ["组别", "末段训练损失", "验证损失(nat)", "最好逐字准确率"]
 print(table(cols, rows, align=["l", "r", "r", "r"]))
 
