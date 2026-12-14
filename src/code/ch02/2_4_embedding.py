@@ -1,5 +1,5 @@
 # needs: ch02/2_1_mlp_lm
-"""加载 2.2 节训好的嵌入：查 6 个代表字的高维近邻，再把 300 个字投影到二维。"""
+"""加载训练好的嵌入：查 6 个代表字的高维近邻，再把 300 个字投影到二维。"""
 import torch
 
 from common.fmt import table
@@ -25,7 +25,7 @@ model = WindowMLP(V, ck["window"]).to(dev)
 model.load_state_dict(state)
 emb = model.embed.weight.detach().float().cpu()
 unit = emb / emb.norm(dim=1, keepdim=True)
-print(f"2.2 节的窗口 {ck['window']} MLP：验证损失 {ck['val']:.3f}（第 {ck['step']} 步），"
+print(f"训练好的窗口 {ck['window']} MLP：验证损失 {ck['val']:.3f}（第 {ck['step']} 步），"
       f"嵌入 {V:,} × {emb.shape[1]}，合计 {fmt_count(sum(p.numel() for p in model.parameters()))} 参数")
 
 # ---- 6 个代表字的高维近邻：全部字，以及只看常用 300 字 ----
@@ -94,5 +94,5 @@ rec.table("neighbors", "6 个代表字的 64 维最近邻", ["字", "全部字",
           align=["l", "l", "l"], note="余弦相似度，排除 4 个特殊符号和自己；常用字按训练集频次取前 300 个")
 rec.scatter("pca", "300 个字的二维投影（PCA）", points, groups=list(GROUPS) + ["其他"],
             x={"label": "第 1 主成分"}, y={"label": "第 2 主成分"}, labels="auto",
-            note=f"2.2 节训好的 64 维嵌入；前两个主成分合计解释 {100 * float(var[:2].sum()):.1f}% 的方差；风的二维近邻梦、是、柳、碧几乎重合")
+            note=f"训练好的 64 维嵌入；前两个主成分合计解释 {100 * float(var[:2].sum()):.1f}% 的方差；风的二维近邻梦、是、柳、碧几乎重合")
 rec.save()
